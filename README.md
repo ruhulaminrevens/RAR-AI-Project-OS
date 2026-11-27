@@ -56,12 +56,12 @@
 
 ~~~~mermaid
 flowchart LR
-    OWNER["আপনি<br/>Project Owner"] --> AI["AI Tools<br/>ChatGPT · Claude<br/>Gemini · DeepSeek"]
-    CENTRAL["Central RAR OS<br/>Rules · Templates · Skills"] -. "Reviewed setup" .-> REPO[["Project GitHub Repo<br/>Code · Tasks · State"]]
+    OWNER["আপনি<br/>Project Owner"] --> AI["AI tools<br/>ChatGPT · Claude<br/>Gemini · DeepSeek"]
+    CENTRAL["Central RAR OS<br/>Rules · Templates · Skills"] -. "Reviewed setup" .-> REPO[["Project GitHub repo<br/>Code · Tasks · State"]]
     AI <-->|"Authorized access"| REPO
-    REPO --> CHECK["Verified Checkpoint<br/>Branch · Commit · Tests"]
-    CHECK --> DEVICE["Office PC · Home PC<br/>Laptop · Phone"]
-    DEVICE -. "Resume" .-> AI
+    REPO --> CHECK["Verified checkpoint<br/>Branch · Commit · Tests"]
+    CHECK --> DEVICE["Office · Home · Laptop<br/>Phone"]
+    DEVICE -. "Continue" .-> AI
     classDef owner fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
     classDef central fill:#2A0011,color:#FFFFFF,stroke:#FF173D,stroke-width:2px
     classDef ai fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
@@ -115,32 +115,16 @@ Central OS-এর update প্রতিটি application-এ automatically syn
 
 ~~~~mermaid
 flowchart LR
-    subgraph START["১ · শুরু"]
-        direction TB
-        A["Start / Continue"] --> B["Repo + branch verify"]
-    end
-    subgraph WORK["২ · কাজ"]
-        direction TB
-        C["Select one task"] --> D["Implement + test"]
-    end
-    subgraph SAVE["৩ · Save"]
-        direction TB
-        E["Update project state"] --> F["Commit + push"] --> G["Verify remote"]
-    end
-    subgraph RESUME["৪ · Continue"]
-        direction TB
-        H["New PC / Chat / AI"]
-    end
-    B --> C
-    D --> E
-    G --> H
-    H --> B
+    A["১ · Start<br/>Open project + verify branch"] --> B["২ · Work<br/>One task · implement · test"]
+    B --> C["৩ · Save<br/>Update state · commit · push"]
+    C --> D["৪ · Resume<br/>Verify remote · new PC / AI"]
+    D --> A
     classDef start fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
     classDef work fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
     classDef save fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
-    class A,B start
-    class C,D work
-    class E,F,G,H save
+    class A start
+    class B work
+    class C,D save
 ~~~~
 
 **তিনটি বিষয় মনে রাখবেন:**
@@ -160,29 +144,20 @@ flowchart LR
 
 ~~~~mermaid
 flowchart LR
-    subgraph CHECK["১ · আগে যাচাই"]
-        direction TB
-        A["Open existing repo"] --> B["Check branch + dirty state"] --> C{"Working tree clean?"}
-    end
-    subgraph SETUP["২ · Safe setup"]
-        direction TB
-        D["Create setup branch"] --> E["Installer preview"] --> F{"Conflict / unsafe?"}
-    end
-    subgraph APPLY["৩ · Review & save"]
-        direction TB
-        G["Apply missing files"] --> H["Review + test"] --> I["Commit + push + PR"]
-    end
-    C -->|Yes| D
-    C -->|No| STOP["STOP<br/>Preserve current work"]
-    F -->|No| G
-    F -->|Yes| STOP
+    A["১ · Inspect repo<br/>Check branch + unsaved work"] --> B{"Safe to proceed?"}
+    B -->|No| STOP["STOP<br/>Preserve current work"]
+    B -->|Yes| C["২ · Setup branch<br/>Preview installer"]
+    C --> D{"Conflict / unsafe?"}
+    D -->|Yes| STOP
+    D -->|No| E["৩ · Apply + review<br/>Missing files only · test"]
+    E --> F["৪ · Save<br/>Commit · push · open PR"]
     classDef check fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
     classDef setup fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
     classDef save fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
     classDef stop fill:#7F1D1D,color:#FFFFFF,stroke:#FCA5A5,stroke-width:2px
-    class A,B,C check
-    class D,E,F setup
-    class G,H,I save
+    class A,B check
+    class C,D setup
+    class E,F save
     class STOP stop
 ~~~~
 
@@ -277,32 +252,15 @@ git push -u origin ai/setup-rar-os
 
 ~~~~mermaid
 flowchart LR
-    subgraph CREATE["১ · Project তৈরি"]
-        direction TB
-        A["Create empty GitHub repo"] --> B["Create empty PC folder"]
-    end
-    subgraph SETUP["২ · RAR setup"]
-        direction TB
-        C["Run installer preview"] --> D["Apply template"]
-    end
-    subgraph BASELINE["৩ · First save"]
-        direction TB
-        E["Git init + baseline"] --> F["Push to GitHub"]
-    end
-    subgraph BUILD["৪ · Development"]
-        direction TB
-        G["Create task branch"] --> H["AI plan + approval"]
-    end
-    B --> C
-    D --> E
-    F --> G
+    A["১ · Create<br/>Empty GitHub repo<br/>Empty PC folder"] --> B["২ · Install RAR OS<br/>Preview → Apply"]
+    B --> C["৩ · First save<br/>Git init · Commit · Push"]
+    C --> D["৪ · Start development<br/>Task branch · AI plan"]
     classDef create fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
     classDef setup fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
     classDef save fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
-    class A,B create
-    class C,D setup
-    class E,F save
-    class G,H create
+    class A create
+    class B setup
+    class C,D save
 ~~~~
 
 ### ধাপে ধাপে
@@ -354,21 +312,14 @@ git switch -c ai/001-initial-build
 
 ~~~~mermaid
 flowchart LR
-    subgraph OFFICE["১ · Office PC · Handover"]
-        direction TB
-        A["Finish current task"] --> B["Update task + state"] --> C["Commit + push"] --> D{"Remote verified?"}
-    end
-    subgraph HOME["২ · Home PC · Resume"]
-        direction TB
-        E["Fetch same task branch"] --> F["Open new chat / AI"] --> G["Send Continue prompt"]
-    end
-    D -->|Yes| E
-    D -->|No| STOP["STOP<br/>LOCAL ONLY · Do not switch yet"]
+    A["১ · Office PC<br/>Finish task · update state<br/>Commit + push"] --> B{"Remote checkpoint<br/>verified?"}
+    B -->|No| STOP["STOP · LOCAL ONLY<br/>Do not switch device"]
+    B -->|Yes| C["২ · Home PC<br/>Fetch same branch<br/>New chat / AI · Continue"]
     classDef office fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
     classDef home fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
     classDef stop fill:#7F1D1D,color:#FFFFFF,stroke:#FCA5A5,stroke-width:2px
-    class A,B,C,D office
-    class E,F,G home
+    class A,B office
+    class C home
     class STOP stop
 ~~~~
 
@@ -423,37 +374,42 @@ Branch-এর নাম না জানলে অনুমান করবে�
 
 ---
 
+### Device বদলানোর আগে এই ছোট Safety Check
+
+~~~~mermaid
+flowchart TD
+    A["অন্য device-এ যেতে চান?"] --> B{"Commit + push complete?"}
+    B -->|না| STOP["STOP · বর্তমান PC-তেই থাকুন"]
+    B -->|হ্যাঁ| C{"Remote head + checkpoint verified?"}
+    C -->|না| STOP
+    C -->|হ্যাঁ| D["নিরাপদে next device-এ Continue করুন"]
+    classDef start fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
+    classDef check fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
+    classDef safe fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
+    classDef stop fill:#7F1D1D,color:#FFFFFF,stroke:#FCA5A5,stroke-width:2px
+    class A start
+    class B,C check
+    class D safe
+    class STOP stop
+~~~~
+
 <a id="সহজ-৫"></a>
 ## ৫. Phone থেকে কাজ করবেন কীভাবে?
 
 ~~~~mermaid
 flowchart LR
-    subgraph PHONE["১ · Phone"]
-        direction TB
-        A["Choose project + task"] --> B{"GitHub access?"}
-    end
-    subgraph ACCESS["২A · Access available"]
-        direction TB
-        C["Verify repo + branch"] --> D["Small edit / PR"]
-    end
-    subgraph NOACCESS["২B · No access"]
-        direction TB
-        E["Share sanitized files"] --> F["Read-only review / patch"]
-    end
-    subgraph PC["৩ · Authorized PC"]
-        direction TB
-        G["Review + run tests"] --> H["Commit + push + verify"]
-    end
-    B -->|Yes| C
-    B -->|No| E
-    D --> G
-    F --> G
+    A["Phone<br/>Choose project + task"] --> B{"AI has<br/>repo access?"}
+    B -->|Yes| C["Verify remote<br/>Small scoped edit / PR"]
+    B -->|No| D["Share sanitized files<br/>Read-only review / patch"]
+    C --> E["Authorized PC<br/>Review + run tests"]
+    D --> E
+    E --> F["Commit + push<br/>Verify checkpoint"]
     classDef phone fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
     classDef access fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
     classDef safe fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
     class A,B phone
-    class C,D,E,F access
-    class G,H safe
+    class C,D access
+    class E,F safe
 ~~~~
 
 Phone-এ coding environment বা installer setup করা বাধ্যতামূলক নয়। বেশিরভাগ সময় phone-কে planning, review, monitoring ও ছোটখাটো কাজের জন্য ব্যবহার করাই নিরাপদ।
@@ -636,35 +592,23 @@ Office PC-তে ChatGPT, বাসায় Claude, laptop-এ Gemini, phone-এ D
 
 ```mermaid
 flowchart LR
-    subgraph SHARED["১ · Shared rules"]
-        direction TB
-        OWNER["Project owner"] --> OS["Central RAR OS<br/>Reviewed + pinned template"]
-    end
-    subgraph PROJECT["২ · Each application repo"]
-        direction TB
-        REPO["Project A / B / ...<br/>Separate GitHub repository"] --> STATE["Project-local brief<br/>Rules · Decisions · State"]
-    end
-    subgraph DELIVERY["৩ · Development"]
-        direction TB
-        TASK["Issue + task branch"] --> BUILD["Focused implementation"] --> QA["QA + security review"]
-    end
-    subgraph RELEASE["৪ · Checkpoint & release"]
-        direction TB
-        CHECK["Commit + remote checkpoint"] --> NEXT["Next AI / device"]
-        PR["Pull request"] --> MERGE["Approved merge"] --> DEPLOY["Separately approved deploy"]
-    end
-    OS -. "Reviewed setup" .-> REPO
-    STATE --> TASK
-    QA --> CHECK
-    QA --> PR
-    classDef shared fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
-    classDef project fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
+    OWNER["Project owner"] --> OS["Central RAR OS<br/>Rules · templates · skills"]
+    OS -. "Reviewed + pinned setup" .-> REPO["Each app's own repo<br/>Code · brief · decisions · state"]
+    REPO --> WORK["Task branch<br/>Focused work · QA · Security"]
+    WORK --> CHECK["Commit + remote checkpoint<br/>Next AI / device"]
+    WORK --> PR["Pull request review"]
+    PR --> MERGE["Approved merge"]
+    MERGE --> DEPLOY["Separately approved deploy"]
+    classDef owner fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
+    classDef os fill:#2A0011,color:#FFFFFF,stroke:#FF173D,stroke-width:2px
+    classDef repo fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
     classDef work fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
     classDef release fill:#334155,color:#FFFFFF,stroke:#CBD5E1,stroke-width:2px
-    class OWNER,OS shared
-    class REPO,STATE project
-    class TASK,BUILD,QA work
-    class CHECK,NEXT,PR,MERGE,DEPLOY release
+    class OWNER owner
+    class OS os
+    class REPO repo
+    class WORK,CHECK work
+    class PR,MERGE,DEPLOY release
 ```
 
 Central repository-তে reusable template, skills ও reference থাকে। Actual application-এর code, database schema, decisions, tasks, release status এবং checkpoint ওই application-এর নিজের repository-তে থাকবে। Central OS কখনো সব project-এর production database বা secrets-এর storage হবে না।
@@ -835,30 +779,17 @@ Provide repo name, task branch, task ID and a current sanitized snapshot with ex
 
 ~~~~mermaid
 flowchart LR
-    OWNER["You<br/>Project owner"]
-    subgraph AGENTS["Separate task branches · one writer each"]
-        direction TB
-        GPT["ChatGPT<br/>TASK-101 · ai/101-*"]
-        CLAUDE["Claude<br/>TASK-102 · ai/102-*"]
-        GEMINI["Gemini<br/>TASK-103 · ai/103-*"]
-    end
-    PR["Pull request review<br/>Diff · CI · QA"]
-    MAIN["Approved merge"]
-    DEPLOY["Separate deployment approval"]
-    OWNER --> GPT
-    OWNER --> CLAUDE
-    OWNER --> GEMINI
-    GPT --> PR
-    CLAUDE --> PR
-    GEMINI --> PR
-    PR --> MAIN --> DEPLOY
+    OWNER["You<br/>Project owner"] --> AGENTS["Parallel isolated tasks<br/>ChatGPT · TASK-101<br/>Claude · TASK-102<br/>Gemini · TASK-103<br/>One branch per task"]
+    AGENTS --> PR["PR review<br/>Diff · CI · QA"]
+    PR --> MERGE["Approved merge"]
+    MERGE --> DEPLOY["Separate deployment approval"]
     classDef owner fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
     classDef agents fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
     classDef review fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
     classDef release fill:#334155,color:#FFFFFF,stroke:#CBD5E1,stroke-width:2px
     class OWNER owner
-    class GPT,CLAUDE,GEMINI agents
-    class PR,MAIN review
+    class AGENTS agents
+    class PR,MERGE review
     class DEPLOY release
 ~~~~
 
