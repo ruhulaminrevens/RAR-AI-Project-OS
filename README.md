@@ -52,6 +52,8 @@
 | ভুল এড়ানোর নিয়ম | [৭. Safety Rules](#সহজ-৭) |
 | AI ও developer-এর technical reference | [Architecture](#architecture) · [Specialist Skills](#specialist-skills) · [Testing](#validation) |
 
+**Diagram layout:** Project lifecycle, setup ও handover-এর flowchart Landscape রাখা হয়েছে; ছোট Safety Decision Tree Portrait। Mobile screen-এ GitHub diagram-এ zoom/pan করতে হতে পারে—প্রতিটি diagram-এর বিস্তারিত ধাপ নিচে লেখা আছে।
+
 ## 🗺️ RAR AI Project OS — এক নজরে
 
 ~~~~mermaid
@@ -906,6 +908,7 @@ First six provided by owner; additional six suggested. Ratios calculated for sol
 - Desktop documentation/admin navigation: sticky left sidebar, independent scrolling, active/parent highlighting, ScrollSpy where page sections are navigated; mobile drawer with clear focus and active state.
 - Verify loading, empty, error, permission denied, success and offline states; include accessible labels, focus, touch targets, reduced motion and safe fallbacks.
 - Verify responsive desktop/mobile, screenshot review and actual flows; don't substitute aesthetic screenshots for functionality. Keep decorative animation lightweight and out of critical workflows.
+- Flowcharts: use Landscape (LR) for process stages, handover and collaboration; use Portrait (TD) for short decision trees or vertical checklists. Keep labels concise, avoid oversized diagrams, and review GitHub desktop/mobile readability; never force every diagram into one direction.
 
 <a id="validation"></a>
 ## 8. Testing & Troubleshooting
