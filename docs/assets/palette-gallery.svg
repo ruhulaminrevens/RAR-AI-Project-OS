@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1110" viewBox="0 0 1200 1110" role="img" aria-labelledby="title desc">
+<title id="title">RAR AI Project OS — 12 UI color palettes</title>
+<desc id="desc">Six palettes supplied by the project owner and six suggested palettes, with color codes and pair contrast ratios.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1220"/><stop offset="1" stop-color="#17243A"/></linearGradient></defs>
+<rect width="1200" height="1110" rx="24" fill="url(#bg)"/>
+<text x="40" y="52" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="29" font-weight="800" fill="#FFFFFF">12 UI COLOR PALETTES</text>
+<text x="40" y="80" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="14" fill="#B9C7D8">প্রথম ৬টি আপনার দেওয়া · পরের ৬টি suggested · প্রতিটি pair-এর color code ও contrast দেখুন</text>
+<g>
+ <rect x="32" y="112" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="52" y="139" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">01 · Ultra Violet + Plasma Yellow</text>
+ <text x="572" y="138" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#5DD8FF">OWNER PICK</text>
+ <rect x="52" y="154" width="250" height="50" rx="8" fill="#7A00FF"/>
+ <rect x="322" y="154" width="250" height="50" rx="8" fill="#FFE600"/>
+ <text x="177" y="184" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#7A00FF</text>
+ <text x="447" y="184" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#FFE600</text>
+ <text x="52" y="231" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 5.07:1</text>
+ <text x="572" y="231" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#86EFAC">AA normal text</text>
+ </g><g>
+ <rect x="608" y="112" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="628" y="139" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">02 · Electric Purple + Signal Cyan</text>
+ <text x="1148" y="138" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#5DD8FF">OWNER PICK</text>
+ <rect x="628" y="154" width="250" height="50" rx="8" fill="#6D35FF"/>
+ <rect x="898" y="154" width="250" height="50" rx="8" fill="#5DD8FF"/>
+ <text x="753" y="184" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#6D35FF</text>
+ <text x="1023" y="184" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#5DD8FF</text>
+ <text x="628" y="231" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 3.53:1</text>
+ <text x="1148" y="231" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#FCD34D">Accent / large text</text>
+ </g><g>
+ <rect x="32" y="268" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="52" y="295" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">03 · Signal Red + Dusty Rose</text>
+ <text x="572" y="294" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#5DD8FF">OWNER PICK</text>
+ <rect x="52" y="310" width="250" height="50" rx="8" fill="#FF173D"/>
+ <rect x="322" y="310" width="250" height="50" rx="8" fill="#F9DEDF"/>
+ <text x="177" y="340" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#FF173D</text>
+ <text x="447" y="340" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#F9DEDF</text>
+ <text x="52" y="387" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 3.04:1</text>
+ <text x="572" y="387" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#FCD34D">Accent / large text</text>
+ </g><g>
+ <rect x="608" y="268" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="628" y="295" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">04 · Hacker Green + Black Cherry</text>
+ <text x="1148" y="294" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#5DD8FF">OWNER PICK</text>
+ <rect x="628" y="310" width="250" height="50" rx="8" fill="#00FF66"/>
+ <rect x="898" y="310" width="250" height="50" rx="8" fill="#2A0011"/>
+ <text x="753" y="340" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#00FF66</text>
+ <text x="1023" y="340" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#2A0011</text>
+ <text x="628" y="387" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 14.00:1</text>
+ <text x="1148" y="387" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#86EFAC">AA normal text</text>
+ </g><g>
+ <rect x="32" y="424" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="52" y="451" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">05 · Clay Orange + Warm Ivory</text>
+ <text x="572" y="450" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#5DD8FF">OWNER PICK</text>
+ <rect x="52" y="466" width="250" height="50" rx="8" fill="#E26F4A"/>
+ <rect x="322" y="466" width="250" height="50" rx="8" fill="#FFFCF4"/>
+ <text x="177" y="496" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#E26F4A</text>
+ <text x="447" y="496" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#FFFCF4</text>
+ <text x="52" y="543" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 3.10:1</text>
+ <text x="572" y="543" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#FCD34D">Accent / large text</text>
+ </g><g>
+ <rect x="608" y="424" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="628" y="451" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">06 · Blue Ribbon + Catskill White</text>
+ <text x="1148" y="450" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#5DD8FF">OWNER PICK</text>
+ <rect x="628" y="466" width="250" height="50" rx="8" fill="#1D61F3"/>
+ <rect x="898" y="466" width="250" height="50" rx="8" fill="#F1F4F9"/>
+ <text x="753" y="496" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#1D61F3</text>
+ <text x="1023" y="496" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#F1F4F9</text>
+ <text x="628" y="543" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 4.70:1</text>
+ <text x="1148" y="543" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#86EFAC">AA normal text</text>
+ </g><g>
+ <rect x="32" y="580" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="52" y="607" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">07 · Deep Navy + Ice Blue</text>
+ <text x="572" y="606" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#A7F3D0">SUGGESTED</text>
+ <rect x="52" y="622" width="250" height="50" rx="8" fill="#183153"/>
+ <rect x="322" y="622" width="250" height="50" rx="8" fill="#EAF2FF"/>
+ <text x="177" y="652" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#183153</text>
+ <text x="447" y="652" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#EAF2FF</text>
+ <text x="52" y="699" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 11.63:1</text>
+ <text x="572" y="699" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#86EFAC">AA normal text</text>
+ </g><g>
+ <rect x="608" y="580" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="628" y="607" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">08 · Teal + Mint Mist</text>
+ <text x="1148" y="606" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#A7F3D0">SUGGESTED</text>
+ <rect x="628" y="622" width="250" height="50" rx="8" fill="#0F766E"/>
+ <rect x="898" y="622" width="250" height="50" rx="8" fill="#ECFDF5"/>
+ <text x="753" y="652" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#0F766E</text>
+ <text x="1023" y="652" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#ECFDF5</text>
+ <text x="628" y="699" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 5.20:1</text>
+ <text x="1148" y="699" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#86EFAC">AA normal text</text>
+ </g><g>
+ <rect x="32" y="736" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="52" y="763" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">09 · Royal Plum + Lavender</text>
+ <text x="572" y="762" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#A7F3D0">SUGGESTED</text>
+ <rect x="52" y="778" width="250" height="50" rx="8" fill="#5B21B6"/>
+ <rect x="322" y="778" width="250" height="50" rx="8" fill="#F5F3FF"/>
+ <text x="177" y="808" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#5B21B6</text>
+ <text x="447" y="808" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#F5F3FF</text>
+ <text x="52" y="855" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 8.19:1</text>
+ <text x="572" y="855" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#86EFAC">AA normal text</text>
+ </g><g>
+ <rect x="608" y="736" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="628" y="763" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">10 · Burnt Amber + Cream</text>
+ <text x="1148" y="762" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#A7F3D0">SUGGESTED</text>
+ <rect x="628" y="778" width="250" height="50" rx="8" fill="#B45309"/>
+ <rect x="898" y="778" width="250" height="50" rx="8" fill="#FFFBEB"/>
+ <text x="753" y="808" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#B45309</text>
+ <text x="1023" y="808" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#FFFBEB</text>
+ <text x="628" y="855" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 4.84:1</text>
+ <text x="1148" y="855" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#86EFAC">AA normal text</text>
+ </g><g>
+ <rect x="32" y="892" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="52" y="919" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">11 · Slate + Cloud</text>
+ <text x="572" y="918" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#A7F3D0">SUGGESTED</text>
+ <rect x="52" y="934" width="250" height="50" rx="8" fill="#334155"/>
+ <rect x="322" y="934" width="250" height="50" rx="8" fill="#F8FAFC"/>
+ <text x="177" y="964" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#334155</text>
+ <text x="447" y="964" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#F8FAFC</text>
+ <text x="52" y="1011" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 9.90:1</text>
+ <text x="572" y="1011" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#86EFAC">AA normal text</text>
+ </g><g>
+ <rect x="608" y="892" width="560" height="140" rx="16" fill="#111B2C" stroke="#2A3A52" stroke-width="1.5"/>
+ <text x="628" y="919" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">12 · Raspberry + Blush</text>
+ <text x="1148" y="918" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#A7F3D0">SUGGESTED</text>
+ <rect x="628" y="934" width="250" height="50" rx="8" fill="#BE185D"/>
+ <rect x="898" y="934" width="250" height="50" rx="8" fill="#FDF2F8"/>
+ <text x="753" y="964" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">#BE185D</text>
+ <text x="1023" y="964" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#102033">#FDF2F8</text>
+ <text x="628" y="1011" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#C7D2E0">Pair contrast: 5.53:1</text>
+ <text x="1148" y="1011" text-anchor="end" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" fill="#86EFAC">AA normal text</text>
+ </g>
+<text x="40" y="1085" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" fill="#B9C7D8">Contrast is calculated for solid sRGB pairs only. Always test actual text, states, borders, focus and surrounding surfaces.</text>
+</svg>
