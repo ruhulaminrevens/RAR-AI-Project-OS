@@ -61,7 +61,9 @@ Central repository-তে reusable template, skills ও reference থাকে�
 | `template/.agents/skills/` | 13 Codex-format skill files |
 | `template/.claude/skills/` | 13 mirrored Claude Code skill files |
 
-Links and paths refer to the intended published package; check the current Git tree before using any file. Template placeholders are **not** evidence of a project's actual state.
+The published kit contains 43 files, including 13 original roles mirrored for Codex and Claude Code, plus the design guide. Template placeholders are **not** evidence of a project's actual state. Check the current Git tree and pin the central revision before installation.
+
+Quick links: [Working protocol](template/.rar-ai/PROTOCOL.md) · [Universal prompts](template/.rar-ai/PROMPTS.md) · [Design guide](template/.rar-ai/DESIGN_GUIDE.md) · [Role playbook](template/.rar-ai/ROLE_PLAYBOOK.md).
 
 <a id="quick-start"></a>
 ## 2. Quick Start — প্রথমবার setup
@@ -294,7 +296,7 @@ From the extracted kit or cloned central repo:
 python -m unittest discover -s tests -v
 ```
 
-The previous extracted 42-file package was re-tested 2026-11-27: six offline tests passed (preview/idempotency, conflict preservation, main/dirty rejection, clean branch skip-conflicts, symlink refusal, publisher preview). This is **not** evidence of remote CI, real-project installation, native skill discovery or production deployment. Run tests again against the actual published revision; a clone-aware publisher test should preserve pre-existing .git rather than require it to be absent.
+**Verified 2026-11-27:** original extracted kit 6/6 PASS; updated kit 6/6 PASS in an extracted folder and 6/6 PASS in a locally initialized Git checkout. The latter verifies that publisher preview preserves an existing .git directory. The installer and publisher source blob hashes match the original ZIP; the updated test and design-related files match the published blobs at [package commit eeaa448](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/commit/eeaa448a7395928d79c22536dbddf9a2ec59b538). GitHub tree verified: 43 files and 13+13 mirrored skill manifests. No actual project was modified. These local tests do **not** establish remote CI, native skill discovery, branch protection, real-project installation, cross-device handover or production deployment. Those require separate validation.
 
 | Problem | Safe response |
 |---|---|
