@@ -1,31 +1,102 @@
-# RAR AI Project OS
+<div align="center">
+  <h1>RAR AI Project OS</h1>
+  <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
+  <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system.</p>
+  <p>
+    <a href="#সহজ-ব্যবহার-নির্দেশিকা">🚀 বাংলা Start Guide</a> ·
+    <a href="template/.rar-ai/PROMPTS.md">📋 Copy-Paste Prompts</a> ·
+    <a href="template/.rar-ai/PROTOCOL.md">🛡️ Safety Protocol</a> ·
+    <a href="template/.rar-ai/DESIGN_GUIDE.md">🎨 UI/UX Guide</a>
+  </p>
+</div>
 
-**Universal AI Development Infrastructure · Multi-AI · Cross-device · GitHub-first**
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧩 Existing Project</h3>
+      <p>আগে থেকেই GitHub-এ website, app বা software আছে? একবার নিরাপদে RAR OS setup করুন।</p>
+      <a href="#সহজ-২">Existing Project guide →</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>✨ New Project</h3>
+      <p>একেবারে নতুন project? Idea থেকে repository, project brief ও প্রথম task শুরু করুন।</p>
+      <a href="#সহজ-৩">New Project guide →</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔄 Office PC ↔ Home PC</h3>
+      <p>এক PC-তে কাজ save করে অন্য PC-তে একই branch থেকে continue করুন।</p>
+      <a href="#সহজ-৪">Cross-device guide →</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>📱 Phone / New AI / New Chat</h3>
+      <p>ফোনে review করুন, নতুন chat বা অন্য AI-কে verified checkpoint থেকে কাজ দিন।</p>
+      <a href="#সহজ-৫">Phone guide</a> · <a href="#সহজ-৬">AI handover guide →</a>
+    </td>
+  </tr>
+</table>
 
-একটি reusable development operating system — ChatGPT, Codex, Claude, Gemini, DeepSeek, Cursor এবং অন্য AI tools দিয়ে একই software project নিরাপদভাবে চালিয়ে যাওয়ার জন্য। এটি কোনো AI model, SaaS subscription বা automated deployment service নয়। এটি project instructions, skills, Git workflow, evidence-based testing এবং durable handover-এর সমন্বয়।
+> [!IMPORTANT]
+> **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
-> **Core principle:** Chat memory নয়, প্রতিটি project-এর verified GitHub repository, branch, commit এবং checkpoint হলো source of truth।
+## 🧭 এই README-তে দ্রুত কোথায় যাবেন?
 
-## সূচিপত্র
+| আপনার কাজ | সরাসরি পড়ুন |
+|---|---|
+| আগে থেকে থাকা project-এ প্রথমবার setup | [২. Existing Project](#সহজ-২) |
+| একেবারে নতুন project শুরু | [৩. New Project](#সহজ-৩) |
+| Office PC থেকে Home PC-তে কাজ নেওয়া | [৪. Cross-device Handover](#সহজ-৪) |
+| Phone থেকে কাজ | [৫. Phone Workflow](#সহজ-৫) |
+| নতুন ChatGPT chat / Claude / Gemini / DeepSeek | [৬. New Chat / New AI](#সহজ-৬) |
+| ভুল এড়ানোর নিয়ম | [৭. Safety Rules](#সহজ-৭) |
+| AI ও developer-এর technical reference | [Architecture](#architecture) · [Specialist Skills](#specialist-skills) · [Testing](#validation) |
 
-**নতুন হলে প্রথমে পড়ুন:** [সহজ বাংলা ব্যবহার নির্দেশিকা](#সহজ-ব্যবহার-নির্দেশিকা)
+## 🗺️ RAR AI Project OS — এক নজরে
 
-- [সহজ বাংলা ব্যবহার নির্দেশিকা](#সহজ-ব্যবহার-নির্দেশিকা)
-  - [১. আগে বুঝে নিন](#সহজ-১)
-  - [২. Existing project-এ একবার setup](#সহজ-২)
-  - [৩. একেবারে নতুন project শুরু](#সহজ-৩)
-  - [৪. Office PC ↔ Home PC handover](#সহজ-৪)
-  - [৫. Phone থেকে কাজ](#সহজ-৫)
-  - [৬. নতুন Chat / নতুন AI-তে Continue](#সহজ-৬)
-  - [৭. জরুরি নিরাপত্তা নিয়ম](#সহজ-৭)
-- [Architecture ও workflow](#architecture)
-- [Advanced setup ও AI platform](#quick-start)
-- [১৩টি specialist skills](#specialist-skills)
-- [Task management ও handover](#handover)
-- [Security ও production release](#safety)
-- [UI/UX design intelligence](#design)
-- [Testing ও troubleshooting](#validation)
-- [FAQ ও সীমাবদ্ধতা](#faq)
+~~~~mermaid
+flowchart TB
+    OWNER["👤 আপনি · Project Owner<br/>Requirement, priority ও final approval"]
+    CENTRAL["🏗️ Central RAR AI Project OS<br/>Reusable template · protocol · skills"]
+    AI["🤖 ChatGPT · Claude · Gemini<br/>DeepSeek · Codex · Other AI"]
+    REPO[["🐙 প্রতিটি Project-এর নিজস্ব GitHub Repo<br/>Code · Brief · Tasks · Decisions · State"]]
+    CHECK["📌 Verified Checkpoint<br/>Branch · Commit · Test evidence"]
+    DEVICE["💻 Office PC · Home PC · Laptop · 📱 Phone"]
+
+    OWNER --> AI
+    CENTRAL -. "একবার review করে setup" .-> REPO
+    AI <-->|"শুধু authorized access থাকলে"| REPO
+    REPO --> CHECK --> DEVICE
+    DEVICE --> AI
+
+    classDef owner fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
+    classDef central fill:#2A0011,color:#FFFFFF,stroke:#FF173D,stroke-width:2px
+    classDef ai fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
+    classDef repo fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
+    classDef check fill:#1D61F3,color:#FFFFFF,stroke:#EAF2FF,stroke-width:2px
+    classDef device fill:#334155,color:#FFFFFF,stroke:#CBD5E1,stroke-width:2px
+    class OWNER owner
+    class CENTRAL central
+    class AI ai
+    class REPO repo
+    class CHECK check
+    class DEVICE device
+~~~~
+
+<table>
+  <tr>
+    <td width="33%" align="center"><strong>১. Setup</strong><br>প্রতিটি project-এ একবার</td>
+    <td width="33%" align="center"><strong>২. Work & Validate</strong><br>একটি task, নির্দিষ্ট branch</td>
+    <td width="33%" align="center"><strong>৩. Checkpoint</strong><br>Commit, Push, Verify</td>
+  </tr>
+</table>
+
+**দুইটি repository গুলিয়ে ফেলবেন না:**
+
+- **Central RAR OS repo:** reusable rules, installer, templates ও skills রাখে।
+- **আপনার Application repo:** actual code, project brief, task, decision, checkpoint ও release history রাখে।
+
+Central OS-এর update প্রতিটি application-এ automatically sync হয় না। প্রয়োজন হলে revision দেখে, diff review করে, আলাদা branch-এ update করতে হবে।
 
 <a id="সহজ-ব্যবহার-নির্দেশিকা"></a>
 # সহজ বাংলা ব্যবহার নির্দেশিকা — প্রথমে শুধু এই অংশটুকু পড়ুন
@@ -50,16 +121,22 @@
 ### পুরো system এক নজরে
 
 ~~~~mermaid
-flowchart TD
-    A[আপনি একটি project বেছে নেবেন] --> B[Project-এর GitHub repo]
-    B --> C[সেই repo-তে RAR OS template একবার setup]
-    C --> D[AI project-এর নিয়ম ও বর্তমান অবস্থা পড়বে]
-    D --> E[একটি নির্দিষ্ট task শুরু]
-    E --> F[কাজ + পরীক্ষা]
-    F --> G[Checkpoint: Commit + Push]
-    G --> H[অন্য PC / নতুন Chat / অন্য AI]
-    H --> I[সর্বশেষ checkpoint পড়ে কাজ Continue]
-    I --> E
+flowchart LR
+    A["🚀 Start / Continue Prompt"] --> B["AI repo, branch ও checkpoint verify করে"]
+    B --> C["একটি নির্দিষ্ট Task নেয়"]
+    C --> D["Focused Work + Test"]
+    D --> E["PROJECT_STATE + Task update"]
+    E --> F["Commit + Push"]
+    F --> G["Remote checkpoint verify"]
+    G --> H["অন্য PC / Phone / New Chat / New AI"]
+    H --> B
+
+    classDef start fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
+    classDef work fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
+    classDef save fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
+    class A start
+    class B,C,D,E work
+    class F,G,H save
 ~~~~
 
 **তিনটি বিষয় মনে রাখবেন:**
@@ -312,6 +389,26 @@ Branch-এর নাম না জানলে অনুমান করবে�
 <a id="সহজ-৫"></a>
 ## ৫. Phone থেকে কাজ করবেন কীভাবে?
 
+~~~~mermaid
+flowchart TD
+    A["📱 Phone থেকে কাজ শুরু"] --> B{"AI-এর authenticated GitHub access আছে?"}
+    B -->|হ্যাঁ| C["Exact repo, branch ও task ID দিন"]
+    C --> D["Latest checkpoint ও permission verify"]
+    D --> E["ছোট edit, planning, review বা PR"]
+    B -->|না| F["Sanitized state + প্রয়োজনীয় files দিন"]
+    F --> G["Read-only analysis / proposed patch"]
+    E --> H["PC বা authorized remote environment-এ test"]
+    G --> H
+    H --> I["Review → Commit + Push → Verify"]
+
+    classDef phone fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
+    classDef check fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
+    classDef safe fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
+    class A phone
+    class B,C,D,F,G check
+    class E,H,I safe
+~~~~
+
 Phone-এ coding environment বা installer setup করা বাধ্যতামূলক নয়। বেশিরভাগ সময় phone-কে planning, review, monitoring ও ছোটখাটো কাজের জন্য ব্যবহার করাই নিরাপদ।
 
 ~~~~mermaid
@@ -544,6 +641,9 @@ The published kit contains 43 files, including 13 original roles mirrored for Co
 Quick links: [Working protocol](template/.rar-ai/PROTOCOL.md) · [Universal prompts](template/.rar-ai/PROMPTS.md) · [Design guide](template/.rar-ai/DESIGN_GUIDE.md) · [Role playbook](template/.rar-ai/ROLE_PLAYBOOK.md).
 
 <a id="quick-start"></a>
+<details>
+<summary>🛠️ Advanced Technical Reference — Installer, AI platform, Skills ও Developer workflow (ঐচ্ছিক; খুলতে ক্লিক করুন)</summary>
+
 ## Advanced technical reference — Installer-এর বিস্তারিত (ঐচ্ছিক)
 
 ### Prerequisites
@@ -631,32 +731,85 @@ Each service/account/device must authenticate independently with the minimum req
 Provide repo name, task branch, task ID and a current sanitized snapshot with exact source commit; attach only relevant files. Ask the AI for a proposed patch or review, not a claim of direct edits. An authorized writer must re-check current remote base, review/apply the patch, test, commit and verify. Never upload .env, production dumps, customer data, banking details or private credentials to an external chat.
 
 <a id="specialist-skills"></a>
-## 4. Specialist Skills — 13 original roles
+## 4. ১৩টি Specialist Skills — প্রয়োজন অনুযায়ী ব্যবহার করুন
 
-| Role | Appropriate use |
-|---|---|
-| Project Manager | Task scope, priority, dependencies, coordination, checkpoint |
-| Architect | Architecture, database schema, integration, compatibility |
-| Tech Lead | Implementation, debugging, code review |
-| UI Designer | Design system, visual hierarchy, responsive components |
-| UX Designer | Flows, forms, navigation, accessibility, interaction states |
-| Copywriter | Accurate interface/product copy, localization |
-| Conversion Expert | Funnel friction, checkout, measurable experiments |
-| SEO Expert | Public site indexability, sitemap, canonical, metadata, schema |
-| AI Search Expert | Accessible, factual public content and discoverability |
-| Content Strategist | Audience, content plan, channel goals |
-| Security Engineer | Auth, permissions, data protection, threat review |
-| Speed Engineer | Measured rendering, database, caching, network bottlenecks |
-| QA Engineer | Acceptance tests, regression, smoke checks, release evidence |
+প্রতিটি role একটি নির্দিষ্ট ধরনের কাজের নির্দেশনা। সব task-এ ১৩টি skill একসঙ্গে চালানোর দরকার নেই। AI task বুঝে প্রয়োজনীয় role বেছে নেবে।
 
-These are original RAR playbooks, not redistributed Deft Skills paid content. Do not run all skills on every task: choose the minimum relevant set. QA for code changes, Security for sensitive scope. A role instruction does not mean a separate autonomous specialist was executed.
+<table>
+  <tr>
+    <td width="50%" valign="top"><strong>🧭 Project Manager</strong><br>Task scope, priority, dependency, coordination ও checkpoint.</td>
+    <td width="50%" valign="top"><strong>🏗️ Architect</strong><br>System design, database schema, integration ও compatibility.</td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>🧑‍💻 Tech Lead</strong><br>Implementation, debugging, code review ও minimal changes.</td>
+    <td valign="top"><strong>🎨 UI Designer</strong><br>Visual hierarchy, design system, responsive interface.</td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>🧭 UX Designer</strong><br>User journey, form, navigation, accessibility ও interaction.</td>
+    <td valign="top"><strong>✍️ Copywriter</strong><br>Accurate UI copy, product content ও localization.</td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>📈 Conversion Expert</strong><br>Checkout, funnel friction ও measurable experiments.</td>
+    <td valign="top"><strong>🔎 SEO Expert</strong><br>Sitemap, canonical, metadata, schema ও indexability.</td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>🤖 AI Search Expert</strong><br>Clear, factual content ও AI-search discoverability.</td>
+    <td valign="top"><strong>🗓️ Content Strategist</strong><br>Audience, content pillars, calendar ও channel goals.</td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>🛡️ Security Engineer</strong><br>Authentication, permissions, threat review ও data protection.</td>
+    <td valign="top"><strong>⚡ Speed Engineer</strong><br>Measured performance, rendering, database ও caching.</td>
+  </tr>
+  <tr>
+    <td valign="top"><strong>🧪 QA Engineer</strong><br>Acceptance criteria, regression, smoke test ও release evidence.</td>
+    <td valign="top"><strong>13টি role · 26টি mirrored skill file</strong><br>13 Codex-format + 13 Claude Code skill manifests.</td>
+  </tr>
+</table>
 
-Examples: cash register bug = Tech Lead + QA (+ Security for permissions); checkout = UX + Conversion + Tech Lead + QA; corporate site = UI/UX + Copy + SEO + Speed + QA; database migration = Architect + Security + Tech Lead + QA, separate migration approval.
+**কোন কাজে কোন role?**
+
+- Cash Register bug → Tech Lead + QA; permission/security বদলালে Security Engineer-ও।
+- eCommerce checkout → UX + Conversion + Tech Lead + QA।
+- Corporate website → UI/UX + Copywriter + SEO + Speed + QA।
+- Database migration → Architect + Security + Tech Lead + QA; migration approval আলাদা।
+
+এই skills হলো portable instructions — এগুলো নিজে থেকে ১৩টি আলাদা autonomous AI agent চালু করে না। Platform native skill discovery না করলে AI-কে relevant SKILL.md বা ROLE_PLAYBOOK.md পড়তে বলতে হবে। 13টি role-এর original instruction RAR-এর নিজস্ব; Deft-এর paid skill content এখানে copy করা হয়নি।
 
 <a id="handover"></a>
 ## 5. Multi-agent Task Management & Handover
 
 **Focused Work → Validate → Checkpoint → Remote Verify → New Chat → Continue**
+
+~~~~mermaid
+flowchart TB
+    OWNER["👤 Project Owner / AI Project Manager"]
+    GPT["ChatGPT · TASK-101<br/>Branch: ai/101-*"]
+    CLAUDE["Claude · TASK-102<br/>Branch: ai/102-*"]
+    GEMINI["Gemini · TASK-103<br/>Branch: ai/103-*"]
+    PR["Pull Requests<br/>Diff + CI + QA review"]
+    MAIN["Protected default branch"]
+    DEPLOY["Separate deployment approval"]
+
+    OWNER --> GPT
+    OWNER --> CLAUDE
+    OWNER --> GEMINI
+    GPT --> PR
+    CLAUDE --> PR
+    GEMINI --> PR
+    PR --> MAIN --> DEPLOY
+
+    classDef owner fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
+    classDef agents fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
+    classDef review fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
+    classDef release fill:#334155,color:#FFFFFF,stroke:#CBD5E1,stroke-width:2px
+    class OWNER owner
+    class GPT,CLAUDE,GEMINI agents
+    class PR,MAIN review
+    class DEPLOY release
+~~~~
+
+**একাধিক AI ব্যবহার করলে:** প্রত্যেক AI-কে আলাদা task ID ও branch দিন; file/module scope যেন overlap না করে। একই branch-এ একসঙ্গে একাধিক AI দিয়ে write করাবেন না। সব branch-এর পরিবর্তন Pull Request-এ review করে merge করতে হবে। Branch protection GitHub Settings-এ আলাদাভাবে configure ও verify করতে হয়।
+
 
 1. Use a GitHub Issue per task; record task ID, agent/owner, base commit, branch, file/module scope, exclusions, acceptance criteria, UTC update and status. Use one active writer for each task or overlapping scope.
 2. Work in a unique branch e.g. ai/101-cash-register, ai/102-tally-sync. Use separate checkouts/worktrees for simultaneous work. Never have two agents write the same branch concurrently. Issue ownership is a convention, not an atomic distributed lock.
@@ -740,6 +893,10 @@ Resource review 2026-11-27: public pages and GitHub READMEs reviewed; FeralUI di
 
 ### Color inspiration — not automatic project defaults
 
+![RAR AI Project OS — 12 UI color palettes](docs/assets/palette-gallery.svg)
+
+প্রথম ৬টি palette আপনার দেওয়া; পরের ৬টি suggested। Image-এ color swatch, HEX code এবং pair contrast একসঙ্গে দেখানো হয়েছে। নিচের table-এ exact contrast তথ্য আছে।
+
 | Palette | Primary / paired color | Contrast | Normal text AA? |
 |---|---|---:|---|
 | Ultra Violet + Plasma Yellow | #7A00FF / #FFE600 | 5.07:1 | Yes |
@@ -801,6 +958,10 @@ python -m unittest discover -s tests -v
 **Will it prevent every mistake?** No. Safe defaults, reviewable Git history, real branch protection, restricted permissions, CI, backups and manual approval reduce risk; they do not guarantee zero bugs or data loss.
 
 **What if an AI cannot push?** Use an UNPERSISTED checkpoint and sanitized patch; an authorized writer must verify and persist them. Do not switch devices assuming unsaved work is remote.
+
+---
+
+</details>
 
 ---
 
