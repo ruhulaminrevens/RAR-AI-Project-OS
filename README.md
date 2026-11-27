@@ -494,6 +494,8 @@ Command নিজে অনুমান করে পরিবর্তন ক�
 
 ---
 
+**নোট:** উপরের বাংলা নির্দেশিকা অনুসরণ করলেই সাধারণভাবে project শুরু, phone ব্যবহার, PC বদল এবং নতুন AI-তে Continue করতে পারবেন। নিচের অংশগুলো developer/AI-এর জন্য বিস্তারিত technical reference; এখনই সব পড়ার প্রয়োজন নেই।
+
 <a id="architecture"></a>
 ## 1. Architecture — কেন এই system?
 
@@ -542,7 +544,7 @@ The published kit contains 43 files, including 13 original roles mirrored for Co
 Quick links: [Working protocol](template/.rar-ai/PROTOCOL.md) · [Universal prompts](template/.rar-ai/PROMPTS.md) · [Design guide](template/.rar-ai/DESIGN_GUIDE.md) · [Role playbook](template/.rar-ai/ROLE_PLAYBOOK.md).
 
 <a id="quick-start"></a>
-## 2. Quick Start — প্রথমবার setup
+## Advanced technical reference — Installer-এর বিস্তারিত (ঐচ্ছিক)
 
 ### Prerequisites
 
@@ -609,7 +611,7 @@ Propose a minimal plan and acceptance criteria. Never invent evidence.
 Review changes, run appropriate checks, stage only reviewed files, commit on the setup branch, push normally and open a PR. Merge only after review and required checks. Installation does not configure GitHub protection, CI or deployment.
 
 <a id="ai-platform-setup"></a>
-## 3. AI Platform Setup — web, mobile, CLI ও desktop
+## AI Platform Setup — Web, Mobile, CLI ও Desktop (Developer Reference)
 
 | Environment | Entry point | How to resume |
 |---|---|---|
