@@ -55,20 +55,13 @@
 ## 🗺️ RAR AI Project OS — এক নজরে
 
 ~~~~mermaid
-flowchart TB
-    OWNER["👤 আপনি · Project Owner<br/>Requirement, priority ও final approval"]
-    CENTRAL["🏗️ Central RAR AI Project OS<br/>Reusable template · protocol · skills"]
-    AI["🤖 ChatGPT · Claude · Gemini<br/>DeepSeek · Codex · Other AI"]
-    REPO[["🐙 প্রতিটি Project-এর নিজস্ব GitHub Repo<br/>Code · Brief · Tasks · Decisions · State"]]
-    CHECK["📌 Verified Checkpoint<br/>Branch · Commit · Test evidence"]
-    DEVICE["💻 Office PC · Home PC · Laptop · 📱 Phone"]
-
-    OWNER --> AI
-    CENTRAL -. "একবার review করে setup" .-> REPO
-    AI <-->|"শুধু authorized access থাকলে"| REPO
-    REPO --> CHECK --> DEVICE
-    DEVICE --> AI
-
+flowchart LR
+    OWNER["আপনি<br/>Project Owner"] --> AI["AI Tools<br/>ChatGPT · Claude<br/>Gemini · DeepSeek"]
+    CENTRAL["Central RAR OS<br/>Rules · Templates · Skills"] -. "Reviewed setup" .-> REPO[["Project GitHub Repo<br/>Code · Tasks · State"]]
+    AI <-->|"Authorized access"| REPO
+    REPO --> CHECK["Verified Checkpoint<br/>Branch · Commit · Tests"]
+    CHECK --> DEVICE["Office PC · Home PC<br/>Laptop · Phone"]
+    DEVICE -. "Resume" .-> AI
     classDef owner fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
     classDef central fill:#2A0011,color:#FFFFFF,stroke:#FF173D,stroke-width:2px
     classDef ai fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
@@ -122,21 +115,32 @@ Central OS-এর update প্রতিটি application-এ automatically syn
 
 ~~~~mermaid
 flowchart LR
-    A["🚀 Start / Continue Prompt"] --> B["AI repo, branch ও checkpoint verify করে"]
-    B --> C["একটি নির্দিষ্ট Task নেয়"]
-    C --> D["Focused Work + Test"]
-    D --> E["PROJECT_STATE + Task update"]
-    E --> F["Commit + Push"]
-    F --> G["Remote checkpoint verify"]
-    G --> H["অন্য PC / Phone / New Chat / New AI"]
+    subgraph START["১ · শুরু"]
+        direction TB
+        A["Start / Continue"] --> B["Repo + branch verify"]
+    end
+    subgraph WORK["২ · কাজ"]
+        direction TB
+        C["Select one task"] --> D["Implement + test"]
+    end
+    subgraph SAVE["৩ · Save"]
+        direction TB
+        E["Update project state"] --> F["Commit + push"] --> G["Verify remote"]
+    end
+    subgraph RESUME["৪ · Continue"]
+        direction TB
+        H["New PC / Chat / AI"]
+    end
+    B --> C
+    D --> E
+    G --> H
     H --> B
-
     classDef start fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
     classDef work fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
     classDef save fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
-    class A start
-    class B,C,D,E work
-    class F,G,H save
+    class A,B start
+    class C,D work
+    class E,F,G,H save
 ~~~~
 
 **তিনটি বিষয় মনে রাখবেন:**
@@ -155,19 +159,31 @@ flowchart LR
 ### এই কাজটি একবারই করতে হবে
 
 ~~~~mermaid
-flowchart TD
-    A[Existing project GitHub repo] --> B[PC-তে project repo খুলুন / clone করুন]
-    B --> C[AI দিয়ে repo, branch ও unsaved কাজ পরীক্ষা]
-    C --> D{Working tree clean?}
-    D -->|না| X[STOP: আগে বর্তমান কাজ নিরাপদে save করুন]
-    D -->|হ্যাঁ| E[আলাদা setup branch তৈরি]
-    E --> F[RAR OS installer-এর Preview]
-    F --> G{Conflict বা Unsafe আছে?}
-    G -->|হ্যাঁ| X
-    G -->|না| H[Apply: শুধু missing files যোগ]
-    H --> I[নতুন files review + test]
-    I --> J[Commit + Push + Pull Request]
-    J --> K[Project OS setup complete]
+flowchart LR
+    subgraph CHECK["১ · আগে যাচাই"]
+        direction TB
+        A["Open existing repo"] --> B["Check branch + dirty state"] --> C{"Working tree clean?"}
+    end
+    subgraph SETUP["২ · Safe setup"]
+        direction TB
+        D["Create setup branch"] --> E["Installer preview"] --> F{"Conflict / unsafe?"}
+    end
+    subgraph APPLY["৩ · Review & save"]
+        direction TB
+        G["Apply missing files"] --> H["Review + test"] --> I["Commit + push + PR"]
+    end
+    C -->|Yes| D
+    C -->|No| STOP["STOP<br/>Preserve current work"]
+    F -->|No| G
+    F -->|Yes| STOP
+    classDef check fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
+    classDef setup fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
+    classDef save fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
+    classDef stop fill:#7F1D1D,color:#FFFFFF,stroke:#FCA5A5,stroke-width:2px
+    class A,B,C check
+    class D,E,F setup
+    class G,H,I save
+    class STOP stop
 ~~~~
 
 ### ধাপে ধাপে কী করবেন
@@ -260,17 +276,33 @@ git push -u origin ai/setup-rar-os
 উদাহরণ: নতুন PHP application, WordPress plugin, Flutter app, Windows utility বা অন্য software।
 
 ~~~~mermaid
-flowchart TD
-    A[GitHub-এ নতুন Private repository তৈরি] --> B[README ছাড়া empty repo রাখুন]
-    B --> C[PC-তে নতুন empty project folder তৈরি]
-    C --> D[Central RAR OS installer চালান]
-    D --> E[Preview পরীক্ষা]
-    E --> F[Apply: template files তৈরি]
-    F --> G[Git initialize + প্রথম baseline commit]
-    G --> H[GitHub-এ push]
-    H --> I[প্রথম task branch তৈরি]
-    I --> J[AI-কে project brief ও requirements দিন]
-    J --> K[AI plan দেখাবে; অনুমতি পেলে app তৈরি শুরু]
+flowchart LR
+    subgraph CREATE["১ · Project তৈরি"]
+        direction TB
+        A["Create empty GitHub repo"] --> B["Create empty PC folder"]
+    end
+    subgraph SETUP["২ · RAR setup"]
+        direction TB
+        C["Run installer preview"] --> D["Apply template"]
+    end
+    subgraph BASELINE["৩ · First save"]
+        direction TB
+        E["Git init + baseline"] --> F["Push to GitHub"]
+    end
+    subgraph BUILD["৪ · Development"]
+        direction TB
+        G["Create task branch"] --> H["AI plan + approval"]
+    end
+    B --> C
+    D --> E
+    F --> G
+    classDef create fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
+    classDef setup fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
+    classDef save fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
+    class A,B create
+    class C,D setup
+    class E,F save
+    class G,H create
 ~~~~
 
 ### ধাপে ধাপে
@@ -321,18 +353,23 @@ git switch -c ai/001-initial-build
 এটাই এই system-এর সবচেয়ে গুরুত্বপূর্ণ অংশ। Office PC-তে কাজ শেষ করে শুধু PC বন্ধ করবেন না। আগে AI-কে Handover করাবেন।
 
 ~~~~mermaid
-flowchart TD
-    A[Office PC: project-এ কাজ চলছে] --> B[AI-কে Handover prompt দিন]
-    B --> C[AI কাজ ও test status পরীক্ষা]
-    C --> D[Task + PROJECT_STATE update]
-    D --> E[Commit + Push]
-    E --> F{GitHub-এ latest checkpoint দেখা যাচ্ছে?}
-    F -->|না| G[STOP: এখনো শুধু Local / Unpersisted]
-    F -->|হ্যাঁ| H[Home PC-তে একই project repo খুলুন]
-    H --> I[সেই একই task branch fetch / checkout]
-    I --> J[নতুন Chat বা অন্য AI খুলুন]
-    J --> K[Continue prompt দিন]
-    K --> L[AI latest checkpoint পড়ে কাজ চালাবে]
+flowchart LR
+    subgraph OFFICE["১ · Office PC · Handover"]
+        direction TB
+        A["Finish current task"] --> B["Update task + state"] --> C["Commit + push"] --> D{"Remote verified?"}
+    end
+    subgraph HOME["২ · Home PC · Resume"]
+        direction TB
+        E["Fetch same task branch"] --> F["Open new chat / AI"] --> G["Send Continue prompt"]
+    end
+    D -->|Yes| E
+    D -->|No| STOP["STOP<br/>LOCAL ONLY · Do not switch yet"]
+    classDef office fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
+    classDef home fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
+    classDef stop fill:#7F1D1D,color:#FFFFFF,stroke:#FCA5A5,stroke-width:2px
+    class A,B,C,D office
+    class E,F,G home
+    class STOP stop
 ~~~~
 
 ### Office PC বন্ধ করার আগে
@@ -390,39 +427,38 @@ Branch-এর নাম না জানলে অনুমান করবে�
 ## ৫. Phone থেকে কাজ করবেন কীভাবে?
 
 ~~~~mermaid
-flowchart TD
-    A["📱 Phone থেকে কাজ শুরু"] --> B{"AI-এর authenticated GitHub access আছে?"}
-    B -->|হ্যাঁ| C["Exact repo, branch ও task ID দিন"]
-    C --> D["Latest checkpoint ও permission verify"]
-    D --> E["ছোট edit, planning, review বা PR"]
-    B -->|না| F["Sanitized state + প্রয়োজনীয় files দিন"]
-    F --> G["Read-only analysis / proposed patch"]
-    E --> H["PC বা authorized remote environment-এ test"]
-    G --> H
-    H --> I["Review → Commit + Push → Verify"]
-
+flowchart LR
+    subgraph PHONE["১ · Phone"]
+        direction TB
+        A["Choose project + task"] --> B{"GitHub access?"}
+    end
+    subgraph ACCESS["২A · Access available"]
+        direction TB
+        C["Verify repo + branch"] --> D["Small edit / PR"]
+    end
+    subgraph NOACCESS["২B · No access"]
+        direction TB
+        E["Share sanitized files"] --> F["Read-only review / patch"]
+    end
+    subgraph PC["৩ · Authorized PC"]
+        direction TB
+        G["Review + run tests"] --> H["Commit + push + verify"]
+    end
+    B -->|Yes| C
+    B -->|No| E
+    D --> G
+    F --> G
     classDef phone fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
-    classDef check fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
+    classDef access fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
     classDef safe fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
-    class A phone
-    class B,C,D,F,G check
-    class E,H,I safe
+    class A,B phone
+    class C,D,E,F access
+    class G,H safe
 ~~~~
 
 Phone-এ coding environment বা installer setup করা বাধ্যতামূলক নয়। বেশিরভাগ সময় phone-কে planning, review, monitoring ও ছোটখাটো কাজের জন্য ব্যবহার করাই নিরাপদ।
 
-~~~~mermaid
-flowchart TD
-    A[Phone থেকে project নিয়ে কাজ করতে চান] --> B{AI-এর authenticated GitHub access আছে?}
-    B -->|না| C[Relevant sanitized file / screenshot দিন]
-    C --> D[Read-only review, plan বা suggestion নিন]
-    D --> E[Office / Home PC-তে authorized person change apply করবে]
-    B -->|হ্যাঁ| F[Exact repo + task branch + task ID দিন]
-    F --> G[AI-কে আগে current state verify করতে বলুন]
-    G --> H[আলাদা task branch-এ কাজ / PR]
-    H --> I[Diff ও test evidence review করুন]
-    I --> J[অনুমোদিত হলে merge]
-~~~~
+**নোট:** Phone-এর দুই access path (GitHub access আছে / নেই) উপরের একটি diagram-এই দেখানো হয়েছে; নিচের checklist-এ বিস্তারিত ব্যবহারবিধি দেওয়া আছে।
 
 ### Phone-এ আপনি যা করতে পারবেন
 
@@ -599,19 +635,36 @@ Command নিজে অনুমান করে পরিবর্তন ক�
 Office PC-তে ChatGPT, বাসায় Claude, laptop-এ Gemini, phone-এ DeepSeek — AI বা device বদলালেও development state যেন হারিয়ে না যায়। প্রত্যেক AI নতুন session-এ actual repository থেকে প্রয়োজনীয় context পড়বে; পুরোনো chat-এর অনুমানের ওপর কাজ করবে না।
 
 ```mermaid
-flowchart TD
-    Owner[Project owner] --> OS[Central RAR AI Project OS]
-    OS -->|Reviewed pinned template| A[Project A repository]
-    OS -->|Reviewed pinned template| B[Project B repository]
-    A --> S[Project-specific brief, rules, state]
-    S --> T[Issue and dedicated task branch]
-    T --> W[Focused implementation]
-    W --> Q[QA and security review]
-    Q --> H[Commit and verified remote checkpoint]
-    H --> N[Next AI or device resumes]
-    H --> P[Pull request]
-    P --> M[Approved merge]
-    M --> D[Separately approved deployment]
+flowchart LR
+    subgraph SHARED["১ · Shared rules"]
+        direction TB
+        OWNER["Project owner"] --> OS["Central RAR OS<br/>Reviewed + pinned template"]
+    end
+    subgraph PROJECT["২ · Each application repo"]
+        direction TB
+        REPO["Project A / B / ...<br/>Separate GitHub repository"] --> STATE["Project-local brief<br/>Rules · Decisions · State"]
+    end
+    subgraph DELIVERY["৩ · Development"]
+        direction TB
+        TASK["Issue + task branch"] --> BUILD["Focused implementation"] --> QA["QA + security review"]
+    end
+    subgraph RELEASE["৪ · Checkpoint & release"]
+        direction TB
+        CHECK["Commit + remote checkpoint"] --> NEXT["Next AI / device"]
+        PR["Pull request"] --> MERGE["Approved merge"] --> DEPLOY["Separately approved deploy"]
+    end
+    OS -. "Reviewed setup" .-> REPO
+    STATE --> TASK
+    QA --> CHECK
+    QA --> PR
+    classDef shared fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
+    classDef project fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
+    classDef work fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
+    classDef release fill:#334155,color:#FFFFFF,stroke:#CBD5E1,stroke-width:2px
+    class OWNER,OS shared
+    class REPO,STATE project
+    class TASK,BUILD,QA work
+    class CHECK,NEXT,PR,MERGE,DEPLOY release
 ```
 
 Central repository-তে reusable template, skills ও reference থাকে। Actual application-এর code, database schema, decisions, tasks, release status এবং checkpoint ওই application-এর নিজের repository-তে থাকবে। Central OS কখনো সব project-এর production database বা secrets-এর storage হবে না।
@@ -781,15 +834,17 @@ Provide repo name, task branch, task ID and a current sanitized snapshot with ex
 **Focused Work → Validate → Checkpoint → Remote Verify → New Chat → Continue**
 
 ~~~~mermaid
-flowchart TB
-    OWNER["👤 Project Owner / AI Project Manager"]
-    GPT["ChatGPT · TASK-101<br/>Branch: ai/101-*"]
-    CLAUDE["Claude · TASK-102<br/>Branch: ai/102-*"]
-    GEMINI["Gemini · TASK-103<br/>Branch: ai/103-*"]
-    PR["Pull Requests<br/>Diff + CI + QA review"]
-    MAIN["Protected default branch"]
+flowchart LR
+    OWNER["You<br/>Project owner"]
+    subgraph AGENTS["Separate task branches · one writer each"]
+        direction TB
+        GPT["ChatGPT<br/>TASK-101 · ai/101-*"]
+        CLAUDE["Claude<br/>TASK-102 · ai/102-*"]
+        GEMINI["Gemini<br/>TASK-103 · ai/103-*"]
+    end
+    PR["Pull request review<br/>Diff · CI · QA"]
+    MAIN["Approved merge"]
     DEPLOY["Separate deployment approval"]
-
     OWNER --> GPT
     OWNER --> CLAUDE
     OWNER --> GEMINI
@@ -797,7 +852,6 @@ flowchart TB
     CLAUDE --> PR
     GEMINI --> PR
     PR --> MAIN --> DEPLOY
-
     classDef owner fill:#183153,color:#FFFFFF,stroke:#5DD8FF,stroke-width:2px
     classDef agents fill:#5B21B6,color:#FFFFFF,stroke:#F5F3FF,stroke-width:2px
     classDef review fill:#0F766E,color:#FFFFFF,stroke:#ECFDF5,stroke-width:2px
