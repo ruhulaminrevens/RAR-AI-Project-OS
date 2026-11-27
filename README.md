@@ -1,4 +1,7 @@
 <div align="center">
+
+> **Focused execution:** স্পষ্ট task পেলে safe in-scope কাজ ও focused test সরাসরি করুন। অপ্রয়োজনীয় approval, repeated audit, polling ও chat replay নয়। বাধ্যতামূলক platform approval bypass নয়। Production/financial write-এর scope-specific authorization বজায় রাখুন। বিস্তারিত: [Efficient execution protocol](template/.rar-ai/PROTOCOL.md#efficient-execution--mandatory)।
+
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system.</p>

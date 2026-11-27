@@ -20,7 +20,7 @@ Actual source দেখে project কী করে, কোন technology ব্
 কী pending এবং কীভাবে test/deploy হয় তা বুঝুন।
 PROJECT_BRIEF.md ও PROJECT_STATE.md-তে কী তথ্য নেই তা জানান।
 
-একবারে একটি করে প্রয়োজনীয় প্রশ্ন করুন।
+শুধু অপরিহার্য প্রশ্নগুলো একবারে করুন।
 আগে আমাকে সহজ বাংলায় setup plan ও ঝুঁকি বুঝিয়ে দিন।
 আমার অনুমতি ছাড়া existing code overwrite, delete, migration বা deployment করবেন না।
 ~~~~
@@ -40,7 +40,7 @@ RAR AI Project OS অনুসরণ করুন।
 প্রথমে সহজ ভাষায় project plan, architecture, required tools,
 development phases এবং ঝুঁকি বুঝিয়ে দিন।
 PROJECT_BRIEF ও acceptance criteria তৈরি করুন।
-একবারে একটি করে জরুরি প্রশ্ন করুন।
+শুধু অপরিহার্য প্রশ্নগুলো একবারে করুন।
 আমি plan approve না করা পর্যন্ত application code বা production data পরিবর্তন করবেন না।
 ~~~~
 
@@ -131,3 +131,9 @@ patch তৈরি তা লিখুন। Authorized PC/repository writer app
 - Handover complete না হলে অন্য device-এ uncommitted কাজ পাওয়া যাবে না।
 
 **Shortcut:** একই project/task-এর context ইতিমধ্যে নিশ্চিত থাকলে “Continue from the latest verified checkpoint” বলতে পারেন। নতুন chat বা নতুন AI হলে Repository + Task ID + Branch অবশ্যই দিন।
+
+## ৯. Focused execution
+
+~~~~text
+বর্তমান task-এর scope অনুযায়ী সরাসরি কাজ করুন। Safe read, edit ও focused test-এর জন্য বারবার প্রশ্ন করবেন না। Platform approval bypass করবেন না। প্রয়োজনীয় approval একসঙ্গে চান; একই blocker বারবার retry করবেন না। শুধু relevant files পড়ুন। Verified কাজ পুনরাবৃত্তি নয়। শেষে compact checkpoint ও actual result দিন। Production/financial write-এর scope-specific authorization ও safeguards বজায় রাখুন।
+~~~~
