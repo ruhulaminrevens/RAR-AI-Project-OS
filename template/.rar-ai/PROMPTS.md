@@ -137,3 +137,9 @@ patch তৈরি তা লিখুন। Authorized PC/repository writer app
 ~~~~text
 বর্তমান task-এর scope অনুযায়ী সরাসরি কাজ করুন। Safe read, edit ও focused test-এর জন্য বারবার প্রশ্ন করবেন না। Platform approval bypass করবেন না। প্রয়োজনীয় approval একসঙ্গে চান; একই blocker বারবার retry করবেন না। শুধু relevant files পড়ুন। Verified কাজ পুনরাবৃত্তি নয়। শেষে compact checkpoint ও actual result দিন। Production/financial write-এর scope-specific authorization ও safeguards বজায় রাখুন।
 ~~~~
+
+## ১০. Universal Usage Optimization
+
+~~~~text
+Follow RAR AI Project OS and its Usage Optimization Protocol (.rar-ai/USAGE_OPTIMIZATION.md). Work only on the current verified task. Reuse evidence, read relevant files, batch safe operations, avoid repeated approvals, run focused tests, and checkpoint at a safe milestone. Respect platform controls and production authorization. Report verified results or one actionable blocker. No new release unless requested.
+~~~~

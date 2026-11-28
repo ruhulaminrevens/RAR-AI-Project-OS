@@ -20,6 +20,10 @@ class InstallTests(unittest.TestCase):
             result=self.run_install(dest,'--apply'); self.assertEqual(result.returncode,0,result.stdout)
             self.assertTrue((dest/'.rar-ai/PROTOCOL.md').is_file())
             self.assertTrue((dest/'.rar-ai/DESIGN_GUIDE.md').is_file())
+            guide = dest/'.rar-ai/USAGE_OPTIMIZATION.md'
+            self.assertTrue(guide.is_file())
+            self.assertEqual(guide.read_bytes(), (ROOT/'template/.rar-ai/USAGE_OPTIMIZATION.md').read_bytes())
+            self.assertIn('USAGE_OPTIMIZATION.md', (dest/'AGENTS.md').read_text(encoding='utf-8'))
             self.assertEqual(len(list((dest/'.agents/skills').glob('*/SKILL.md'))),13)
             self.assertEqual(len(list((dest/'.claude/skills').glob('*/SKILL.md'))),13)
             self.assertEqual(self.run_install(dest,'--apply').returncode,0)

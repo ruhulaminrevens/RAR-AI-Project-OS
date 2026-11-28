@@ -2,6 +2,7 @@
 Protocol revision: 1.0 (starter upgrade). This is a workflow revision, not the application's version.
 
 ## Efficient execution — mandatory
+Apply the companion [Universal AI Usage Optimization Protocol](USAGE_OPTIMIZATION.md) for provider-specific practices, context budgeting and model routing; this protocol retains authority for safety and authorization.
 - A clear user task authorizes ordinary in-scope implementation, read-only inspection and local non-destructive tests; do not ask again for each step. Commit/push/merge/deploy only where explicitly authorized for that scope and allowed by platform controls. Never bypass a tool approval or sandbox.
 - Batch related operations and any genuinely required approval into one concise request where supported. If approval is denied, unavailable or repeatedly requested for the same action, stop that action; use an authorized alternative or report one blocker. Do not loop or split actions to evade controls.
 - Read AGENTS and the compact current checkpoint first; read only relevant protocol sections, decisions, task records, code and skills. Reuse verified evidence unless changed. No full-repository audit, full chat replay, or unrelated refactor by default.

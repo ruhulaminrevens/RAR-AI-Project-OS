@@ -1,5 +1,21 @@
 <div align="center">
 
+## Universal AI Usage Optimization
+
+**Focused Work → Validate → Checkpoint → Handover → Resume**
+
+সব AI-এর জন্য [Usage Optimization Protocol](template/.rar-ai/USAGE_OPTIMIZATION.md) অনুসরণ করুন। প্রাসঙ্গিক file পড়ুন, safe কাজ batch করুন, একই approval/test পুনরাবৃত্তি নয়, task অনুযায়ী model/effort বাছুন। বাধ্যতামূলক platform approval ও production safeguards অক্ষত থাকবে।
+
+| Usage used | করণীয় |
+|---|---|
+| 50% | Usage monitor; scope সীমিত রাখুন |
+| 70% | বর্তমান task ও validation priority |
+| 85% | Safe checkpoint প্রস্তুত করুন |
+| 95% | নতুন বড় task নয়; handover |
+
+এই threshold RAR OS-এর planning policy, provider-এর official limit নয়। New chat context ছোট করে; quota reset করে না। পুরোনো project-এ template update স্বয়ংক্রিয় নয়; installer preview ও safe merge প্রয়োজন।
+
+
 > **Focused execution:** স্পষ্ট task পেলে safe in-scope কাজ ও focused test সরাসরি করুন। অপ্রয়োজনীয় approval, repeated audit, polling ও chat replay নয়। বাধ্যতামূলক platform approval bypass নয়। Production/financial write-এর scope-specific authorization বজায় রাখুন। বিস্তারিত: [Efficient execution protocol](template/.rar-ai/PROTOCOL.md#efficient-execution--mandatory)।
 
   <h1>RAR AI Project OS</h1>
