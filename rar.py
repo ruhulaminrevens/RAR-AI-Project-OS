@@ -215,6 +215,8 @@ def adopt(root, a):
     found = discover(root)
     profile = a.profile or (found[0] if len(found) == 1 else "generic")
     existing = safe_path(root, META + "/project.json")
+    if safe_path(root, META + "/template-lock.json").exists() and not existing.exists():
+        raise Stop("Existing template lock without manifest; review before adoption")
     if existing.exists():
         raise Stop("Project already registered locally; use sync --preview")
     plan, _ = sync_plan(root)
@@ -259,7 +261,7 @@ def task_start(root, a):
             raise Stop("Existing active task; checkpoint/close it before starting another")
     if p.exists():
         raise Stop("Task already exists")
-    if SECRET_TEXT.search(a.goal + a.acceptance + a.scope):
+    if SECRET_TEXT.search(a.goal + a.acceptance + a.scope + a.owner):
         raise Stop("Potential secret in task contract")
     item = {"schema": 1, "id": a.id, "goal": a.goal, "acceptance": a.acceptance,
             "scope": a.scope, "owner": a.owner, "state": "ACTIVE",
@@ -290,7 +292,7 @@ def checkpoint(root, a):
         raise Stop("Potential secret in checkpoint")
     if a.state == "DONE":
         evidence = local_evidence(root)
-        if not evidence or evidence.get("head") != s["head"] or s["dirty"] or not evidence.get("passed"):
+        if not evidence or evidence.get("head") != s["head"] or evidence.get("branch") != s["branch"] or s["dirty"] or not evidence.get("passed") or not evidence.get("clean"):
             raise Stop("DONE requires passing validation at current clean commit; checkpoint as REVIEW instead")
     item.update({"state": a.state, "updated": utc(), "observed_head": s["head"],
                  "observed_dirty": s["dirty"], "summary": a.summary, "next": a.next,
@@ -354,7 +356,7 @@ def validate(root, a):
     m = manifest(root)
     s = state(root)
     commands = PROFILES[m["profile"]]
-    if m["profile"] == "python" and not (root / "tests").is_dir():
+    if m["profile"] == "python" and (not (root / "tests").is_dir() or not any((root / "tests").rglob("test*.py"))):
         commands = []
     print(json.dumps({"profile": m["profile"], "commands": commands,
                       "note": "Project-specific checks must be separately defined and verified."}, indent=2))
@@ -370,14 +372,23 @@ def validate(root, a):
             results.append({"command": command, "status": "NOT RUN", "reason": "tool unavailable"})
             continue
         try:
-            r = subprocess.run([exe, *command[1:]], cwd=root, timeout=a.timeout)
-            results.append({"command": command, "status": "PASS" if r.returncode == 0 else "FAIL",
+            r = subprocess.run([exe, *command[1:]], cwd=root, timeout=a.timeout,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                               encoding="utf-8", errors="replace")
+            # Never persist raw test output; print a bounded tail for local debugging.
+            tail = r.stdout[-4000:]
+            if SECRET_TEXT.search(tail):
+                print("[Potential secret omitted from test output]")
+            else:
+                print(tail)
+            empty = command[0] == "python" and re.search(r"Ran\s+0\s+tests?", r.stdout)
+            results.append({"command": command, "status": "PASS" if r.returncode == 0 and not empty else "FAIL",
                             "exit": r.returncode})
         except (OSError, subprocess.TimeoutExpired):
             results.append({"command": command, "status": "FAIL", "reason": "execution failed or timed out"})
     after = state(root)
     result = {"utc": utc(), "head": s["head"], "branch": s["branch"],
-              "clean": not s["dirty"] and not after["dirty"] and after["head"] == s["head"],
+              "clean": not s["dirty"] and not after["dirty"] and after["head"] == s["head"] and after["branch"] == s["branch"],
               "passed": all(x["status"] == "PASS" for x in results), "checks": results}
     p = evidence_path(root)
     if p.is_symlink():
@@ -456,7 +467,7 @@ def main(argv=None):
         sub.add_parser(name)
     x = sub.add_parser("context")
     x.add_argument("--file", action="append", default=[])
-    x.add_argument("--limit", type=int, choices=range(1000, 64001), metavar="1000..64000", default=24000)
+    x.add_argument("--limit", type=int, metavar="1000..64000", default=24000)
     x = sub.add_parser("task-start")
     for name in ("id", "goal", "acceptance", "scope", "owner"):
         x.add_argument("--" + name, required=True)
@@ -485,6 +496,8 @@ def main(argv=None):
                               "manifest": load(safe_path(root, META + "/project.json"))}, indent=2))
             return 0
         if a.cmd == "context":
+            if not 1000 <= a.limit <= 64000:
+                raise Stop("Context limit must be 1000..64000")
             return context(root, a)
         if a.cmd == "task-start":
             return task_start(root, a)

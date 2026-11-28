@@ -79,6 +79,23 @@ class HybridTests(unittest.TestCase):
         self.adopt()
         self.assertEqual(self.run_cli("validate", "--run"), 2)
         self.assertEqual(self.run_cli("release"), 2)
+    def test_real_validation_and_stale_evidence(self):
+        self.adopt()
+        folder = self.root / "tests"
+        folder.mkdir()
+        (folder / "test_example.py").write_text("import unittest\nclass T(unittest.TestCase):\n def test_ok(self): self.assertEqual(1,1)\n", encoding="utf-8")
+        (self.root / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
+        self.commit()
+        self.assertEqual(self.run_cli("validate", "--run"), 0)
+        self.assertEqual(self.run_cli("release"), 0)
+        (self.root / "README.md").write_text("changed")
+        self.assertEqual(self.run_cli("release"), 2)
+    def test_empty_test_suite_not_pass(self):
+        self.adopt()
+        folder = self.root / "tests"
+        folder.mkdir()
+        (folder / "test_empty.py").write_text("# no test cases", encoding="utf-8")
+        self.assertEqual(self.run_cli("validate", "--run"), 1)
     def test_portfolio_html_escapes(self):
         self.adopt()
         registry = self.root / "registry.json"
