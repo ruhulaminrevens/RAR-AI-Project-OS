@@ -59,6 +59,10 @@
 
 > **Focused execution:** স্পষ্ট task পেলে safe in-scope কাজ ও focused test সরাসরি করুন। অপ্রয়োজনীয় approval, repeated audit, polling ও chat replay নয়। বাধ্যতামূলক platform approval bypass নয়। Production/financial write-এর scope-specific authorization বজায় রাখুন। বিস্তারিত: [Efficient execution protocol](template/.rar-ai/PROTOCOL.md#efficient-execution--mandatory)।
 
+## Hybrid Engineering Platform — CLI
+
+নতুন local engineering CLI: `python rar.py --help`। Project discovery, safe adoption, managed template sync, task contract, bounded context, validation, checkpoint ও local portfolio dashboard ব্যবহার করুন। Existing installer ও project-specific rules অক্ষত। [পূর্ণ CLI guide](docs/HYBRID_PLATFORM.md)। Production deploy বা automatic remote writes করে না।
+
 ## 🧭 এই README-তে দ্রুত কোথায় যাবেন?
 
 | আপনার কাজ | সরাসরি পড়ুন |
