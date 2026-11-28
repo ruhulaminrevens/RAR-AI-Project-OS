@@ -1,23 +1,5 @@
 <div align="center">
 
-## Universal AI Usage Optimization
-
-**Focused Work → Validate → Checkpoint → Handover → Resume**
-
-সব AI-এর জন্য [Usage Optimization Protocol](template/.rar-ai/USAGE_OPTIMIZATION.md) অনুসরণ করুন। প্রাসঙ্গিক file পড়ুন, safe কাজ batch করুন, একই approval/test পুনরাবৃত্তি নয়, task অনুযায়ী model/effort বাছুন। বাধ্যতামূলক platform approval ও production safeguards অক্ষত থাকবে।
-
-| Usage used | করণীয় |
-|---|---|
-| 50% | Usage monitor; scope সীমিত রাখুন |
-| 70% | বর্তমান task ও validation priority |
-| 85% | Safe checkpoint প্রস্তুত করুন |
-| 95% | নতুন বড় task নয়; handover |
-
-এই threshold RAR OS-এর planning policy, provider-এর official limit নয়। New chat context ছোট করে; quota reset করে না। পুরোনো project-এ template update স্বয়ংক্রিয় নয়; installer preview ও safe merge প্রয়োজন।
-
-
-> **Focused execution:** স্পষ্ট task পেলে safe in-scope কাজ ও focused test সরাসরি করুন। অপ্রয়োজনীয় approval, repeated audit, polling ও chat replay নয়। বাধ্যতামূলক platform approval bypass নয়। Production/financial write-এর scope-specific authorization বজায় রাখুন। বিস্তারিত: [Efficient execution protocol](template/.rar-ai/PROTOCOL.md#efficient-execution--mandatory)।
-
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system.</p>
@@ -59,6 +41,24 @@
 > [!IMPORTANT]
 > **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
+## Universal AI Usage Optimization
+
+**Focused Work → Validate → Checkpoint → Handover → Resume**
+
+সব AI-এর জন্য [Usage Optimization Protocol](template/.rar-ai/USAGE_OPTIMIZATION.md) অনুসরণ করুন। প্রাসঙ্গিক file পড়ুন, safe কাজ batch করুন, একই approval/test পুনরাবৃত্তি নয়, task অনুযায়ী model/effort বাছুন। বাধ্যতামূলক platform approval ও production safeguards অক্ষত থাকবে।
+
+| Usage used | করণীয় |
+|---|---|
+| 50% | Usage monitor; scope সীমিত রাখুন |
+| 70% | বর্তমান task ও validation priority |
+| 85% | Safe checkpoint প্রস্তুত করুন |
+| 95% | নতুন বড় task নয়; handover |
+
+এই threshold RAR OS-এর planning policy, provider-এর official limit নয়। New chat context ছোট করে; quota reset করে না। পুরোনো project-এ template update স্বয়ংক্রিয় নয়; installer preview ও safe merge প্রয়োজন।
+
+
+> **Focused execution:** স্পষ্ট task পেলে safe in-scope কাজ ও focused test সরাসরি করুন। অপ্রয়োজনীয় approval, repeated audit, polling ও chat replay নয়। বাধ্যতামূলক platform approval bypass নয়। Production/financial write-এর scope-specific authorization বজায় রাখুন। বিস্তারিত: [Efficient execution protocol](template/.rar-ai/PROTOCOL.md#efficient-execution--mandatory)।
+
 ## 🧭 এই README-তে দ্রুত কোথায় যাবেন?
 
 | আপনার কাজ | সরাসরি পড়ুন |
@@ -68,6 +68,7 @@
 | Office PC থেকে Home PC-তে কাজ নেওয়া | [৪. Cross-device Handover](#সহজ-৪) |
 | Phone থেকে কাজ | [৫. Phone Workflow](#সহজ-৫) |
 | নতুন ChatGPT chat / Claude / Gemini / DeepSeek | [৬. New Chat / New AI](#সহজ-৬) |
+| AI usage optimization | [Usage Optimization](#universal-ai-usage-optimization) |
 | ভুল এড়ানোর নিয়ম | [৭. Safety Rules](#সহজ-৭) |
 | AI ও developer-এর technical reference | [Architecture](#architecture) · [Specialist Skills](#specialist-skills) · [Testing](#validation) |
 
