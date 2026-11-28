@@ -473,6 +473,7 @@ def portfolio(a, root):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version="RAR AI Project OS " + (KIT / "VERSION").read_text(encoding="utf-8").strip())
     parser.add_argument("--root", default=".", help="Existing project root")
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("init", "adopt"):

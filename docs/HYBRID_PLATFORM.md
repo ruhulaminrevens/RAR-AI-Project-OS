@@ -5,6 +5,7 @@ Python 3.11+ (supported runtime) and Git required. No mandatory AI API, subscrip
 ## First use (Windows PowerShell)
 From the central kit folder:
 ```powershell
+python rar.py --version
 python rar.py --help
 python rar.py --root "X:\GitHub\MyProject" doctor
 python rar.py --root "X:\GitHub\MyProject" adopt --profile python
