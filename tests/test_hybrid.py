@@ -28,6 +28,14 @@ class HybridTests(unittest.TestCase):
     def adopt(self):
         self.assertEqual(self.run_cli("adopt", "--profile", "python", "--apply"), 0)
         self.commit()
+    def test_version(self):
+        expected = (rar.KIT / "VERSION").read_text(encoding="utf-8").strip()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as exc:
+            rar.main(["--version"])
+        self.assertEqual(exc.exception.code, 0)
+        self.assertEqual(out.getvalue().strip(), "RAR AI Project OS " + expected)
+        self.assertRegex(expected, r"^\d+\.\d+\.\d+$")
     def test_preview_no_write(self):
         self.assertEqual(self.run_cli("adopt"), 0)
         self.assertFalse((self.root / ".rar-ai").exists())

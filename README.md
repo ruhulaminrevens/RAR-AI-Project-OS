@@ -2,6 +2,7 @@
 
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
+  <p><strong>v1.0.0 — Hybrid Engineering Platform</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases">Releases</a></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system.</p>
   <p>
     <a href="#সহজ-ব্যবহার-নির্দেশিকা">🚀 বাংলা Start Guide</a> ·
@@ -59,9 +60,59 @@
 
 > **Focused execution:** স্পষ্ট task পেলে safe in-scope কাজ ও focused test সরাসরি করুন। অপ্রয়োজনীয় approval, repeated audit, polling ও chat replay নয়। বাধ্যতামূলক platform approval bypass নয়। Production/financial write-এর scope-specific authorization বজায় রাখুন। বিস্তারিত: [Efficient execution protocol](template/.rar-ai/PROTOCOL.md#efficient-execution--mandatory)।
 
-## Hybrid Engineering Platform — CLI
+## v1.0.0 — Hybrid Engineering Platform
 
-নতুন local engineering CLI: `python rar.py --help`। Project discovery, safe adoption, managed template sync, task contract, bounded context, validation, checkpoint ও local portfolio dashboard ব্যবহার করুন। Existing installer ও project-specific rules অক্ষত। [পূর্ণ CLI guide](docs/HYBRID_PLATFORM.md)। Production deploy বা automatic remote writes করে না।
+**প্রথম formal version:** `v1.0.0` · 28 November 2026 · [GitHub Releases](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases) · [Release notes](docs/releases/v1.0.0.md)
+
+| Capability | v1.0.0 |
+|---|---|
+| Project discovery & safe adoption | Implemented |
+| Managed template sync & conflict detection | Implemented |
+| Task contract, context, checkpoint, handover | Implemented |
+| Local validation & release-readiness preview | Implemented |
+| Local portfolio & HTML Command Center | Implemented |
+| GitHub CI | Windows / Ubuntu · Python 3.11 / 3.12 |
+| Live agents, provider analytics, deployment adapters | Not implemented |
+
+### Quick start — Windows PowerShell
+
+প্রথমে central kit-এর সর্বশেষ source আনুন। Python 3.11 অথবা 3.12 এবং Git প্রয়োজন।
+
+```powershell
+cd "X:\GitHub\RAR AI Project OS"
+git pull --ff-only origin main
+python rar.py --version
+python rar.py --help
+```
+
+Expected version: `RAR AI Project OS 1.0.0`।
+
+### দৈনন্দিন কাজের workflow
+
+~~~~mermaid
+flowchart LR
+    A["Doctor / Adopt"] --> B["Task + Context"]
+    B --> C["Focused Work"]
+    C --> D["Validate"]
+    D --> E["Checkpoint"]
+    E --> F["Handover / Resume"]
+~~~~
+
+| Command | কাজ |
+|---|---|
+| `doctor` / `status` | Git state ও technology discovery |
+| `adopt` / `init` | Preview setup; clean task branch-এ `--apply` |
+| `sync --preview` | Template update review |
+| `task-start` / `context` | Scope, acceptance criteria ও relevant context |
+| `validate --run` | Trusted local tests |
+| `checkpoint` / `handover` / `resume` | Local task continuity; remote verify আলাদা |
+| `portfolio --register` | Local project registry |
+| `portfolio --html rar-dashboard.html` | Local dashboard snapshot |
+| `release` | Readiness preview; deploy নয় |
+
+[পূর্ণ CLI guide](docs/HYBRID_PLATFORM.md) · [Usage optimization](template/.rar-ai/USAGE_OPTIMIZATION.md) · [CI results](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions)
+
+> Existing project-এর code, state বা production database স্বয়ংক্রিয়ভাবে update হয় না। Application repo-তে clean `ai/` task branch, preview, diff review ও scoped authorization প্রয়োজন। Release version এবং application version আলাদা।
 
 ## 🧭 এই README-তে দ্রুত কোথায় যাবেন?
 
@@ -72,6 +123,7 @@
 | Office PC থেকে Home PC-তে কাজ নেওয়া | [৪. Cross-device Handover](#সহজ-৪) |
 | Phone থেকে কাজ | [৫. Phone Workflow](#সহজ-৫) |
 | নতুন ChatGPT chat / Claude / Gemini / DeepSeek | [৬. New Chat / New AI](#সহজ-৬) |
+| Hybrid CLI ও version | [v1.0.0 Quick Start](#v100--hybrid-engineering-platform) |
 | AI usage optimization | [Usage Optimization](#universal-ai-usage-optimization) |
 | ভুল এড়ানোর নিয়ম | [৭. Safety Rules](#সহজ-৭) |
 | AI ও developer-এর technical reference | [Architecture](#architecture) · [Specialist Skills](#specialist-skills) · [Testing](#validation) |
@@ -671,7 +723,7 @@ Quick links: [Working protocol](template/.rar-ai/PROTOCOL.md) · [Universal prom
 
 ### Prerequisites
 
-- Git, Python 3.8+ (use a maintained Python version), authenticated GitHub access; GitHub CLI optional.
+- Git, Python 3.11 or 3.12 for the hybrid CLI, authenticated GitHub access; GitHub CLI optional.
 - Central repo private; each AI must have authorized access separately. GitHub URL alone grants no access.
 - Keep central kit in a separate local folder; never run installer on a production server, production directory, or unrelated repo.
 - Existing projects: preserve project-specific instructions, build tools, release rules, migrations and uncommitted work.

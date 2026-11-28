@@ -1,0 +1,51 @@
+name: Publish versioned release
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rar-os-release
+  cancel-in-progress: false
+jobs:
+  validation:
+    uses: ./.github/workflows/validate.yml
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: validation
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Publish reviewed source release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version="$(tr -d '\r\n' < VERSION)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          notes="docs/releases/$tag.md"
+          test -f "$notes"
+          # Never move or overwrite an existing tag or release.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; no changes."
+            exit 0
+          fi
+          # For private repositories, use the authenticated API to distinguish missing refs.
+          if gh api "repos/$GH_REPO/git/ref/tags/$tag" > /tmp/rar-tag.json 2>/tmp/rar-tag-error; then
+            echo "Tag already exists; review manually."
+            exit 1
+          elif ! grep -q 'HTTP 404' /tmp/rar-tag-error; then
+            cat /tmp/rar-tag-error
+            exit 1
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "RAR AI Project OS $tag" --notes-file "$notes"
+          gh release view "$tag" --json tagName,url,isDraft,isPrerelease
