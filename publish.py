@@ -33,12 +33,17 @@ def main():
             print('STOP: already inside a Git repository. Use a fresh extracted kit. Do not retry blindly after partial publication.')
             return 2
         expected = {'README.md','.gitignore','install.py','publish.py','template','tests'}
+        optional = {'rar.py', 'docs', '.github'}
+        expected.update(name for name in optional if (ROOT/name).exists())
         unexpected = {p.name for p in ROOT.iterdir()} - expected - {'__pycache__'}
         if unexpected:
             print('STOP: unexpected root entries:', ', '.join(sorted(unexpected)))
             return 2
-        for folder in (ROOT/'template',ROOT/'tests'):
-            for path in folder.rglob('*'):
+        for name in expected:
+            folder = ROOT/name
+            if folder.is_symlink():
+                print('STOP: symlink in kit:', folder.relative_to(ROOT)); return 2
+            for path in folder.rglob('*') if folder.is_dir() else ():
                 if path.is_symlink():
                     print('STOP: symlink in kit:',path.relative_to(ROOT)); return 2
         # Only stage the known template and test files; review package before executing.

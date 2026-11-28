@@ -352,16 +352,37 @@ def local_evidence(root):
     return load(p)
 
 
+def configured_checks(m):
+    checks = m.get("checks", [])
+    if not isinstance(checks, list) or len(checks) > 20:
+        raise Stop("Expected up to 20 explicitly reviewed check argv lists")
+    for argv in checks:
+        if not isinstance(argv, list) or not argv or len(argv) > 32 or any(not isinstance(x, str) or not x or len(x) > 1024 or "\x00" in x or "\n" in x or "\r" in x for x in argv):
+            raise Stop("Invalid custom check argv")
+        if Path(argv[0]).name != argv[0] or "/" in argv[0] or "\\" in argv[0] or SECRET_TEXT.search(" ".join(argv)):
+            raise Stop("Custom checks require a named executable and no secrets")
+        if argv[0].lower() in {"cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh", "bash", "sh", "zsh", "fish"}:
+            raise Stop("Shell interpreters are not allowed as custom check executables")
+    return checks
+
+
 def validate(root, a):
     m = manifest(root)
     s = state(root)
     commands = PROFILES[m["profile"]]
     if m["profile"] == "python" and (not (root / "tests").is_dir() or not any((root / "tests").rglob("test*.py"))):
         commands = []
+    custom = configured_checks(m)
+    if custom and a.custom:
+        commands = commands + custom
     print(json.dumps({"profile": m["profile"], "commands": commands,
-                      "note": "Project-specific checks must be separately defined and verified."}, indent=2))
+                      "configured_custom_checks": custom, "custom_enabled": a.custom,
+                      "note": "Execute only trusted project checks; custom checks need --custom --run."}, indent=2))
     if not a.run:
         return 0
+    if custom and not a.custom:
+        print("NOT RUN: configured custom checks need explicit --custom --run after preview.")
+        return 2
     if not commands:
         print("NOT RUN: no built-in validation for this profile. Configure project-specific checks.")
         return 2
@@ -381,7 +402,7 @@ def validate(root, a):
                 print("[Potential secret omitted from test output]")
             else:
                 print(tail)
-            empty = command[0] == "python" and re.search(r"Ran\s+0\s+tests?", r.stdout)
+            empty = command[0] == "python" and "-m" in command and "unittest" in command and re.search(r"Ran\s+0\s+tests?", r.stdout)
             results.append({"command": command, "status": "PASS" if r.returncode == 0 and not empty else "FAIL",
                             "exit": r.returncode})
         except (OSError, subprocess.TimeoutExpired):
@@ -477,6 +498,7 @@ def main(argv=None):
     x.add_argument("--state", choices=("ACTIVE", "BLOCKED", "REVIEW", "DONE", "CANCELLED"), default="REVIEW")
     x = sub.add_parser("validate")
     x.add_argument("--run", action="store_true", help="Execute trusted project test code")
+    x.add_argument("--custom", action="store_true", help="Include explicitly reviewed manifest checks")
     x.add_argument("--timeout", type=int, default=120)
     x = sub.add_parser("portfolio")
     x.add_argument("--register", action="store_true")

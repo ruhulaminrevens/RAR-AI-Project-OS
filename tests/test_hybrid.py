@@ -96,6 +96,21 @@ class HybridTests(unittest.TestCase):
         folder.mkdir()
         (folder / "test_empty.py").write_text("# no test cases", encoding="utf-8")
         self.assertEqual(self.run_cli("validate", "--run"), 1)
+    def test_custom_checks_require_explicit_opt_in(self):
+        self.adopt()
+        p = self.root / ".rar-ai/project.json"
+        m = json.loads(p.read_text(encoding="utf-8"))
+        m["profile"] = "generic"
+        m["checks"] = [["python", "-c", "print(123)"]]
+        p.write_text(json.dumps(m), encoding="utf-8")
+        self.commit()
+        self.assertEqual(self.run_cli("validate"), 0)
+        self.assertEqual(self.run_cli("validate", "--run"), 2)
+        self.assertEqual(self.run_cli("validate", "--custom", "--run"), 0)
+        self.assertEqual(self.run_cli("release"), 0)
+        m["checks"] = [["bash", "-c", "echo unsafe"]]
+        p.write_text(json.dumps(m), encoding="utf-8")
+        self.assertEqual(self.run_cli("validate", "--custom", "--run"), 2)
     def test_portfolio_html_escapes(self):
         self.adopt()
         registry = self.root / "registry.json"
