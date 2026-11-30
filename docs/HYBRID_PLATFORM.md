@@ -37,7 +37,11 @@ python rar.py --root "X:\GitHub\MyProject" prompt --ai chatgpt --mode handover -
 python rar.py --root "X:\GitHub\MyProject" report --html report.html
 python rar.py skills
 python rar.py skills --name security-engineer
+python rar.py framework                 # central Engineering Framework: 15 sections, 20 domains
+python rar.py framework --section 10    # Definition of Done
+python rar.py framework --domain 14     # Testing & QA
 ```
+The Engineering Framework (`.rar-ai/ENGINEERING_FRAMEWORK.md`) is a managed template file installed in every project and updated through `sync`. Apply it selectively; project rules and PROTOCOL.md safety take precedence.
 `doctor` exits 1 when any check fails; `health` only fails on `--min-score`. The score weights each check (PASS full, WARN half, FAIL zero; INFO is not scored). It is a local guide, not a release approval. `scan` is pattern-based, reads only tracked files under 1 MB, skips binaries and does not inspect Git history; rotate any real credential it finds. `prompt` reuses the secret-filtered `context` bundle, so review it before pasting into an external AI. HTML outputs are create-only and never overwrite a file.
 
 Output style: on a terminal commands print a colour view; when piped they print JSON, exactly like v1. Force either with `--format pretty` or `--format json` before the subcommand. `NO_COLOR=1` disables colour.

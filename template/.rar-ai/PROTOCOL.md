@@ -1,5 +1,7 @@
 # RAR AI Project OS — working protocol
-Protocol revision: 1.0 (starter upgrade). This is a workflow revision, not the application's version.
+Protocol revision: 1.1 (adds the central Engineering Framework). This is a workflow revision, not the application's version.
+
+The [Engineering Framework](ENGINEERING_FRAMEWORK.md) is the shared, reusable engineering standard (operating modes, 20 engineering domains, execution workflow, Definition of Done, completion report, handover). Apply it selectively; this protocol keeps authority for safety and authorization.
 
 ## Efficient execution — mandatory
 Apply the companion [Universal AI Usage Optimization Protocol](USAGE_OPTIMIZATION.md) for provider-specific practices, context budgeting and model routing; this protocol retains authority for safety and authorization.
