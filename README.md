@@ -2,11 +2,20 @@
 
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
-  <p><strong>v2.0.0 — Mission Control</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases">Releases</a></p>
-  <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system.</p>
   <p>
+    <img alt="Version 2.0.1" src="https://img.shields.io/badge/version-2.0.1-5eead4?style=flat-square">
+    <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-818cf8?style=flat-square">
+    <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-34d399?style=flat-square">
+    <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square">
+    <img alt="32 tests" src="https://img.shields.io/badge/tests-32%20passing-34d399?style=flat-square">
+  </p>
+  <p><strong>v2.0.1 — Mission Control</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system। সাথে আছে একটি dependency-free CLI, যা project-এর health দেখায়, secret খোঁজে, task-এর history রাখে এবং যেকোনো AI-এর জন্য ready prompt বানায়।</p>
+  <p>
+    <a href="#quick-start">⚡ Quick Start</a> ·
     <a href="#সহজ-ব্যবহার-নির্দেশিকা">🚀 বাংলা Start Guide</a> ·
-    <a href="template/.rar-ai/PROMPTS.md">📋 Copy-Paste Prompts</a> ·
+    <a href="#cli">🖥️ CLI Commands</a> ·
+    <a href="template/.rar-ai/PROMPTS.md">📋 Prompts</a> ·
     <a href="template/.rar-ai/PROTOCOL.md">🛡️ Safety Protocol</a> ·
     <a href="template/.rar-ai/DESIGN_GUIDE.md">🎨 UI/UX Guide</a>
   </p>
@@ -40,111 +49,75 @@
 </table>
 
 > [!IMPORTANT]
-> **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
-## Universal AI Usage Optimization
+## 📑 সূচিপত্র
 
-**Focused Work → Validate → Checkpoint → Handover → Resume**
-
-সব AI-এর জন্য [Usage Optimization Protocol](template/.rar-ai/USAGE_OPTIMIZATION.md) অনুসরণ করুন। প্রাসঙ্গিক file পড়ুন, safe কাজ batch করুন, একই approval/test পুনরাবৃত্তি নয়, task অনুযায়ী model/effort বাছুন। বাধ্যতামূলক platform approval ও production safeguards অক্ষত থাকবে।
-
-| Usage used | করণীয় |
-|---|---|
-| 50% | Usage monitor; scope সীমিত রাখুন |
-| 70% | বর্তমান task ও validation priority |
-| 85% | Safe checkpoint প্রস্তুত করুন |
-| 95% | নতুন বড় task নয়; handover |
-
-এই threshold RAR OS-এর planning policy, provider-এর official limit নয়। New chat context ছোট করে; quota reset করে না। পুরোনো project-এ template update স্বয়ংক্রিয় নয়; installer preview ও safe merge প্রয়োজন।
-
-
-> **Focused execution:** স্পষ্ট task পেলে safe in-scope কাজ ও focused test সরাসরি করুন। অপ্রয়োজনীয় approval, repeated audit, polling ও chat replay নয়। বাধ্যতামূলক platform approval bypass নয়। Production/financial write-এর scope-specific authorization বজায় রাখুন। বিস্তারিত: [Efficient execution protocol](template/.rar-ai/PROTOCOL.md#efficient-execution--mandatory)।
-
-## v2.0.0 — Mission Control
-
-**Final complete version:** `v2.0.0` · 30 November 2026 · [GitHub Releases](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases) · [Release notes](docs/releases/v2.0.0.md) · [Changelog](CHANGELOG.md)
-
-v1.0.0-এর নিরাপদ foundation অক্ষত রেখে v2.0.0 যোগ করেছে **project health score, secret scan, task timeline, যেকোনো AI-এর জন্য ready prompt, futuristic HTML dashboard ও terminal UI** — এখনও কোনো dependency, server বা API key লাগে না।
-
-| Capability | v1.0.0 | v2.0.0 |
+| অংশ | কী পাবেন | কার জন্য |
 |---|---|---|
-| Project discovery & safe adoption | ✅ | ✅ |
-| Managed template sync & conflict detection | ✅ | ✅ |
-| Task contract, context, checkpoint, handover | ✅ | ✅ + **timeline history** |
-| `doctor` / `health` — 15-point diagnostics, 0–100 score, A–F grade, next actions | — | ✅ **New** |
-| `scan` — tracked-file secret scan (value কখনো print হয় না) | — | ✅ **New** |
-| `tasks` — সব task-এর list ও প্রতিটির timeline | — | ✅ **New** |
-| `prompt` — ChatGPT / Claude / Gemini / DeepSeek / Codex-এর copy-paste prompt (English বা বাংলা) | — | ✅ **New** |
-| `skills` — ১৩টি specialist skill-এর catalog | — | ✅ **New** |
-| `report --html` — single-project health report | — | ✅ **New** |
-| `portfolio --html` — Command Center | Basic table | ✅ KPI cards, health bar, search, dark/light theme |
-| Terminal UI | JSON | ✅ Pretty view on terminal, JSON when piped (`--format`) |
-| GitHub CI | Win / Ubuntu · Py 3.11–3.12 | ✅ Win / Ubuntu / macOS · Py 3.11–3.13 + CLI smoke test |
-| Release | Notes only | ✅ Notes + source `.zip` + SHA-256 checksum |
-| Live agents, provider analytics, deployment adapters | Not implemented | Not implemented (by design) |
+| [⚡ Quick Start](#quick-start) | ৫ মিনিটে install, version check ও প্রথম `doctor` | সবাই |
+| [✨ v2.0.0-তে নতুন কী](#whats-new) | Mission Control feature-এর সারাংশ | সবাই |
+| **Part A — [সহজ বাংলা নির্দেশিকা](#সহজ-ব্যবহার-নির্দেশিকা)** | | Coding expert না হলেও |
+| &nbsp;&nbsp;[১. মূল ধারণা](#সহজ-১) · [২. Existing Project](#সহজ-২) · [৩. New Project](#সহজ-৩) | Setup | |
+| &nbsp;&nbsp;[৪. Office ↔ Home PC](#সহজ-৪) · [৫. Phone](#সহজ-৫) · [৬. New Chat / New AI](#সহজ-৬) · [৭. Safety Rules](#সহজ-৭) | দৈনন্দিন কাজ ও handover | |
+| **Part B — [CLI Reference](#cli)** | সব command, output style, health score, usage optimization | Daily user, power user |
+| **Part C — [Technical Reference](#architecture)** | Architecture, file map, installer, AI platforms, skills, multi-agent, safety gates, design, testing, FAQ | Developer ও AI agent |
 
-### Quick start — Windows PowerShell
+> [!IMPORTANT]
+> **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
-প্রথমে central kit-এর সর্বশেষ source আনুন। Python 3.11+ এবং Git প্রয়োজন। কোনো `pip install` লাগে না।
+<a id="quick-start"></a>
+## ⚡ Quick Start
+
+**প্রয়োজন:** Git এবং Python 3.11 বা নতুন। কোনো `pip install`, server, API key বা subscription লাগে না।
+
+**১. Central kit একবার PC-তে আনুন** (আগে থেকে থাকলে শুধু update করুন):
 
 ```powershell
-cd "X:\GitHub\RAR AI Project OS"
+git clone https://github.com/ruhulaminrevens/RAR-AI-Project-OS.git C:/AI/RAR-AI-Project-OS
+cd C:/AI/RAR-AI-Project-OS
 git pull --ff-only origin main
-python rar.py --version
-python rar.py --root "X:\GitHub\MyProject" doctor
+python rar.py --version        # RAR AI Project OS 2.0.1
 ```
 
-Expected version: `RAR AI Project OS 2.0.0`।
+**২. আপনার project-এর health দেখুন:**
 
-### দৈনন্দিন কাজের workflow
+```powershell
+python rar.py --root "C:/Projects/PROJECT" doctor
+```
+
+`doctor` ১৫টি check চালিয়ে 0–100 score, A–F grade এবং "Next actions" দেখায়। প্রথমবার manifest নেই বলে FAIL আসা স্বাভাবিক — তখন [২. Existing Project](#সহজ-২) বা [৩. New Project](#সহজ-৩) অনুসরণ করুন।
+
+**৩. দৈনন্দিন loop:**
 
 ~~~~mermaid
 flowchart LR
-    A["Doctor / Adopt"] --> B["Task + Prompt"]
-    B --> C["Focused Work"]
-    C --> D["Validate + Scan"]
-    D --> E["Checkpoint"]
-    E --> F["Report / Handover"]
+    A["doctor"] --> B["task-start"]
+    B --> C["Focused work<br/>with any AI"]
+    C --> D["validate --run<br/>scan"]
+    D --> E["checkpoint"]
+    E --> F["prompt --mode handover<br/>report --html"]
+    F -. "next device / AI" .-> A
 ~~~~
 
-| Command | কাজ |
-|---|---|
-| `doctor` / `health` | Health score, প্রতিটি check-এর PASS/WARN/FAIL ও পরের করণীয়। CI gate: `health --min-score 80` |
-| `status` | Git state ও technology discovery |
-| `adopt` / `init` | Preview setup; clean task branch-এ `--apply` |
-| `sync --preview` | Template update review |
-| `task-start` / `tasks` / `tasks --id T1` | Task contract, সব task-এর list, timeline |
-| `context` | Secret-filtered bounded context |
-| `prompt --ai claude --lang bn` | নতুন chat/AI-তে paste করার ready prompt (`--mode continue / handover / review`) |
-| `scan` | Tracked file-এ token, private key, password খোঁজে; শুধু file:line দেখায় |
-| `validate --run` | Trusted local tests |
-| `checkpoint` / `handover` / `resume` | Local task continuity; remote verify আলাদা |
-| `report --html report.html` | এক project-এর futuristic health report |
-| `portfolio --register` / `portfolio --html rar-dashboard.html` | Local multi-project Command Center |
-| `skills` / `skills --name architect` | Specialist skill catalog |
-| `release` | Readiness preview; deploy নয় |
+> Windows ছাড়া macOS/Linux-এ একই command চলে; শুধু path বদলান (যেমন `~/AI/RAR-AI-Project-OS`)।
 
-**Output style:** Terminal-এ সুন্দর colour view, pipe/script-এ JSON। জোর করে বদলাতে `--format pretty` বা `--format json` (subcommand-এর আগে)। `NO_COLOR=1` colour বন্ধ করে।
+<a id="whats-new"></a>
+## ✨ v2.0.0 — Mission Control-এ নতুন কী
 
-[পূর্ণ CLI guide](docs/HYBRID_PLATFORM.md) · [Usage optimization](template/.rar-ai/USAGE_OPTIMIZATION.md) · [CI results](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions)
+v1.0.0-এর নিরাপদ foundation অক্ষত রেখে v2.0.0 যোগ করেছে insight, safety ও futuristic presentation। সব v1 command আগের মতোই চলে। [Release notes](docs/releases/v2.0.0.md) · [Changelog](CHANGELOG.md)
 
-> Existing project-এর code, state বা production database স্বয়ংক্রিয়ভাবে update হয় না। Application repo-তে clean `ai/` task branch, preview, diff review ও scoped authorization প্রয়োজন। Release version এবং application version আলাদা। Health score একটি local guide, production readiness-এর প্রমাণ নয়।
+| | Feature | Command |
+|---|---|---|
+| 🩺 | ১৫-point diagnostics, 0–100 health score, A–F grade, next actions, CI gate | `doctor` · `health --min-score 80` |
+| 🔐 | Tracked file-এ token, private key, password খোঁজা — শুধু file:line দেখায়, value কখনো নয় | `scan` |
+| 🕒 | সব task-এর list ও প্রতিটির checkpoint timeline | `tasks` · `tasks --id T101` |
+| 🤖 | ChatGPT / Claude / Gemini / DeepSeek / Codex-এর জন্য ready prompt, English বা বাংলা | `prompt --ai claude --lang bn` |
+| 🧠 | ১৩টি specialist skill-এর catalog | `skills` · `skills --name architect` |
+| 📊 | Futuristic HTML report ও multi-project Command Center (dark/light, search, phone-friendly) | `report --html` · `portfolio --html` |
+| 🖥️ | Terminal-এ colour view, script-এ আগের মতো JSON | `--format pretty / json` |
+| ✅ | CI: Windows · macOS · Ubuntu × Python 3.11–3.13; release-এ source zip + SHA-256 | GitHub Actions |
 
-## 🧭 এই README-তে দ্রুত কোথায় যাবেন?
-
-| আপনার কাজ | সরাসরি পড়ুন |
-|---|---|
-| আগে থেকে থাকা project-এ প্রথমবার setup | [২. Existing Project](#সহজ-২) |
-| একেবারে নতুন project শুরু | [৩. New Project](#সহজ-৩) |
-| Office PC থেকে Home PC-তে কাজ নেওয়া | [৪. Cross-device Handover](#সহজ-৪) |
-| Phone থেকে কাজ | [৫. Phone Workflow](#সহজ-৫) |
-| নতুন ChatGPT chat / Claude / Gemini / DeepSeek | [৬. New Chat / New AI](#সহজ-৬) |
-| Hybrid CLI ও version | [v2.0.0 Quick Start](#v200--mission-control) |
-| AI usage optimization | [Usage Optimization](#universal-ai-usage-optimization) |
-| ভুল এড়ানোর নিয়ম | [৭. Safety Rules](#সহজ-৭) |
-| AI ও developer-এর technical reference | [Architecture](#architecture) · [Specialist Skills](#specialist-skills) · [Testing](#validation) |
-
-**Diagram layout:** Project lifecycle, setup ও handover-এর flowchart Landscape রাখা হয়েছে; ছোট Safety Decision Tree Portrait। Mobile screen-এ GitHub diagram-এ zoom/pan করতে হতে পারে—প্রতিটি diagram-এর বিস্তারিত ধাপ নিচে লেখা আছে।
+**কী করে না (by design):** live AI agent চালানো, auto deploy, production write, AI quota API, GitHub Projects sync। Health score একটি local guide — production readiness-এর প্রমাণ নয়।
 
 ## 🗺️ RAR AI Project OS — এক নজরে
 
@@ -178,30 +151,33 @@ flowchart LR
   </tr>
 </table>
 
-**দুইটি repository গুলিয়ে ফেলবেন না:**
+**দুইটি repository গুলিয়ে ফেলবেন না:**
 
 - **Central RAR OS repo:** reusable rules, installer, templates ও skills রাখে।
 - **আপনার Application repo:** actual code, project brief, task, decision, checkpoint ও release history রাখে।
 
-Central OS-এর update প্রতিটি application-এ automatically sync হয় না। প্রয়োজন হলে revision দেখে, diff review করে, আলাদা branch-এ update করতে হবে।
+Central OS-এর update প্রতিটি application-এ automatically sync হয় না। প্রয়োজন হলে revision দেখে, diff review করে, আলাদা branch-এ update করতে হবে।
+
+---
 
 <a id="সহজ-ব্যবহার-নির্দেশিকা"></a>
-# সহজ বাংলা ব্যবহার নির্দেশিকা — প্রথমে শুধু এই অংশটুকু পড়ুন
+# Part A — সহজ বাংলা ব্যবহার নির্দেশিকা
 
-এই system বানানো হয়েছে যাতে আপনি coding expert না হলেও নিজের software project ChatGPT, Claude, Gemini, DeepSeek বা অন্য AI দিয়ে গুছিয়ে চালাতে পারেন। আপনাকে সব Git command মুখস্থ করতে হবে না। নিচের ধাপগুলো অনুসরণ করুন; কোনো জায়গায় output বুঝতে না পারলে screenshot পাঠিয়ে সাহায্য নিন।
+এই system বানানো হয়েছে যাতে আপনি coding expert না হলেও নিজের software project ChatGPT, Claude, Gemini, DeepSeek বা অন্য AI দিয়ে গুছিয়ে চালাতে পারেন। আপনাকে সব Git command মুখস্থ করতে হবে না। নিচের ধাপগুলো অনুসরণ করুন; কোনো জায়গায় output বুঝতে না পারলে screenshot পাঠিয়ে সাহায্য নিন।
 
-> **সবচেয়ে জরুরি কথা:** আপনার application-এর code থাকবে আপনার application-এর GitHub repository-তে। RAR-AI-Project-OS repository হলো নিয়ম, template ও instruction-এর কেন্দ্রীয় জায়গা। প্রতিটি project-এ template একবার বসানোর পর project-এর নিজের repository-ই হবে সেই project-এর আসল record।
+> **সবচেয়ে জরুরি কথা:** আপনার application-এর code থাকবে আপনার application-এর GitHub repository-তে। RAR-AI-Project-OS repository হলো নিয়ম, template ও instruction-এর কেন্দ্রীয় জায়গা। প্রতিটি project-এ template একবার বসানোর পর project-এর নিজের repository-ই হবে সেই project-এর আসল record।
 
+<a id="সহজ-১"></a>
 ## ১. আগে সহজ করে বুঝে নিন
 
 | নাম | সহজ অর্থ |
 |---|---|
-| Central OS | এই RAR-AI-Project-OS repository — সব project-এর জন্য reusable নিয়ম ও template |
+| Central OS | এই RAR-AI-Project-OS repository — সব project-এর জন্য reusable নিয়ম ও template |
 | Project Repository | যে GitHub repo-তে আপনার actual website/app/software-এর code আছে |
-| Branch | মূল code নষ্ট না করে আলাদা লাইনে কাজ করার জায়গা |
-| Task ID | নির্দিষ্ট কাজের পরিচয়, যেমন TASK-101 |
+| Branch | মূল code নষ্ট না করে আলাদা লাইনে কাজ করার জায়গা |
+| Task ID | নির্দিষ্ট কাজের পরিচয়, যেমন TASK-101 |
 | Checkpoint | কাজের সর্বশেষ যাচাই করা save point |
-| Handover | এক PC/AI/chat থেকে অন্য PC/AI/chat-এ কাজ বুঝিয়ে দেওয়া |
+| Handover | এক PC/AI/chat থেকে অন্য PC/AI/chat-এ কাজ বুঝিয়ে দেওয়া |
 | Commit + Push | কাজ Git history-তে save করে GitHub-এ পাঠানো |
 | Pull Request (PR) | main project-এ পরিবর্তন যোগ করার আগে review করার অনুরোধ |
 
@@ -221,11 +197,11 @@ flowchart LR
     class C,D save
 ~~~~
 
-**তিনটি বিষয় মনে রাখবেন:**
+**তিনটি বিষয় মনে রাখবেন:**
 
 1. Central RAR OS-এ আপনার সব application-এর code রাখবেন না।
 2. প্রতিটি application-এর নিজের repository-তেই তার project brief, task, decision ও checkpoint থাকবে।
-3. Chat history সহায়ক; GitHub-এ commit ও push করা verified code/checkpoint হলো আসল save point।
+3. Chat history সহায়ক; GitHub-এ commit ও push করা verified code/checkpoint হলো আসল save point।
 
 ---
 
@@ -266,7 +242,7 @@ git clone https://github.com/OWNER/PROJECT.git C:/Projects/PROJECT
 cd C:/Projects/PROJECT
 ~~~~
 
-যদি folder আগে থেকেই থাকে, আবার clone করবেন না; শুধু সেই folder-এ গিয়ে পরের ধাপে যান।
+যদি folder আগে থেকেই থাকে, আবার clone করবেন না; শুধু সেই folder-এ গিয়ে পরের ধাপে যান।
 
 **ধাপ ২ — আগে project-এর অবস্থা পরীক্ষা করুন**
 
@@ -276,7 +252,7 @@ git fetch origin
 git branch -r
 ~~~~
 
-এখানে কোনো unsaved/uncommitted কাজ থাকলে installer চালাবেন না। AI-কে আগে কাজগুলো পরীক্ষা করে নিরাপদে save করার পরিকল্পনা করতে বলুন। নিজের অনুমতি ছাড়া AI-কে reset, clean, overwrite বা delete করতে দেবেন না।
+এখানে কোনো unsaved/uncommitted কাজ থাকলে installer চালাবেন না। AI-কে আগে কাজগুলো পরীক্ষা করে নিরাপদে save করার পরিকল্পনা করতে বলুন। নিজের অনুমতি ছাড়া AI-কে reset, clean, overwrite বা delete করতে দেবেন না।
 
 **ধাপ ৩ — Central RAR OS একবার PC-তে রাখুন**
 
@@ -284,17 +260,17 @@ git branch -r
 git clone https://github.com/ruhulaminrevens/RAR-AI-Project-OS.git C:/AI/RAR-AI-Project-OS
 ~~~~
 
-যদি এই folder-এ আগে থেকেই RAR OS clone করা থাকে, আবার clone করবেন না। এই Central OS clone প্রতিটি PC-তে রাখতেই হবে এমন নয়; এটি শুধু installer চালানোর জন্য প্রয়োজন। Project-এ template বসে গেলে অন্য PC-তে মূলত application-এর repository clone করলেই হবে।
+যদি এই folder-এ আগে থেকেই RAR OS clone করা থাকে, আবার clone করবেন না। এই Central OS clone প্রতিটি PC-তে রাখতেই হবে এমন নয়; এটি শুধু installer চালানোর জন্য প্রয়োজন। Project-এ template বসে গেলে অন্য PC-তে মূলত application-এর repository clone করলেই হবে।
 
 **ধাপ ৪ — project-এর জন্য আলাদা setup branch তৈরি করুন**
 
-আপনার default branch যদি main হয়:
+আপনার default branch যদি main হয়:
 
 ~~~~powershell
 git switch -c ai/setup-rar-os origin/main
 ~~~~
 
-আপনার project-এর default branch যদি master বা অন্য নাম হয়, origin/main অনুমান করে ব্যবহার করবেন না। AI-কে branch যাচাই করতে বলুন। একই নামের setup branch আগে থাকলে নতুন আলাদা নাম নিন।
+আপনার project-এর default branch যদি master বা অন্য নাম হয়, origin/main অনুমান করে ব্যবহার করবেন না। AI-কে branch যাচাই করতে বলুন। একই নামের setup branch আগে থাকলে নতুন আলাদা নাম নিন।
 
 **ধাপ ৫ — প্রথমে Preview, তারপর Apply**
 
@@ -307,7 +283,7 @@ python C:/AI/RAR-AI-Project-OS/install.py --target "C:/Projects/PROJECT"
 - CREATE = নতুন file তৈরি হবে।
 - SAME = একই file আগে থেকেই আছে।
 - CONFLICT = একই নামে আলাদা content-এর file আছে।
-- UNSAFE = path বা file নিয়ে নিরাপত্তাজনিত সমস্যা।
+- UNSAFE = path বা file নিয়ে নিরাপত্তাজনিত সমস্যা।
 
 CONFLICT বা UNSAFE দেখালে নিজে আন্দাজ করে এগোবেন না। Screenshot/output পাঠান। বিশেষ করে আগে থেকে AGENTS.md, CLAUDE.md বা GEMINI.md থাকলে পুরোনো instruction মুছে ফেলবেন না।
 
@@ -333,9 +309,24 @@ git push -u origin ai/setup-rar-os
 
 তারপর GitHub-এ project repository খুলে এই branch থেকে default branch-এ একটি Pull Request তৈরি করুন। PR review করে merge করবেন। কোনো conflict, error বা অচেনা output হলে থামুন; বারবার command চালাবেন না।
 
-**ধাপ ৭ — AI-কে project বুঝিয়ে দিন**
+**ধাপ ৭ — Project register করে health দেখুন (v2)**
 
-নিচের “Existing Project Initialize Prompt” ব্যবহার করুন। AI-কে actual source দেখে project brief, state ও task structure তৈরি করতে বলুন। শুধু file তৈরি হলেই project সম্পর্কে সব তথ্য AI জেনে গেছে — এমন নয়।
+PR merge-এর আগে একই setup branch-এ RAR CLI দিয়ে project-টি register করুন। এতে `.rar-ai/project.json` manifest তৈরি হয়, যাতে পরে `doctor`, `tasks`, `prompt` ও `report` কাজ করে। এটিও কোনো existing file বদলায় না।
+
+~~~~powershell
+python C:/AI/RAR-AI-Project-OS/rar.py --root "C:/Projects/PROJECT" adopt
+python C:/AI/RAR-AI-Project-OS/rar.py --root "C:/Projects/PROJECT" adopt --apply
+python C:/AI/RAR-AI-Project-OS/rar.py --root "C:/Projects/PROJECT" doctor
+git add .rar-ai
+git commit -m "chore: register project with RAR OS"
+git push
+~~~~
+
+প্রথম command শুধু preview। Technology নিজে থেকে না চিনলে `--profile python` (বা `flutter`, `php`, `wordpress`, `node`, `static-web` ইত্যাদি) যোগ করুন; finance বা গুরুত্বপূর্ণ data থাকলে `--risk high`। `doctor`-এর "Next actions" তালিকা ধরে বাকি কাজ করুন।
+
+**ধাপ ৮ — AI-কে project বুঝিয়ে দিন**
+
+নিচের [৬-A. Existing Project Prompt](#সহজ-৬) ব্যবহার করুন। AI-কে actual source দেখে project brief, state ও task structure তৈরি করতে বলুন। শুধু file তৈরি হলেই project সম্পর্কে সব তথ্য AI জেনে গেছে — এমন নয়।
 
 ---
 
@@ -376,7 +367,7 @@ python C:/AI/RAR-AI-Project-OS/install.py --target "C:/Projects/MyNewProject"
 python C:/AI/RAR-AI-Project-OS/install.py --target "C:/Projects/MyNewProject" --apply
 ~~~~
 
-**ধাপ ৪:** এখন folder-টিকে Git repository বানিয়ে প্রথম baseline GitHub-এ পাঠান। OWNER ও REPO নিজের মতো বসাবেন।
+**ধাপ ৪:** এখন folder-টিকে Git repository বানিয়ে প্রথম baseline GitHub-এ পাঠান। OWNER ও REPO নিজের মতো বসাবেন।
 
 ~~~~powershell
 cd C:/Projects/MyNewProject
@@ -393,7 +384,17 @@ git push -u origin main
 git switch -c ai/001-initial-build
 ~~~~
 
-**ধাপ ৬:** নিচের “New Project Start Prompt” AI-কে দিন। Project কী করবে, কারা ব্যবহার করবে, কী কী feature দরকার — সাধারণ ভাষায় লিখলেই হবে। AI-কে আগে পরিকল্পনা দেখাতে বলুন; আপনার অনুমতি ছাড়া বড় implementation শুরু করতে বলবেন না।
+**ধাপ ৬:** Project register করুন, যাতে health check ও task tracking চালু হয়:
+
+~~~~powershell
+python C:/AI/RAR-AI-Project-OS/rar.py --root "C:/Projects/MyNewProject" adopt --profile python --apply
+git add .rar-ai
+git commit -m "chore: register project with RAR OS"
+~~~~
+
+`--profile`-এ নিজের technology দিন (`php`, `flutter`, `wordpress`, `node`, `static-web`, `generic` ইত্যাদি)।
+
+**ধাপ ৭:** নিচের [৬-B. New Project Prompt](#সহজ-৬) AI-কে দিন। Project কী করবে, কারা ব্যবহার করবে, কী কী feature দরকার — সাধারণ ভাষায় লিখলেই হবে। AI-কে আগে পরিকল্পনা দেখাতে বলুন; আপনার অনুমতি ছাড়া বড় implementation শুরু করতে বলবেন না।
 
 > এই পদ্ধতিটি শুধু নতুন ও empty folder-এর জন্য। আগে থেকেই code-সহ local folder থাকলে এই command sequence সরাসরি চালাবেন না; আগে তার Git history ও source যাচাই করাতে হবে।
 
@@ -402,7 +403,7 @@ git switch -c ai/001-initial-build
 <a id="সহজ-৪"></a>
 ## ৪. Office PC-তে শুরু করে Home PC-তে, বা উল্টোভাবে Continue করবেন যেভাবে
 
-এটাই এই system-এর সবচেয়ে গুরুত্বপূর্ণ অংশ। Office PC-তে কাজ শেষ করে শুধু PC বন্ধ করবেন না। আগে AI-কে Handover করাবেন।
+এটাই এই system-এর সবচেয়ে গুরুত্বপূর্ণ অংশ। Office PC-তে কাজ শেষ করে শুধু PC বন্ধ করবেন না। আগে AI-কে Handover করাবেন।
 
 ~~~~mermaid
 flowchart LR
@@ -419,12 +420,23 @@ flowchart LR
 
 ### Office PC বন্ধ করার আগে
 
+**CLI দিয়ে (v2):** কাজের অবস্থা save করে handover prompt তৈরি করুন:
+
+~~~~powershell
+python C:/AI/RAR-AI-Project-OS/rar.py --root "C:/Projects/PROJECT" checkpoint --summary "আজ login form শেষ" --next "Validation test লিখতে হবে"
+python C:/AI/RAR-AI-Project-OS/rar.py --root "C:/Projects/PROJECT" doctor
+~~~~
+
+`checkpoint` শুধু `task-start` দিয়ে তৈরি active task থাকলে চলে। এটি `.rar-ai/task-state/` file বদলায়, তাই এরপর review করে commit + push করুন (নিচের AI prompt এই কাজটিই করায়)।
+
+**AI দিয়ে:**
+
 AI-কে এই prompt দিন:
 
 ~~~~text
 আজকের কাজ শেষ করার আগে CHECKPOINT & HANDOVER করুন।
 
-১. আজ কী কী পরিবর্তন করেছেন, কোন file পরিবর্তন হয়েছে তা দেখান।
+১. আজ কী কী পরিবর্তন করেছেন, কোন file পরিবর্তন হয়েছে তা দেখান।
 ২. প্রাসঙ্গিক test চালান; যা চালাতে পারেননি NOT RUN লিখুন।
 ৩. .rar-ai/PROJECT_STATE.md এবং সংশ্লিষ্ট task record update করুন।
 ৪. বর্তমান task branch-এ approved changes ও checkpoint commit করুন।
@@ -436,7 +448,7 @@ Push করতে না পারলে স্পষ্টভাবে LOCAL ON
 শেষে আমাকে বলবেন: অন্য PC থেকে Continue করা নিরাপদ কি না।
 ~~~~
 
-**গুরুত্বপূর্ণ:** AI যদি বলে push হয়নি, local changes আছে বা checkpoint UNPERSISTED, তাহলে অন্য PC থেকে একই কাজ continue করা যাবে না। আগে বর্তমান PC-তে কাজ নিরাপদে save করতে হবে।
+**গুরুত্বপূর্ণ:** AI যদি বলে push হয়নি, local changes আছে বা checkpoint UNPERSISTED, তাহলে অন্য PC থেকে একই কাজ continue করা যাবে না। আগে বর্তমান PC-তে কাজ নিরাপদে save করতে হবে।
 
 ### Home PC-তে প্রথমবার project নিলে
 
@@ -448,7 +460,7 @@ git switch --track origin/ai/101-task-name
 git status --short --branch
 ~~~~
 
-এখানে ai/101-task-name-এর জায়গায় Handover-এ লেখা প্রকৃত branch নাম বসাবেন।
+এখানে ai/101-task-name-এর জায়গায় Handover-এ লেখা প্রকৃত branch নাম বসাবেন।
 
 ### Home PC-তে project আগে থেকেই থাকলে
 
@@ -462,9 +474,9 @@ git status --short --branch
 
 Branch-এর নাম না জানলে অনুমান করবেন না; AI-কে GitHub-এর task record/remote branch দেখে বের করতে বলুন। Local branch ও remote branch-এর মধ্যে conflict/divergence হলে থামুন।
 
-এরপর নতুন ChatGPT chat, Claude বা Gemini conversation খুলে “Continue / Resume Prompt” দিন। পুরোনো chat-এর সম্পূর্ণ history copy করার দরকার নেই, যদি verified checkpoint ঠিকভাবে push করা থাকে।
+এরপর `python C:/AI/RAR-AI-Project-OS/rar.py --root "C:/Projects/PROJECT" prompt --ai chatgpt --lang bn` চালিয়ে output নতুন ChatGPT, Claude বা Gemini chat-এ paste করুন, অথবা [৬-C. Continue Prompt](#সহজ-৬) দিন। পুরোনো chat-এর সম্পূর্ণ history copy করার দরকার নেই, যদি verified checkpoint ঠিকভাবে push করা থাকে।
 
-**একই branch একই সময়ে দুই PC বা দুই AI দিয়ে edit করবেন না।** এক জায়গায় কাজ বন্ধ করে Handover verify করার পর অন্য জায়গায় কাজ শুরু করবেন।
+**একই branch একই সময়ে দুই PC বা দুই AI দিয়ে edit করবেন না।** এক জায়গায় কাজ বন্ধ করে Handover verify করার পর অন্য জায়গায় কাজ শুরু করবেন।
 
 ---
 
@@ -506,23 +518,21 @@ flowchart LR
     class E,F safe
 ~~~~
 
-Phone-এ coding environment বা installer setup করা বাধ্যতামূলক নয়। বেশিরভাগ সময় phone-কে planning, review, monitoring ও ছোটখাটো কাজের জন্য ব্যবহার করাই নিরাপদ।
-
-**নোট:** Phone-এর দুই access path (GitHub access আছে / নেই) উপরের একটি diagram-এই দেখানো হয়েছে; নিচের checklist-এ বিস্তারিত ব্যবহারবিধি দেওয়া আছে।
+Phone-এ coding environment বা installer setup করা বাধ্যতামূলক নয়। বেশিরভাগ সময় phone-কে planning, review, monitoring ও ছোটখাটো কাজের জন্য ব্যবহার করাই নিরাপদ।
 
 ### Phone-এ আপনি যা করতে পারবেন
 
 1. ChatGPT / Claude / Gemini app খুলে একই project-এর নাম, GitHub repository এবং task ID উল্লেখ করুন।
 2. AI-কে বলুন কোন branch-এ কাজ হচ্ছে এবং সর্বশেষ checkpoint verify করতে।
-3. Screenshot, error message, ছোট code snippet বা requirement পাঠিয়ে analysis নিতে পারেন।
-4. GitHub mobile app/browser দিয়ে Issue, branch, commit, Pull Request ও review status দেখতে পারেন।
+3. Screenshot, error message, ছোট code snippet বা requirement পাঠিয়ে analysis নিতে পারেন।
+4. GitHub mobile app/browser দিয়ে Issue, branch, commit, Pull Request ও review status দেখতে পারেন।
 5. AI-এর GitHub integration সত্যিই write-capable হলে আলাদা branch ও PR-তে কাজ করতে বলুন; পরিবর্তনের diff ও test evidence না দেখে merge করবেন না।
 
 ### Phone-এ AI-এর GitHub access না থাকলে
 
-শুধু private GitHub link পাঠালেই AI repository দেখতে পাবে না। তখন প্রয়োজনীয় sanitized file দিন — যেমন AGENTS.md, PROJECT_STATE.md, relevant task record এবং সমস্যার সঙ্গে সম্পর্কিত code file। AI-কে Read-only review বা proposed patch দিতে বলুন। পরে PC-তে authorized repository writer পরিবর্তনটি যাচাই করে apply করবে।
+শুধু private GitHub link পাঠালেই AI repository দেখতে পাবে না। তখন প্রয়োজনীয় sanitized file দিন — যেমন AGENTS.md, PROJECT_STATE.md, relevant task record এবং সমস্যার সঙ্গে সম্পর্কিত code file। AI-কে Read-only review বা proposed patch দিতে বলুন। পরে PC-তে authorized repository writer পরিবর্তনটি যাচাই করে apply করবে।
 
-**Phone থেকে সরাসরি বড় database migration, production deployment, bulk delete বা sensitive financial/customer data upload করবেন না।** Phone-এ করা কাজও অন্য device-এ নিতে হলে commit + push এবং verified checkpoint প্রয়োজন।
+**Phone থেকে সরাসরি বড় database migration, production deployment, bulk delete বা sensitive financial/customer data upload করবেন না।** Phone-এ করা কাজও অন্য device-এ নিতে হলে commit + push এবং verified checkpoint প্রয়োজন।
 
 ### Phone-এর জন্য Copy-Paste Prompt
 
@@ -535,9 +545,9 @@ Task branch: ai/101-task-name
 
 প্রথমে বর্তমান remote repository ও checkpoint verify করুন।
 আপনার GitHub access read-only নাকি write-capable, সেটি স্পষ্ট করুন।
-Access না থাকলে আমাকে প্রয়োজনীয় file-এর তালিকা দিন।
+Access না থাকলে আমাকে প্রয়োজনীয় file-এর তালিকা দিন।
 এখন কোনো production change, delete বা deployment করবেন না।
-প্রথমে সমস্যাটি বুঝিয়ে ছোট ও নিরাপদ next step দিন।
+প্রথমে সমস্যাটি বুঝিয়ে ছোট ও নিরাপদ next step দিন।
 ~~~~
 
 ---
@@ -545,11 +555,21 @@ Access না থাকলে আমাকে প্রয়োজনীয় file-�
 <a id="সহজ-৬"></a>
 ## ৬. নতুন Chat / নতুন AI-তে কাজ Continue করবেন কীভাবে?
 
-প্রতিবার নতুন chat খুললে AI-কে আবার পুরো project history লিখে দেওয়ার দরকার নেই — যদি project-এর latest checkpoint GitHub-এ commit ও push করা থাকে।
+প্রতিবার নতুন chat খুললে AI-কে আবার পুরো project history লিখে দেওয়ার দরকার নেই — যদি project-এর latest checkpoint GitHub-এ commit ও push করা থাকে।
 
-তবে নতুন chat-এ শুধু “Continue” লিখলেই সবসময় যথেষ্ট নয়। AI-কে কোন repository, branch ও task-এ ফিরতে হবে তা জানাতে হবে।
+তবে নতুন chat-এ শুধু “Continue” লিখলেই সবসময় যথেষ্ট নয়। AI-কে কোন repository, branch ও task-এ ফিরতে হবে তা জানাতে হবে।
 
-### A. Existing Project প্রথমবার AI-কে বুঝিয়ে দিতে
+> [!TIP]
+> **v2 shortcut:** নিচের prompt হাতে লেখার বদলে CLI নিজেই project, branch, active task ও secret-filtered context দিয়ে prompt বানিয়ে দেয়:
+>
+> ```powershell
+> python C:/AI/RAR-AI-Project-OS/rar.py --root "C:/Projects/PROJECT" prompt --ai claude --mode continue --lang bn
+> python C:/AI/RAR-AI-Project-OS/rar.py --root "C:/Projects/PROJECT" prompt --ai chatgpt --mode handover --out handover.md
+> ```
+>
+> `--ai`: `chatgpt`, `claude`, `gemini`, `deepseek`, `codex`, `generic` · `--mode`: `continue`, `handover`, `review` · `--lang`: `en`, `bn`। Paste করার আগে একবার পড়ে নিন।
+
+### A. Existing Project প্রথমবার AI-কে বুঝিয়ে দিতে
 
 ~~~~text
 আমি coding expert নই। আমার existing project নিরাপদে continue করতে
@@ -560,15 +580,15 @@ Default branch: main
 
 প্রথমে কোনো file পরিবর্তন করবেন না।
 Repository-এর বর্তমান source, branch, latest commit এবং project instructions
-যাচাই করুন। AGENTS.md এবং .rar-ai/ এর project files পড়ুন।
+যাচাই করুন। AGENTS.md এবং .rar-ai/ এর project files পড়ুন।
 
 আমার project কী করে, কোন technology ব্যবহার করে, কী কী feature আছে,
-কোন কাজ pending এবং কীভাবে test/deploy হয় — actual source দেখে বুঝুন।
+কোন কাজ pending এবং কীভাবে test/deploy হয় — actual source দেখে বুঝুন।
 PROJECT_BRIEF.md ও PROJECT_STATE.md-তে কী তথ্য নেই তা জানান।
 
-একবারে একটি করে প্রয়োজনীয় প্রশ্ন করুন।
-আগে আমাকে সহজ ভাষায় setup plan ও ঝুঁকি বুঝিয়ে দিন।
-আমার অনুমতি ছাড়া existing code overwrite, delete, migration বা deployment করবেন না।
+একবারে একটি করে প্রয়োজনীয় প্রশ্ন করুন।
+আগে আমাকে সহজ ভাষায় setup plan ও ঝুঁকি বুঝিয়ে দিন।
+আমার অনুমতি ছাড়া existing code overwrite, delete, migration বা deployment করবেন না।
 ~~~~
 
 ### B. একেবারে New Project শুরু করতে
@@ -577,14 +597,14 @@ PROJECT_BRIEF.md ও PROJECT_STATE.md-তে কী তথ্য নেই ত�
 আমি একটি নতুন software project শুরু করতে চাই।
 
 Project name: [নাম]
-Project কী করবে: [সাধারণ ভাষায় লিখুন]
+Project কী করবে: [সাধারণ ভাষায় লিখুন]
 কাদের জন্য: [ব্যবহারকারী]
-প্রয়োজনীয় feature: [যা যা দরকার]
+প্রয়োজনীয় feature: [যা যা দরকার]
 Preferred technology (জানা থাকলে): [PHP / WordPress / Flutter / Python / অন্য]
 
 RAR AI Project OS অনুসরণ করুন।
-প্রথমে আমাকে সহজ ভাষায় project plan, architecture, required tools,
-estimated phases এবং ঝুঁকি বুঝিয়ে দিন।
+প্রথমে আমাকে সহজ ভাষায় project plan, architecture, required tools,
+estimated phases এবং ঝুঁকি বুঝিয়ে দিন।
 
 PROJECT_BRIEF ও acceptance criteria তৈরি করুন।
 একবারে একটি করে জরুরি প্রশ্ন করুন।
@@ -600,18 +620,18 @@ Project repository: OWNER/PROJECT
 Task ID: TASK-101
 Task branch: ai/101-task-name
 
-RAR AI Project OS-এর নিয়ম অনুসরণ করুন।
+RAR AI Project OS-এর নিয়ম অনুসরণ করুন।
 AGENTS.md, .rar-ai/PROTOCOL.md, PROJECT_BRIEF.md,
-PROJECT_STATE.md, DECISIONS.md এবং সংশ্লিষ্ট task record পড়ুন।
+PROJECT_STATE.md, DECISIONS.md এবং সংশ্লিষ্ট task record পড়ুন।
 
 প্রথমে GitHub-এর সর্বশেষ remote branch, commit ও checkpoint verify করুন।
-আগের কাজ পুনরায় শুরু থেকে করবেন না।
-কী complete হয়েছে, কী pending, কী test হয়েছে এবং পরবর্তী নিরাপদ কাজ কী —
+আগের কাজ পুনরায় শুরু থেকে করবেন না।
+কী complete হয়েছে, কী pending, কী test হয়েছে এবং পরবর্তী নিরাপদ কাজ কী —
 সংক্ষেপে আমাকে জানান।
 
-Source বা GitHub access না থাকলে অনুমান করবেন না; শুধু প্রয়োজনীয়
+Source বা GitHub access না থাকলে অনুমান করবেন না; শুধু প্রয়োজনীয়
 file বা access চাইবেন। পুরোনো chat-কে source of truth ধরবেন না।
-আমার অনুমতি ছাড়া destructive change বা production deployment করবেন না।
+আমার অনুমতি ছাড়া destructive change বা production deployment করবেন না।
 ~~~~
 
 ### D. কাজ শেষ করে অন্য AI-কে Handover করতে
@@ -624,7 +644,7 @@ PROJECT_STATE.md এবং task record update করুন।
 অনুমোদিত হলে commit ও push করুন।
 GitHub-এর remote branch/head এবং checkpoint verify করুন।
 
-পরবর্তী AI-কে দেওয়ার জন্য একটি ছোট handover summary তৈরি করুন:
+পরবর্তী AI-কে দেওয়ার জন্য একটি ছোট handover summary তৈরি করুন:
 ১. Repository ও task ID
 ২. Branch ও latest verified commit
 ৩. কী কী complete
@@ -632,23 +652,23 @@ GitHub-এর remote branch/head এবং checkpoint verify করুন।
 ৫. কী pending
 ৬. পরবর্তী একটিমাত্র safe action
 
-Push না হলে UNPERSISTED লিখুন। কোনো কাজ হয়েছে বলে দাবি করবেন না
-যদি বাস্তবে verify করা না যায়।
+Push না হলে UNPERSISTED লিখুন। কোনো কাজ হয়েছে বলে দাবি করবেন না
+যদি বাস্তবে verify করা না যায়।
 ~~~~
 
 ---
 
 <a id="সহজ-৭"></a>
-## ৭. জরুরি নিরাপত্তা নিয়ম — এগুলো কখনো বাদ দেবেন না
+## ৭. জরুরি নিরাপত্তা নিয়ম — এগুলো কখনো বাদ দেবেন না
 
-- **Main branch-এ সরাসরি experiment নয়:** সাধারণ development task আলাদা branch-এ হবে।
-- **এক branch, এক active writer:** একই সময়ে দুই AI বা দুই PC একই branch edit করবে না।
-- **আগে save, পরে device change:** unpushed কাজ অন্য PC-তে পাওয়া যাবে না।
+- **Main branch-এ সরাসরি experiment নয়:** সাধারণ development task আলাদা branch-এ হবে।
+- **এক branch, এক active writer:** একই সময়ে দুই AI বা দুই PC একই branch edit করবে না।
+- **আগে save, পরে device change:** unpushed কাজ অন্য PC-তে পাওয়া যাবে না।
 - **Conflict দেখলে থামুন:** existing file overwrite বা delete করবেন না।
-- **AI-এর কথা নয়, evidence দেখুন:** commit SHA, remote branch, test result ও deployment status যাচাই করুন।
+- **AI-এর কথা নয়, evidence দেখুন:** commit SHA, remote branch, test result ও deployment status যাচাই করুন।
 - **Production আলাদা অনুমতি:** code change, PR merge ও production deployment তিনটি আলাদা ধাপ।
-- **Secret কখনো upload নয়:** password, API key, .env, customer data, bank details বা raw database backup AI chat/GitHub-এ দেবেন না।
-- **এক project-এর state অন্য project-এ কপি নয়:** প্রতিটি repository-র নিজস্ব brief, task ও checkpoint থাকবে।
+- **Secret কখনো upload নয়:** password, API key, .env, customer data, bank details বা raw database backup AI chat/GitHub-এ দেবেন না।
+- **এক project-এর state অন্য project-এ কপি নয়:** প্রতিটি repository-র নিজস্ব brief, task ও checkpoint থাকবে।
 
 ### কোনো command বুঝতে না পারলে কী করবেন?
 
@@ -657,7 +677,7 @@ Command নিজে অনুমান করে পরিবর্তন ক�
 ~~~~text
 আমি এই command-এর technical details বুঝতে পারছি না।
 প্রথমে command-টি কী করবে, কোন folder/repository-তে কাজ করবে,
-কোন file পরিবর্তন করতে পারে এবং ঝুঁকি কী — সহজ বাংলায় বুঝিয়ে দিন।
+কোন file পরিবর্তন করতে পারে এবং ঝুঁকি কী — সহজ বাংলায় বুঝিয়ে দিন।
 এখনই execute করবেন না। আগে আমার অনুমতি নিন।
 ~~~~
 
@@ -669,20 +689,107 @@ Command নিজে অনুমান করে পরিবর্তন ক�
 - **Commit:** local Git history-তে একটি save point।
 - **Push:** commit GitHub-এ পাঠানো।
 - **Pull:** remote-এর নতুন commit নিজের local branch-এ আনা।
-- **PR:** পরিবর্তন review করে মূল branch-এ নেওয়ার প্রস্তাব।
+- **PR:** পরিবর্তন review করে মূল branch-এ নেওয়ার প্রস্তাব।
 - **Checkpoint:** পরের AI/device-এর জন্য verified save point।
-- **Handover:** পরের AI/device-কে কাজ বুঝিয়ে দেওয়া এবং remote state verify করা।
+- **Handover:** পরের AI/device-কে কাজ বুঝিয়ে দেওয়া এবং remote state verify করা।
 
-> **শেষ কথা:** এই system-এর উদ্দেশ্য আপনাকে Git expert বানানো নয়। উদ্দেশ্য হলো — আপনি শুধু project ও task বলবেন; AI actual repository পড়ে কাজ বুঝবে, নিরাপদে কাজ করবে, test-এর প্রমাণ রাখবে এবং পরের AI/device-এর জন্য checkpoint তৈরি করবে। তবে GitHub access, commit/push এবং user approval ছাড়া কোনো AI স্বয়ংক্রিয়ভাবে সব কিছু synchronize করতে পারবে না।
+> **শেষ কথা:** এই system-এর উদ্দেশ্য আপনাকে Git expert বানানো নয়। উদ্দেশ্য হলো — আপনি শুধু project ও task বলবেন; AI actual repository পড়ে কাজ বুঝবে, নিরাপদে কাজ করবে, test-এর প্রমাণ রাখবে এবং পরের AI/device-এর জন্য checkpoint তৈরি করবে। তবে GitHub access, commit/push এবং user approval ছাড়া কোনো AI স্বয়ংক্রিয়ভাবে সব কিছু synchronize করতে পারবে না।
 
 ---
 
-**নোট:** উপরের বাংলা নির্দেশিকা অনুসরণ করলেই সাধারণভাবে project শুরু, phone ব্যবহার, PC বদল এবং নতুন AI-তে Continue করতে পারবেন। নিচের অংশগুলো developer/AI-এর জন্য বিস্তারিত technical reference; এখনই সব পড়ার প্রয়োজন নেই।
+<a id="cli"></a>
+# Part B — CLI Reference
+
+সব command central kit folder থেকে চলে: `python rar.py --root "<project>" <command>`। প্রতিটি লেখার command আগে preview দেখায়; CLI কখনো commit, push, merge বা deploy করে না। পূর্ণ বিবরণ: [Hybrid Platform guide](docs/HYBRID_PLATFORM.md)।
+
+### Setup ও sync
+
+| Command | কাজ |
+|---|---|
+| `adopt` / `init` | কোন file তৈরি হবে তার preview। Clean `ai/` task branch-এ `--apply` দিলে শুধু missing file তৈরি হয় এবং `.rar-ai/project.json` manifest বসে। `--profile python` / `flutter` / `php` ইত্যাদি, `--risk standard / high / critical` |
+| `sync --preview` / `sync --apply` | Central template update review ও apply (3-way hash)। Local edit থাকলে রেখে দেয়, দুই দিকেই বদল হলে থামে |
+| `status` | Git branch, head, dirty অবস্থা, detected technology ও manifest |
+
+### Health ও safety
+
+| Command | কাজ |
+|---|---|
+| `doctor` | ১৫টি check, score, grade ও next actions। কোনো check FAIL হলে exit code 1 |
+| `health --min-score 80` | একই report; score 80-এর কম হলে exit 1 — CI gate হিসেবে ব্যবহার করুন |
+| `scan` | Tracked file-এ secret খোঁজে; high finding থাকলে exit 1। Value কখনো print হয় না |
+| `validate` / `validate --run` | Built-in test-এর preview ও run (Python unittest, Flutter)। Custom check: `validate --custom --run` |
+| `release` | Release-readiness preview — কখনো deploy করে না |
+
+### Task ও AI handover
+
+| Command | কাজ |
+|---|---|
+| `task-start --id T101 --goal ... --acceptance ... --scope ... --owner ...` | Task contract তৈরি |
+| `checkpoint --summary ... --next ... --state REVIEW` | Task-এর অবস্থা save ও timeline-এ entry। `DONE`-এর জন্য বর্তমান clean commit-এ passing validation লাগে |
+| `tasks` / `tasks --id T101` | সব task ও state count; একটি task-এর timeline |
+| `resume` / `handover` | Active task ও local Git অবস্থা |
+| `context --file src/app.py` | Secret-filtered, size-bounded context bundle |
+| `prompt --ai claude --mode continue --lang bn` | নতুন chat/AI-তে paste করার ready prompt। `--mode continue / handover / review`, `--out file.md` |
+| `skills` / `skills --name qa-engineer` | Specialist skill catalog |
+
+### Dashboard
+
+| Command | কাজ |
+|---|---|
+| `report --html report.html` | এক project-এর HTML report: health ring, diagnostics ও fix, task timeline, validation evidence |
+| `portfolio --register` | Project-কে local registry-তে যোগ (`~/.rar-os/projects.json`) |
+| `portfolio` / `portfolio --html rar-dashboard.html` | সব registered project-এর Command Center — terminal-এ বা HTML-এ |
+
+HTML file সবসময় নতুন নামে তৈরি হয়, পুরোনো file overwrite করে না। এগুলো local snapshot; কোথাও upload হয় না।
+
+### Output style
+
+Terminal-এ command সুন্দর colour view দেখায়; pipe বা script-এ আগের মতো JSON দেয়। জোর করে বদলাতে subcommand-এর **আগে** `--format pretty` বা `--format json` দিন। `NO_COLOR=1` colour বন্ধ করে; পুরোনো Windows console-এ symbol স্বয়ংক্রিয়ভাবে ASCII হয়ে যায়।
+
+```powershell
+python rar.py --root "C:/Projects/PROJECT" --format json doctor > health.json
+```
+
+### Health score কীভাবে হিসাব হয়
+
+প্রতিটি check-এর একটি weight আছে (যেমন manifest ও secret scan 3, AGENTS.md ও validation evidence 2, CI workflow 1)। PASS পুরো weight পায়, WARN অর্ধেক, FAIL শূন্য; INFO (যেমন active task) গোনা হয় না। Grade: A ≥ 90 · B ≥ 75 · C ≥ 60 · D ≥ 40 · F।
+
+| Check | কী দেখে |
+|---|---|
+| Python runtime · Git repository root · Task branch · Clean worktree | পরিবেশ ও Git অবস্থা |
+| Project manifest · AGENTS.md · PROJECT_STATE.md · PROTOCOL.md | RAR OS ঠিকমতো বসানো আছে কি না |
+| Template sync | Central kit-এর update বা conflict আছে কি না |
+| Active task (INFO) · Validation configured · Validation evidence | কাজ ও test-এর প্রমাণ |
+| Remote CI workflow · `.env` ignored · Secret scan | Remote check ও secret সুরক্ষা |
+
+<a id="universal-ai-usage-optimization"></a>
+### Universal AI Usage Optimization
+
+**Focused Work → Validate → Checkpoint → Handover → Resume**
+
+সব AI-এর জন্য [Usage Optimization Protocol](template/.rar-ai/USAGE_OPTIMIZATION.md) অনুসরণ করুন। প্রাসঙ্গিক file পড়ুন, safe কাজ batch করুন, একই approval/test পুনরাবৃত্তি নয়, task অনুযায়ী model/effort বাছুন। বাধ্যতামূলক platform approval ও production safeguards অক্ষত থাকবে।
+
+| Usage used | করণীয় |
+|---|---|
+| 50% | Usage monitor; scope সীমিত রাখুন |
+| 70% | বর্তমান task ও validation priority |
+| 85% | Safe checkpoint প্রস্তুত করুন (`checkpoint`) |
+| 95% | নতুন বড় task নয়; handover (`prompt --mode handover`) |
+
+এই threshold RAR OS-এর planning policy, provider-এর official limit নয়। New chat context ছোট করে; quota reset করে না।
+
+> **Focused execution:** স্পষ্ট task পেলে safe in-scope কাজ ও focused test সরাসরি করুন। অপ্রয়োজনীয় approval, repeated audit, polling ও chat replay নয়। বাধ্যতামূলক platform approval bypass নয়। Production/financial write-এর scope-specific authorization বজায় রাখুন। বিস্তারিত: [Efficient execution protocol](template/.rar-ai/PROTOCOL.md#efficient-execution--mandatory)।
+
+> Existing project-এর code, state বা production database স্বয়ংক্রিয়ভাবে update হয় না। Central kit-এর version এবং আপনার application-এর version আলাদা।
+
+---
 
 <a id="architecture"></a>
-## 1. Architecture — কেন এই system?
+# Part C — Technical Reference
 
-Office PC-তে ChatGPT, বাসায় Claude, laptop-এ Gemini, phone-এ DeepSeek — AI বা device বদলালেও development state যেন হারিয়ে না যায়। প্রত্যেক AI নতুন session-এ actual repository থেকে প্রয়োজনীয় context পড়বে; পুরোনো chat-এর অনুমানের ওপর কাজ করবে না।
+## C1. Architecture — কেন এই system?
+
+Office PC-তে ChatGPT, বাসায় Claude, laptop-এ Gemini, phone-এ DeepSeek — AI বা device বদলালেও development state যেন হারিয়ে না যায়। প্রত্যেক AI নতুন session-এ actual repository থেকে প্রয়োজনীয় context পড়বে; পুরোনো chat-এর অনুমানের ওপর কাজ করবে না।
 
 ```mermaid
 flowchart LR
@@ -711,12 +818,18 @@ Central repository-তে reusable template, skills ও reference থাকে�
 
 | Path | Purpose |
 |---|---|
-| `install.py` | Preview-first, create-only installer; overwrite বা auto-push নয় |
-| `publish.py` | **শুধু নতুন, এখনো তৈরি হয়নি এমন central repo** publish করার helper; এই existing repo-তে পুনরায় চালাবেন না |
-| `tests/test_install.py` | Offline installer safety tests |
+| `rar.py` | Hybrid CLI (v2 Mission Control): adopt, sync, doctor/health, scan, tasks, prompt, validate, report, portfolio |
+| `install.py` | Preview-first, create-only installer; overwrite বা auto-push নয় |
+| `publish.py` | **শুধু নতুন, এখনো তৈরি হয়নি এমন central repo** publish করার helper; এই existing repo-তে পুনরায় চালাবেন না |
+| `VERSION` · `CHANGELOG.md` · `docs/releases/` | Version, change history ও প্রতিটি release-এর notes |
+| `docs/HYBRID_PLATFORM.md` | পূর্ণ CLI operating guide |
+| `tests/` | 32 offline tests: installer, hybrid CLI, v2 features |
+| `.github/workflows/validate.yml` | CI: Windows · macOS · Ubuntu × Python 3.11–3.13, CLI smoke test |
+| `.github/workflows/release.yml` | `VERSION` বদলে main-এ merge হলে GitHub Release (notes + source zip + SHA-256); পুরোনো tag কখনো overwrite হয় না |
 | `template/AGENTS.md` | Universal AI entry point |
 | `template/CLAUDE.md`, `template/GEMINI.md` | Platform-specific entry points |
 | `template/.rar-ai/PROTOCOL.md` | Working rules and safety boundaries |
+| `template/.rar-ai/USAGE_OPTIMIZATION.md` | Cross-provider efficient execution policy |
 | `template/.rar-ai/PROJECT_BRIEF.md` | Project identity, goals, stack, constraints |
 | `template/.rar-ai/PROJECT_STATE.md` | Latest verified checkpoint |
 | `template/.rar-ai/DECISIONS.md` | Durable approved decisions |
@@ -724,18 +837,16 @@ Central repository-তে reusable template, skills ও reference থাকে�
 | `template/.rar-ai/PROMPTS.md` | Initialize, Continue, Handover, chat-only prompts |
 | `template/.rar-ai/ROLE_PLAYBOOK.md` | Portable original skill instructions |
 | `template/.rar-ai/DESIGN_GUIDE.md` | UI/UX resource selection, palettes, validation |
-| `template/.agents/skills/` | 13 Codex-format skill files |
-| `template/.claude/skills/` | 13 mirrored Claude Code skill files |
+| `template/.agents/skills/` · `template/.claude/skills/` | 13 Codex-format + 13 mirrored Claude Code skill files |
 
-The published kit contains 43 files, including 13 original roles mirrored for Codex and Claude Code, plus the design guide. Template placeholders are **not** evidence of a project's actual state. Check the current Git tree and pin the central revision before installation.
+`adopt --apply`-এর পর application repo-তে CLI নিজে তৈরি করে: `.rar-ai/project.json` (manifest), `.rar-ai/template-lock.json` (sync hash), `.rar-ai/task-state/*.json` ও `.rar-ai/active-task.json` (task record)। Local validation evidence থাকে `.git/rar-validation.json`-এ — এটি commit হয় না।
 
-Quick links: [Working protocol](template/.rar-ai/PROTOCOL.md) · [Universal prompts](template/.rar-ai/PROMPTS.md) · [Design guide](template/.rar-ai/DESIGN_GUIDE.md) · [Role playbook](template/.rar-ai/ROLE_PLAYBOOK.md).
+Template placeholder কোনো project-এর actual state-এর প্রমাণ নয়। Installation-এর আগে current Git tree দেখুন এবং central revision pin করুন।
 
-<a id="quick-start"></a>
-<details>
-<summary>🛠️ Advanced Technical Reference — Installer, AI platform, Skills ও Developer workflow (ঐচ্ছিক; খুলতে ক্লিক করুন)</summary>
+Quick links: [Working protocol](template/.rar-ai/PROTOCOL.md) · [Universal prompts](template/.rar-ai/PROMPTS.md) · [Design guide](template/.rar-ai/DESIGN_GUIDE.md) · [Role playbook](template/.rar-ai/ROLE_PLAYBOOK.md)
 
-## Advanced technical reference — Installer-এর বিস্তারিত (ঐচ্ছিক)
+<a id="installer"></a>
+## C2. Installer — advanced reference
 
 ### Prerequisites
 
@@ -802,7 +913,7 @@ Propose a minimal plan and acceptance criteria. Never invent evidence.
 Review changes, run appropriate checks, stage only reviewed files, commit on the setup branch, push normally and open a PR. Merge only after review and required checks. Installation does not configure GitHub protection, CI or deployment.
 
 <a id="ai-platform-setup"></a>
-## AI Platform Setup — Web, Mobile, CLI ও Desktop (Developer Reference)
+## C3. AI Platform Setup — Web, Mobile, CLI ও Desktop
 
 | Environment | Entry point | How to resume |
 |---|---|---|
@@ -822,9 +933,9 @@ Each service/account/device must authenticate independently with the minimum req
 Provide repo name, task branch, task ID and a current sanitized snapshot with exact source commit; attach only relevant files. Ask the AI for a proposed patch or review, not a claim of direct edits. An authorized writer must re-check current remote base, review/apply the patch, test, commit and verify. Never upload .env, production dumps, customer data, banking details or private credentials to an external chat.
 
 <a id="specialist-skills"></a>
-## 4. ১৩টি Specialist Skills — প্রয়োজন অনুযায়ী ব্যবহার করুন
+## C4. ১৩টি Specialist Skills — প্রয়োজন অনুযায়ী ব্যবহার করুন
 
-প্রতিটি role একটি নির্দিষ্ট ধরনের কাজের নির্দেশনা। সব task-এ ১৩টি skill একসঙ্গে চালানোর দরকার নেই। AI task বুঝে প্রয়োজনীয় role বেছে নেবে।
+প্রতিটি role একটি নির্দিষ্ট ধরনের কাজের নির্দেশনা। সব task-এ ১৩টি skill একসঙ্গে চালানোর দরকার নেই। AI task বুঝে প্রয়োজনীয় role বেছে নেবে। তালিকা দেখতে `python rar.py skills`, একটির পূর্ণ নির্দেশনা দেখতে `python rar.py skills --name security-engineer`।
 
 <table>
   <tr>
@@ -864,10 +975,10 @@ Provide repo name, task branch, task ID and a current sanitized snapshot with ex
 - Corporate website → UI/UX + Copywriter + SEO + Speed + QA।
 - Database migration → Architect + Security + Tech Lead + QA; migration approval আলাদা।
 
-এই skills হলো portable instructions — এগুলো নিজে থেকে ১৩টি আলাদা autonomous AI agent চালু করে না। Platform native skill discovery না করলে AI-কে relevant SKILL.md বা ROLE_PLAYBOOK.md পড়তে বলতে হবে। 13টি role-এর original instruction RAR-এর নিজস্ব; Deft-এর paid skill content এখানে copy করা হয়নি।
+এই skills হলো portable instructions — এগুলো নিজে থেকে ১৩টি আলাদা autonomous AI agent চালু করে না। Platform native skill discovery না করলে AI-কে relevant SKILL.md বা ROLE_PLAYBOOK.md পড়তে বলতে হবে। 13টি role-এর original instruction RAR-এর নিজস্ব; Deft-এর paid skill content এখানে copy করা হয়নি।
 
 <a id="handover"></a>
-## 5. Multi-agent Task Management & Handover
+## C5. Multi-agent Task Management & Handover
 
 **Focused Work → Validate → Checkpoint → Remote Verify → New Chat → Continue**
 
@@ -887,8 +998,7 @@ flowchart LR
     class DEPLOY release
 ~~~~
 
-**একাধিক AI ব্যবহার করলে:** প্রত্যেক AI-কে আলাদা task ID ও branch দিন; file/module scope যেন overlap না করে। একই branch-এ একসঙ্গে একাধিক AI দিয়ে write করাবেন না। সব branch-এর পরিবর্তন Pull Request-এ review করে merge করতে হবে। Branch protection GitHub Settings-এ আলাদাভাবে configure ও verify করতে হয়।
-
+**একাধিক AI ব্যবহার করলে:** প্রত্যেক AI-কে আলাদা task ID ও branch দিন; file/module scope যেন overlap না করে। একই branch-এ একসঙ্গে একাধিক AI দিয়ে write করাবেন না। সব branch-এর পরিবর্তন Pull Request-এ review করে merge করতে হবে। Branch protection GitHub Settings-এ আলাদাভাবে configure ও verify করতে হয়।
 
 1. Use a GitHub Issue per task; record task ID, agent/owner, base commit, branch, file/module scope, exclusions, acceptance criteria, UTC update and status. Use one active writer for each task or overlapping scope.
 2. Work in a unique branch e.g. ai/101-cash-register, ai/102-tally-sync. Use separate checkouts/worktrees for simultaneous work. Never have two agents write the same branch concurrently. Issue ownership is a convention, not an atomic distributed lock.
@@ -923,6 +1033,8 @@ Resume only the next safe action. If access/evidence is missing,
 request only what is necessary; remain read-only.
 ```
 
+The CLI builds these prompts with live repository state: `rar.py prompt --mode handover` and `rar.py prompt --mode continue` (any `--ai`, `--lang en|bn`). `rar.py tasks --id <ID>` shows the checkpoint timeline.
+
 Within an already identified project/task, simply saying **Continue** is sufficient as a trigger; it is not permission to guess the identity or skip checks.
 
 ### Cross-device scenario
@@ -941,7 +1053,7 @@ Office PC/ChatGPT implements task 101 → QA evidence → pushes checkpoint to t
 | Continuation | Next safe action, blockers, handoff status |
 
 <a id="safety"></a>
-## 6. Safety & Production Release Gates
+## C6. Safety & Production Release Gates
 
 - Never overwrite, force push, reset, clean, auto stash or change a dirty checkout. Never rebuild from an outdated ZIP.
 - Use repo-specific branch protection/rulesets where plan permits: PR review, required CI, no force pushes or deletion, least privilege. GitHub plan/permissions may restrict rules; document any unenforced rule. Agent instructions alone cannot enforce them.
@@ -950,8 +1062,10 @@ Office PC/ChatGPT implements task 101 → QA evidence → pushes checkpoint to t
 - No secrets in commits, checkpoint, issue, logs, AI prompts or screenshots. Use scoped credentials and secret stores; rotate exposed credentials. No auto-install/execute third-party commands or untrusted skill instructions. Inspect source/license, pin revision and get approval first.
 - Before release: confirm exact commit, approved environment, migration/backup/rollback, CI, smoke tests and deploy authorization. After release, verify actual deployed version and key workflows; report separately what is unverified.
 
+- Use `rar.py scan` before sharing context or opening a PR, and `rar.py health --min-score <N>` as an extra CI gate if you want one. Neither replaces review.
+
 <a id="design"></a>
-## 7. UI/UX Design Intelligence
+## C7. UI/UX Design Intelligence
 
 A curated reference system is included in the design guide, rather than dumping every external skill into every project. Read the relevant reference, extract applicable principles, document design decisions and validate the implemented UI. Do not install external packages merely because the links appear here.
 
@@ -974,7 +1088,7 @@ Resource review 2026-11-27: public pages and GitHub READMEs reviewed; FeralUI di
 
 ![RAR AI Project OS — 12 UI color palettes](docs/assets/palette-gallery.svg)
 
-প্রথম ৬টি palette আপনার দেওয়া; পরের ৬টি suggested। Image-এ color swatch, HEX code এবং pair contrast একসঙ্গে দেখানো হয়েছে। নিচের table-এ exact contrast তথ্য আছে।
+প্রথম ৬টি palette আপনার দেওয়া; পরের ৬টি suggested। Image-এ color swatch, HEX code এবং pair contrast একসঙ্গে দেখানো হয়েছে। নিচের table-এ exact contrast তথ্য আছে।
 
 | Palette | Primary / paired color | Contrast | Normal text AA? |
 |---|---|---:|---|
@@ -1003,39 +1117,35 @@ First six provided by owner; additional six suggested. Ratios calculated for sol
 - Flowcharts: use Landscape (LR) for process stages, handover and collaboration; use Portrait (TD) for short decision trees or vertical checklists. Keep labels concise, avoid oversized diagrams, and review GitHub desktop/mobile readability; never force every diagram into one direction.
 
 <a id="validation"></a>
-## 8. Testing & Troubleshooting
+## C8. Testing & Troubleshooting
 
-From the extracted kit or cloned central repo:
+Central kit-এর নিজের test এবং একটি real project-এর diagnostics:
 
 ```powershell
 python -m unittest discover -s tests -v
-python rar.py --root "X:\GitHub\MyProject" doctor
+python rar.py --root "C:/Projects/PROJECT" doctor
 ```
 
-**v2.0.0 (2026-11-30):** 32 automated tests (installer, hybrid CLI and v2 Mission Control features) run in GitHub Actions on Ubuntu, Windows and macOS with Python 3.11–3.13. Use `doctor` on a real project for diagnostics and next actions.
+**Verified:** v2.0.0-এর 32টি test GitHub Actions-এ Windows, macOS ও Ubuntu-তে Python 3.11, 3.12 ও 3.13 দিয়ে pass করেছে ([CI results](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions))। এই test real project installation, native skill discovery, branch protection, cross-device handover বা production deployment প্রমাণ করে না — সেগুলো আলাদাভাবে যাচাই করতে হবে।
 
-| Problem (v2) | Safe response |
+| সমস্যা | নিরাপদ সমাধান |
 |---|---|
-| `doctor` shows FAIL on manifest | Run `adopt` preview, then `--apply` on a clean `ai/` branch |
-| `scan` reports a high finding | Remove it from the file, rotate the credential, review history with the owner |
-| Health score is low | Follow the numbered next actions; the score is a guide, not a gate unless you set `--min-score` |
-| Garbled symbols on an old Windows console | Use `--format json` or Windows Terminal; output falls back to ASCII automatically |
-
-**Verified 2026-11-27:** original extracted kit 6/6 PASS; updated kit 6/6 PASS in an extracted folder and 6/6 PASS in a locally initialized Git checkout. The latter verifies that publisher preview preserves an existing .git directory. The installer and publisher source blob hashes match the original ZIP; the updated test and design-related files match the published blobs at [package commit eeaa448](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/commit/eeaa448a7395928d79c22536dbddf9a2ec59b538). GitHub tree verified: 43 files and 13+13 mirrored skill manifests. No actual project was modified. These local tests do **not** establish remote CI, native skill discovery, branch protection, real-project installation, cross-device handover or production deployment. Those require separate validation.
-
-| Problem | Safe response |
-|---|---|
-| Wrong repository/branch | Stop writes; confirm repo and base |
-| Existing file conflict | Preserve file; review/merge manually |
-| Uncommitted work | Stop; ask owner how to preserve work |
-| Push rejected | Fetch/inspect; never force |
-| Cannot access private repo | Request authorization or sanitized snapshot |
-| Checkpoint stale | Compare current head, review intervening commits |
-| Agent can't run tests | Record NOT RUN and transfer to authorized environment |
-| Failed deployment | Inspect real status and approved rollback plan; do not blindly redeploy |
+| `doctor` manifest-এ FAIL দেখায় | `adopt` preview, তারপর clean `ai/` branch-এ `adopt --apply` |
+| `scan` high finding দেখায় | File থেকে সরান, credential rotate করুন, history নিয়ে owner-এর সাথে কথা বলুন |
+| Health score কম | Numbered next actions অনুসরণ করুন; `--min-score` না দিলে score শুধু guide |
+| `STOP: Use a named ai/ task branch` | `git switch -c ai/<task>-<slug>`; main-এ লেখা হয় না |
+| Old Windows console-এ symbol ভাঙা | `--format json` বা Windows Terminal ব্যবহার করুন |
+| ভুল repository/branch | লেখা থামান; repo ও base নিশ্চিত করুন |
+| Existing file conflict | File রেখে দিন; হাতে review/merge করুন |
+| Uncommitted কাজ | থামুন; কাজ কীভাবে রাখবেন owner-কে জিজ্ঞেস করুন |
+| Push rejected | Fetch করে দেখুন; কখনো force নয় |
+| Private repo-তে access নেই | Authorization বা sanitized snapshot চান |
+| Checkpoint পুরোনো | Current head-এর সাথে মিলিয়ে মাঝের commit review করুন |
+| AI test চালাতে পারে না | NOT RUN লিখুন; authorized environment-এ চালান |
+| Deployment ব্যর্থ | আসল status ও approved rollback plan দেখুন; অন্ধভাবে redeploy নয় |
 
 <a id="faq"></a>
-## 9. FAQ & Limits
+## C9. FAQ & Limits
 
 **Will new chats automatically remember everything?** No. Repository-based checkpoint makes continuation reliable when current repository/task access and saved state are available. Context limits, client differences, access and stale checkpoints still matter.
 
@@ -1049,10 +1159,28 @@ python rar.py --root "X:\GitHub\MyProject" doctor
 
 **What if an AI cannot push?** Use an UNPERSISTED checkpoint and sanitized patch; an authorized writer must verify and persist them. Do not switch devices assuming unsaved work is remote.
 
+
+**Does the CLI need internet, an API key or `pip install`?** No. It uses only the Python standard library and Git, and works offline. GitHub access is needed only for your own push/pull.
+
+**Is the health score a release approval?** No. It is a local guide that points to the next fix. Remote CI, review, backup, rollback and scoped approval are still required.
+
+**Can `scan` find every secret?** No. It is pattern-based, reads tracked files under 1 MB and does not inspect Git history. Treat a clean scan as "nothing obvious", not "safe".
+
+<a id="versions"></a>
+## C10. Version history
+
+| Version | Date | Highlights |
+|---|---|---|
+| [v2.0.1](docs/releases/v2.0.1.md) | 2026-11-30 | README reorganized into Quick Start + Part A/B/C, full CLI reference, v2 steps in the Bangla guide |
+| [v2.0.0 — Mission Control](docs/releases/v2.0.0.md) | 2026-11-30 | Health score, secret scan, task timeline, AI prompts, skill catalog, HTML report, redesigned Command Center, terminal UI, macOS + Python 3.13 CI, release zip + checksum |
+| [v1.0.0 — Hybrid Engineering Platform](docs/releases/v1.0.0.md) | 2026-11-28 | First formal version: adopt, sync, task contracts, context, checkpoint, validation evidence, release preview, portfolio, CI and release workflow |
+
+New releases are published automatically when `VERSION` changes on `main`; see [CHANGELOG.md](CHANGELOG.md).
+
 ---
 
-</details>
+<div align="center">
 
----
+Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Private central infrastructure · RAR AI Project OS v2.0.1
 
-Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Private central infrastructure.
+</div>
