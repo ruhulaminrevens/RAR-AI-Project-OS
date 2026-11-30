@@ -36,7 +36,8 @@ PROFILES = {
 MANAGED = {"AGENTS.md", "CLAUDE.md", "GEMINI.md",
            ".rar-ai/PROTOCOL.md", ".rar-ai/USAGE_OPTIMIZATION.md",
            ".rar-ai/DESIGN_GUIDE.md", ".rar-ai/PROMPTS.md",
-           ".rar-ai/ROLE_PLAYBOOK.md", ".rar-ai/TASK_TEMPLATE.md"}
+           ".rar-ai/ROLE_PLAYBOOK.md", ".rar-ai/TASK_TEMPLATE.md",
+           ".rar-ai/ENGINEERING_FRAMEWORK.md"}
 RISK = ("standard", "high", "critical")
 HISTORY_LIMIT = 50
 VERSION = (KIT / "VERSION").read_text(encoding="utf-8").strip()
@@ -593,10 +594,12 @@ def diagnose(root):
                             "python rar.py --root <project> adopt --apply (on a clean ai/ branch)", 3))
     for cid, rel, label, weight in (("agents", "AGENTS.md", "AI entry point (AGENTS.md)", 2),
                                     ("state", META + "/PROJECT_STATE.md", "Project state record", 2),
-                                    ("protocol", META + "/PROTOCOL.md", "Safety protocol", 1)):
+                                    ("protocol", META + "/PROTOCOL.md", "Safety protocol", 1),
+                                    ("framework", META + "/ENGINEERING_FRAMEWORK.md", "Engineering framework", 1)):
         ok = (root / rel).is_file()
-        checks.append(check(cid, label, "PASS" if ok else "FAIL", rel if ok else rel + " missing",
-                            "adopt --apply or restore " + rel, weight))
+        missing = "WARN" if cid == "framework" else "FAIL"
+        fix = "sync --preview, then sync --apply on a clean ai/ branch" if cid == "framework" else "adopt --apply or restore " + rel
+        checks.append(check(cid, label, "PASS" if ok else missing, rel if ok else rel + " missing", fix, weight))
     if m:
         try:
             plan, _ = sync_plan(root)
@@ -790,14 +793,16 @@ def prompt(root, a):
         rules = ["Chat history নয়, repository-র verified branch, commit ও task record-ই আসল record।",
                  f"শুধু `{s['branch']}` branch-এ কাজ করুন; main-এ push, merge বা deploy করবেন না।",
                  "AGENTS.md ও .rar-ai/PROTOCOL.md আগে পড়ুন; production বা secret স্পর্শ করবেন না।",
-                 "অনুমান না করে যাচাই করুন; test/validation ফলাফল সৎভাবে জানান।"]
+                 "অনুমান না করে যাচাই করুন; test/validation ফলাফল সৎভাবে জানান।",
+                 ".rar-ai/ENGINEERING_FRAMEWORK.md থেকে প্রয়োজনীয় অংশ অনুসরণ করুন; শেষে Definition of Done মিলিয়ে Standard Completion Report দিন।"]
         head = f"# RAR AI Project OS — {goal}\n\nProject: `{m['id']}` · profile `{m['profile']}` · risk `{m['risk']}`\nBranch: `{s['branch']}` @ `{s['head'][:12]}`\nTask: {task_line}\n\n## নিয়ম\n"
         tail = f"\n## এখন কী করবেন\n{steps}\n\n## AI নোট\n{AI_HINTS[a.ai]}\n\n## Context\n"
     else:
         rules = ["The repository's verified branch, commit and task record are the source of truth, not chat history.",
                  f"Work only on branch `{s['branch']}`. Never push to main, merge or deploy.",
                  "Read AGENTS.md and .rar-ai/PROTOCOL.md first. Do not touch production data or secrets.",
-                 "Verify instead of guessing, and report test and validation results honestly."]
+                 "Verify instead of guessing, and report test and validation results honestly.",
+                 "Apply the relevant parts of .rar-ai/ENGINEERING_FRAMEWORK.md; finish against its Definition of Done with its Standard Completion Report."]
         head = f"# RAR AI Project OS — {goal}\n\nProject: `{m['id']}` · profile `{m['profile']}` · risk `{m['risk']}`\nBranch: `{s['branch']}` @ `{s['head'][:12]}`\nTask: {task_line}\n\n## Rules\n"
         tail = f"\n## What to do now\n{steps}\n\n## Note for {a.ai}\n{AI_HINTS[a.ai]}\n\n## Context\n"
     body = head + "".join(f"{i}. {r}\n" for i, r in enumerate(rules, 1)) + tail
@@ -834,6 +839,49 @@ def skills(a):
     emit([{k: x[k] for k in ("name", "description", "path")} for x in items],
          lambda rows: (OUT.title("Specialist skills", f"{len(rows)} roles · .claude/skills and .agents/skills"),
                        OUT.table(["SKILL", "WHEN TO USE"], [[x["name"], x["description"]] for x in rows])))
+    return 0
+
+
+FRAMEWORK = TEMPLATE / META / "ENGINEERING_FRAMEWORK.md"
+
+
+def framework_index():
+    """Split the central Engineering Framework into numbered sections and domains."""
+    text = FRAMEWORK.read_text(encoding="utf-8")
+    sections, domains = [], []
+    parts = re.split(r"(?m)^(?=## \d{2}\. )", text)
+    for part in parts[1:]:
+        title = part.splitlines()[0][3:].strip()
+        num = int(title[:2])
+        sections.append({"number": num, "title": title[4:].strip(), "body": part.rstrip()})
+        if num == 4:
+            for d in re.split(r"(?m)^(?=### \d{2}\. )", part)[1:]:
+                dt = d.splitlines()[0][4:].strip()
+                domains.append({"number": int(dt[:2]), "title": dt[4:].strip(), "body": d.rstrip()})
+    return sections, domains
+
+
+def framework(a):
+    sections, domains = framework_index()
+    if a.section is not None or a.domain is not None:
+        pool, key = (sections, a.section) if a.section is not None else (domains, a.domain)
+        match = [x for x in pool if x["number"] == key]
+        if not match:
+            raise Stop("Unknown framework number; run framework to list sections and domains")
+        print(match[0]["body"])
+        return 0
+    data = {"file": FRAMEWORK.relative_to(KIT).as_posix(), "installed_as": META + "/ENGINEERING_FRAMEWORK.md",
+            "sections": [{k: x[k] for k in ("number", "title")} for x in sections],
+            "domains": [{k: x[k] for k in ("number", "title")} for x in domains]}
+
+    def render(d):
+        OUT.title("Engineering Framework", f"{len(d['sections'])} sections · {len(d['domains'])} engineering domains · {d['installed_as']}")
+        OUT.table(["§", "SECTION"], [[f"{x['number']:02d}", x["title"]] for x in d["sections"]])
+        print()
+        OUT.table(["D", "ENGINEERING DOMAIN"], [[f"{x['number']:02d}", x["title"]] for x in d["domains"]])
+        print()
+        print(OUT.c("  framework --section 10   ·   framework --domain 14", "90"))
+    emit(data, render)
     return 0
 
 
@@ -1078,6 +1126,10 @@ def build_parser():
     x.add_argument("--html", required=True)
     x = sub.add_parser("skills", help="List the 13 specialist skills, or print one")
     x.add_argument("--name")
+    x = sub.add_parser("framework", help="Browse the central Engineering Framework (sections and 20 domains)")
+    pick = x.add_mutually_exclusive_group()
+    pick.add_argument("--section", type=int, metavar="N", help="Print section N (1-15)")
+    pick.add_argument("--domain", type=int, metavar="N", help="Print engineering domain N (1-20)")
     return parser
 
 
@@ -1095,6 +1147,8 @@ def main(argv=None):
     try:
         if a.cmd == "skills":
             return skills(a)
+        if a.cmd == "framework":
+            return framework(a)
         if not root.is_dir() or root == KIT or KIT in root.parents or root in KIT.parents or root == root.parent:
             raise Stop("Choose a separate existing application root")
         if a.cmd in ("init", "adopt"):

@@ -2,6 +2,17 @@
 
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
+## [2.1.0] — 2026-12-01 · Engineering Framework
+### Added
+- Central, reusable Engineering Framework at `template/.rar-ai/ENGINEERING_FRAMEWORK.md` (operating modes, 20 engineering domains, execution workflow, rules, approval gates, Definition of Done, completion report, handover). Installed into every project and kept current as a managed file through `sync`.
+- `framework` command: list sections and domains, print one with `--section N` or `--domain N`.
+- `doctor` check "Engineering framework" (WARN with a sync fix when missing).
+- 6 tests.
+
+### Changed
+- `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and `PROTOCOL.md` (revision 1.1) link to the framework with an explicit precedence order.
+- `prompt` asks the AI to finish against the framework's Definition of Done with its Standard Completion Report.
+
 ## [2.0.1] — 2026-11-30 · Documentation
 ### Changed
 - README reorganized: badges, table of contents, Quick Start, "What's new", Part A (Bangla guide), Part B (full CLI reference with health-score explanation), Part C (technical reference, numbered C1–C10).

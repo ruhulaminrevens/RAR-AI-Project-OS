@@ -3,18 +3,19 @@
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
   <p>
-    <img alt="Version 2.0.1" src="https://img.shields.io/badge/version-2.0.1-5eead4?style=flat-square">
+    <img alt="Version 2.1.0" src="https://img.shields.io/badge/version-2.1.0-5eead4?style=flat-square">
     <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-818cf8?style=flat-square">
     <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-34d399?style=flat-square">
     <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square">
-    <img alt="32 tests" src="https://img.shields.io/badge/tests-32%20passing-34d399?style=flat-square">
+    <img alt="38 tests" src="https://img.shields.io/badge/tests-38%20passing-34d399?style=flat-square">
   </p>
-  <p><strong>v2.0.1 — Mission Control</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><strong>v2.1.0 — Mission Control + Engineering Framework</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system। সাথে আছে একটি dependency-free CLI, যা project-এর health দেখায়, secret খোঁজে, task-এর history রাখে এবং যেকোনো AI-এর জন্য ready prompt বানায়।</p>
   <p>
     <a href="#quick-start">⚡ Quick Start</a> ·
     <a href="#সহজ-ব্যবহার-নির্দেশিকা">🚀 বাংলা Start Guide</a> ·
     <a href="#cli">🖥️ CLI Commands</a> ·
+    <a href="#engineering-framework">🧭 Engineering Framework</a> ·
     <a href="template/.rar-ai/PROMPTS.md">📋 Prompts</a> ·
     <a href="template/.rar-ai/PROTOCOL.md">🛡️ Safety Protocol</a> ·
     <a href="template/.rar-ai/DESIGN_GUIDE.md">🎨 UI/UX Guide</a>
@@ -56,6 +57,7 @@
 |---|---|---|
 | [⚡ Quick Start](#quick-start) | ৫ মিনিটে install, version check ও প্রথম `doctor` | সবাই |
 | [✨ v2.0.0-তে নতুন কী](#whats-new) | Mission Control feature-এর সারাংশ | সবাই |
+| [🧭 Engineering Framework](#engineering-framework) | সব project-এর জন্য একটি central engineering standard (v2.1.0) | সবাই ও AI agent |
 | **Part A — [সহজ বাংলা নির্দেশিকা](#সহজ-ব্যবহার-নির্দেশিকা)** | | Coding expert না হলেও |
 | &nbsp;&nbsp;[১. মূল ধারণা](#সহজ-১) · [২. Existing Project](#সহজ-২) · [৩. New Project](#সহজ-৩) | Setup | |
 | &nbsp;&nbsp;[৪. Office ↔ Home PC](#সহজ-৪) · [৫. Phone](#সহজ-৫) · [৬. New Chat / New AI](#সহজ-৬) · [৭. Safety Rules](#সহজ-৭) | দৈনন্দিন কাজ ও handover | |
@@ -76,7 +78,7 @@
 git clone https://github.com/ruhulaminrevens/RAR-AI-Project-OS.git C:/AI/RAR-AI-Project-OS
 cd C:/AI/RAR-AI-Project-OS
 git pull --ff-only origin main
-python rar.py --version        # RAR AI Project OS 2.0.1
+python rar.py --version        # RAR AI Project OS 2.1.0
 ```
 
 **২. আপনার project-এর health দেখুন:**
@@ -157,6 +159,31 @@ flowchart LR
 - **আপনার Application repo:** actual code, project brief, task, decision, checkpoint ও release history রাখে।
 
 Central OS-এর update প্রতিটি application-এ automatically sync হয় না। প্রয়োজন হলে revision দেখে, diff review করে, আলাদা branch-এ update করতে হবে।
+
+---
+
+<a id="engineering-framework"></a>
+## 🧭 Central Engineering Framework (v2.1.0)
+
+RAR AI Project OS এখন একটি **central, reusable Engineering Framework** সাথে নিয়ে আসে: [`template/.rar-ai/ENGINEERING_FRAMEWORK.md`](template/.rar-ai/ENGINEERING_FRAMEWORK.md)। এটি প্রতিটি AI-কে একটি পুরো software engineering team-এর মতো কাজ করার একই standard দেয় — ChatGPT, Claude, Gemini, DeepSeek বা Codex যেটাই হোক।
+
+| অংশ | কী আছে |
+|---|---|
+| §01–03 | Role & mission, ৬টি operating mode (New project, Upgrade, Bug fix, Performance/Security, Release, Continuation), source-of-truth নিয়ম |
+| §04 | ২০টি engineering domain: PRD, UI/UX, Architecture, Database, API, AI agent rules, README, Roadmap, Setup, Features, Security, MCP, Integrations, Testing, Debugging, Performance, DevOps, Monitoring, Release, AI context |
+| §05–09 | ১০-ধাপের execution workflow, mandatory engineering rules, repository organization, risk-based approval gates, tool management |
+| §10–12 | **Definition of Done**, **Standard Completion Report**, handover protocol |
+| §13–15 | Adaptive principle (ছোট/মাঝারি/বড় project), final directive, current-task template |
+
+**কীভাবে যুক্ত:**
+
+- **প্রতিটি project-এ install হয়:** `install.py` ও `rar.py adopt` এটি `.rar-ai/ENGINEERING_FRAMEWORK.md`-এ বসায়। এটি একটি *managed* file, তাই central kit-এ update হলে `rar.py sync --preview` / `--apply` দিয়ে সব project-এ নিরাপদে পৌঁছায় — local edit থাকলে sync থামে।
+- **সব AI entry point থেকে linked:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` ও `PROTOCOL.md` AI-কে বলে task-এর আকার ও ঝুঁকি অনুযায়ী প্রয়োজনীয় অংশটুকু পড়তে।
+- **CLI থেকে দেখা যায়:** `python rar.py framework` সব section ও domain দেখায়; `framework --section 10` (Definition of Done) বা `framework --domain 14` (Testing) একটি অংশ print করে — যেকোনো AI chat-এ paste করার জন্য।
+- **Prompt-এ যুক্ত:** `rar.py prompt` এখন AI-কে framework-এর Definition of Done মেনে Standard Completion Report দিতে বলে।
+- **Doctor check:** `doctor` দেখে project-এ framework আছে কি না; না থাকলে WARN দিয়ে `sync` করতে বলে।
+
+**Precedence:** user-এর সর্বশেষ স্পষ্ট নির্দেশ → project-এর নিজস্ব নিয়ম (AGENTS.md, DECISIONS.md) → `PROTOCOL.md`-এর safety ও authorization → Engineering Framework। Framework নিজে কোনো commit, push, merge, release, deploy বা migration-এর অনুমতি দেয় না, এবং সব document বা process জোর করে তৈরি করতে বলে না — project-এর আকার অনুযায়ী যতটুকু দরকার ততটুকুই।
 
 ---
 
@@ -731,6 +758,7 @@ Command নিজে অনুমান করে পরিবর্তন ক�
 | `context --file src/app.py` | Secret-filtered, size-bounded context bundle |
 | `prompt --ai claude --mode continue --lang bn` | নতুন chat/AI-তে paste করার ready prompt। `--mode continue / handover / review`, `--out file.md` |
 | `skills` / `skills --name qa-engineer` | Specialist skill catalog |
+| `framework` / `framework --section 10` / `framework --domain 14` | Central Engineering Framework-এর section ও domain দেখা ও print করা |
 
 ### Dashboard
 
@@ -757,7 +785,7 @@ python rar.py --root "C:/Projects/PROJECT" --format json doctor > health.json
 | Check | কী দেখে |
 |---|---|
 | Python runtime · Git repository root · Task branch · Clean worktree | পরিবেশ ও Git অবস্থা |
-| Project manifest · AGENTS.md · PROJECT_STATE.md · PROTOCOL.md | RAR OS ঠিকমতো বসানো আছে কি না |
+| Project manifest · AGENTS.md · PROJECT_STATE.md · PROTOCOL.md · Engineering framework | RAR OS ঠিকমতো বসানো আছে কি না |
 | Template sync | Central kit-এর update বা conflict আছে কি না |
 | Active task (INFO) · Validation configured · Validation evidence | কাজ ও test-এর প্রমাণ |
 | Remote CI workflow · `.env` ignored · Secret scan | Remote check ও secret সুরক্ষা |
@@ -823,12 +851,13 @@ Central repository-তে reusable template, skills ও reference থাকে�
 | `publish.py` | **শুধু নতুন, এখনো তৈরি হয়নি এমন central repo** publish করার helper; এই existing repo-তে পুনরায় চালাবেন না |
 | `VERSION` · `CHANGELOG.md` · `docs/releases/` | Version, change history ও প্রতিটি release-এর notes |
 | `docs/HYBRID_PLATFORM.md` | পূর্ণ CLI operating guide |
-| `tests/` | 32 offline tests: installer, hybrid CLI, v2 features |
+| `tests/` | 38 offline tests: installer, hybrid CLI, v2 features, Engineering Framework |
 | `.github/workflows/validate.yml` | CI: Windows · macOS · Ubuntu × Python 3.11–3.13, CLI smoke test |
 | `.github/workflows/release.yml` | `VERSION` বদলে main-এ merge হলে GitHub Release (notes + source zip + SHA-256); পুরোনো tag কখনো overwrite হয় না |
 | `template/AGENTS.md` | Universal AI entry point |
 | `template/CLAUDE.md`, `template/GEMINI.md` | Platform-specific entry points |
 | `template/.rar-ai/PROTOCOL.md` | Working rules and safety boundaries |
+| `template/.rar-ai/ENGINEERING_FRAMEWORK.md` | Central reusable Engineering Framework: operating modes, 20 domains, workflow, Definition of Done, completion report, handover |
 | `template/.rar-ai/USAGE_OPTIMIZATION.md` | Cross-provider efficient execution policy |
 | `template/.rar-ai/PROJECT_BRIEF.md` | Project identity, goals, stack, constraints |
 | `template/.rar-ai/PROJECT_STATE.md` | Latest verified checkpoint |
@@ -1126,7 +1155,7 @@ python -m unittest discover -s tests -v
 python rar.py --root "C:/Projects/PROJECT" doctor
 ```
 
-**Verified:** v2.0.0-এর 32টি test GitHub Actions-এ Windows, macOS ও Ubuntu-তে Python 3.11, 3.12 ও 3.13 দিয়ে pass করেছে ([CI results](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions))। এই test real project installation, native skill discovery, branch protection, cross-device handover বা production deployment প্রমাণ করে না — সেগুলো আলাদাভাবে যাচাই করতে হবে।
+**Verified:** 38টি test (v2.1.0) GitHub Actions-এ Windows, macOS ও Ubuntu-তে Python 3.11, 3.12 ও 3.13 দিয়ে pass করেছে ([CI results](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions))। এই test real project installation, native skill discovery, branch protection, cross-device handover বা production deployment প্রমাণ করে না — সেগুলো আলাদাভাবে যাচাই করতে হবে।
 
 | সমস্যা | নিরাপদ সমাধান |
 |---|---|
@@ -1171,6 +1200,7 @@ python rar.py --root "C:/Projects/PROJECT" doctor
 
 | Version | Date | Highlights |
 |---|---|---|
+| [v2.1.0](docs/releases/v2.1.0.md) | 2026-12-01 | Central Engineering Framework installed in every project, `framework` command, doctor check, prompt rule |
 | [v2.0.1](docs/releases/v2.0.1.md) | 2026-11-30 | README reorganized into Quick Start + Part A/B/C, full CLI reference, v2 steps in the Bangla guide |
 | [v2.0.0 — Mission Control](docs/releases/v2.0.0.md) | 2026-11-30 | Health score, secret scan, task timeline, AI prompts, skill catalog, HTML report, redesigned Command Center, terminal UI, macOS + Python 3.13 CI, release zip + checksum |
 | [v1.0.0 — Hybrid Engineering Platform](docs/releases/v1.0.0.md) | 2026-11-28 | First formal version: adopt, sync, task contracts, context, checkpoint, validation evidence, release preview, portfolio, CI and release workflow |
@@ -1181,6 +1211,6 @@ New releases are published automatically when `VERSION` changes on `main`; see [
 
 <div align="center">
 
-Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Private central infrastructure · RAR AI Project OS v2.0.1
+Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Private central infrastructure · RAR AI Project OS v2.1.0
 
 </div>
