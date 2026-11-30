@@ -2,6 +2,12 @@
 
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
+## [2.0.1] — 2026-11-30 · Documentation
+### Changed
+- README reorganized: badges, table of contents, Quick Start, "What's new", Part A (Bangla guide), Part B (full CLI reference with health-score explanation), Part C (technical reference, numbered C1–C10).
+- Bangla guide now uses the v2 CLI: `adopt` registration and `doctor` in setup, `checkpoint` before switching device, `prompt` for new chats.
+- File map, testing and FAQ updated for v2; outdated v1 verification notes removed; consistent example paths.
+
 ## [2.0.0] — 2026-11-30 · Mission Control
 ### Added
 - `doctor` / `health`: 15 diagnostics, 0–100 health score, A–F grade, next actions, `--min-score` gate.
