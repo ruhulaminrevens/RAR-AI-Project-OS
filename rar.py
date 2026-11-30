@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""RAR OS: local, explicit, dependency-free engineering workflow."""
+"""RAR AI Project OS: local, explicit, dependency-free engineering workflow.
+
+Same project, any AI, any device. The CLI previews before it writes, never
+commits, pushes, merges or deploys, and keeps the Git repository as the
+single source of truth.
+"""
 import argparse
 import hashlib
 import html
@@ -33,6 +38,8 @@ MANAGED = {"AGENTS.md", "CLAUDE.md", "GEMINI.md",
            ".rar-ai/DESIGN_GUIDE.md", ".rar-ai/PROMPTS.md",
            ".rar-ai/ROLE_PLAYBOOK.md", ".rar-ai/TASK_TEMPLATE.md"}
 RISK = ("standard", "high", "critical")
+HISTORY_LIMIT = 50
+VERSION = (KIT / "VERSION").read_text(encoding="utf-8").strip()
 TASK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 SECRET_PATH = re.compile(r"(^|[._/-])(env|secrets?|credentials?|passwords?|private[-_]?key|tokens?|dump)([._/-]|$)|\.(pem|key|p12|pfx|sql|sqlite3?|db|xlsx?|csv|zip)$", re.I)
 SECRET_TEXT = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|sk-)[A-Za-z0-9_-]{12,}|(?:password|api[_-]?key|access[_-]?token|secret)\s*[:=]\s*['\"][^'\"]{6,}", re.I)
@@ -263,9 +270,11 @@ def task_start(root, a):
         raise Stop("Task already exists")
     if SECRET_TEXT.search(a.goal + a.acceptance + a.scope + a.owner):
         raise Stop("Potential secret in task contract")
+    now = utc()
     item = {"schema": 1, "id": a.id, "goal": a.goal, "acceptance": a.acceptance,
             "scope": a.scope, "owner": a.owner, "state": "ACTIVE",
-            "base": s["head"], "branch": s["branch"], "updated": utc()}
+            "base": s["head"], "branch": s["branch"], "updated": now,
+            "history": [{"utc": now, "state": "ACTIVE", "summary": "Task started"}]}
     save_json(root, str(p.relative_to(root)), item, create=True)
     save_json(root, META + "/active-task.json", {"id": a.id})
     print(json.dumps(item, indent=2))
@@ -294,15 +303,21 @@ def checkpoint(root, a):
         evidence = local_evidence(root)
         if not evidence or evidence.get("head") != s["head"] or evidence.get("branch") != s["branch"] or s["dirty"] or not evidence.get("passed") or not evidence.get("clean"):
             raise Stop("DONE requires passing validation at current clean commit; checkpoint as REVIEW instead")
-    item.update({"state": a.state, "updated": utc(), "observed_head": s["head"],
+    now = utc()
+    history = item.get("history") if isinstance(item.get("history"), list) else []
+    history = (history + [{"utc": now, "state": a.state, "summary": a.summary,
+                           "head": s["head"][:12]}])[-HISTORY_LIMIT:]
+    item.update({"state": a.state, "updated": now, "observed_head": s["head"],
                  "observed_dirty": s["dirty"], "summary": a.summary, "next": a.next,
-                 "handoff": "LOCAL_ONLY_UNTIL_COMMIT_PUSH_REMOTE_VERIFY"})
+                 "handoff": "LOCAL_ONLY_UNTIL_COMMIT_PUSH_REMOTE_VERIFY",
+                 "history": history})
     save_json(root, str(p.relative_to(root)), item)
     print(json.dumps(item, indent=2))
     return 0
 
 
-def context(root, a):
+def build_context(root, files, limit):
+    """Return a bounded, secret-filtered context bundle as text."""
     s = state(root)
     chosen = ["AGENTS.md", META + "/PROJECT_STATE.md", META + "/project.json"]
     try:
@@ -310,10 +325,11 @@ def context(root, a):
         chosen.append(p.relative_to(root).as_posix())
     except Stop:
         pass
-    chosen += a.file
-    remaining = a.limit
+    chosen += files
+    remaining = limit
+    out = []
     prefix = "Repository state: " + json.dumps(s) + "\nLocal context only; verify remote head before cross-device resume.\n"
-    print(prefix, end="")
+    out.append(prefix)
     remaining -= len(prefix)
     for rel in dict.fromkeys(chosen):
         if SECRET_PATH.search(rel):
@@ -333,9 +349,13 @@ def context(root, a):
         if remaining <= len(header):
             break
         part = body[:remaining-len(header)]
-        print(header + part, end="")
+        out.append(header + part)
         remaining -= len(header) + len(part)
-    print()
+    return "".join(out)
+
+
+def context(root, a):
+    print(build_context(root, a.file, a.limit))
     return 0
 
 
@@ -431,6 +451,478 @@ def release(root):
     return 0 if matched else 2
 
 
+# ---------------------------------------------------------------------------
+# Terminal presentation (v2). JSON stays the default for pipes and scripts;
+# a TTY gets a readable "mission control" view. NO_COLOR is respected.
+# ---------------------------------------------------------------------------
+
+class Console:
+    def __init__(self, mode="json"):
+        tty = bool(getattr(sys.stdout, "isatty", lambda: False)())
+        self.pretty = mode == "pretty" or (mode == "auto" and tty)
+        self.color = self.pretty and tty and not os.environ.get("NO_COLOR") and os.environ.get("TERM") != "dumb"
+        enc = (getattr(sys.stdout, "encoding", None) or "").lower()
+        self.unicode = "utf" in enc
+        self.sym = ({"PASS": "✔", "WARN": "▲", "FAIL": "✖", "INFO": "●", "bar": "█", "dim": "░", "line": "─"}
+                    if self.unicode else
+                    {"PASS": "+", "WARN": "!", "FAIL": "x", "INFO": "*", "bar": "#", "dim": ".", "line": "-"})
+
+    def c(self, text, code):
+        return "\033[" + code + "m" + str(text) + "\033[0m" if self.color else str(text)
+
+    def status(self, value):
+        code = {"PASS": "32", "WARN": "33", "FAIL": "31", "INFO": "36"}.get(value, "37")
+        return self.c(self.sym.get(value, "*") + " " + value.ljust(4), code + ";1")
+
+    def title(self, text, sub=""):
+        print(self.c("RAR", "36;1") + self.c(" // ", "90") + self.c(text, "1"))
+        if sub:
+            print(self.c(sub, "90"))
+        print(self.c(self.sym["line"] * 64, "90"))
+
+    def meter(self, score, width=32):
+        filled = round(width * score / 100)
+        code = "32" if score >= 75 else "33" if score >= 50 else "31"
+        return self.c(self.sym["bar"] * filled, code) + self.c(self.sym["dim"] * (width - filled), "90")
+
+    def table(self, headers, rows):
+        widths = [max(len(str(h)), *(len(str(r[i])) for r in rows)) if rows else len(str(h)) for i, h in enumerate(headers)]
+        print("  ".join(self.c(str(h).ljust(w), "36;1") for h, w in zip(headers, widths)))
+        for r in rows:
+            print("  ".join(str(v).ljust(w) for v, w in zip(r, widths)))
+
+
+OUT = Console()
+
+
+def emit(obj, render=None):
+    if OUT.pretty and render:
+        render(obj)
+    else:
+        print(json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+# ---------------------------------------------------------------------------
+# Secret scan, diagnostics and health score
+# ---------------------------------------------------------------------------
+
+SCAN_MAX_BYTES = 1_000_000
+
+
+def secret_kind(line):
+    m = SECRET_TEXT.search(line)
+    if not m:
+        return None
+    text = m.group(0)
+    if text.startswith("-----BEGIN"):
+        return "private-key"
+    if re.match(r"(?:gh[pousr]_|github_pat_|sk-)", text):
+        return "access-token"
+    return "credential-assignment"
+
+
+def scan(root):
+    """Read-only scan of tracked files. Never returns the matched value."""
+    state(root)
+    listed = git(root, "ls-files", "-z")
+    findings = []
+    files = [f for f in listed.split("\0") if f]
+    for rel in files:
+        if SECRET_PATH.search(rel):
+            findings.append({"path": rel, "line": 0, "kind": "sensitive-filename", "severity": "review"})
+        p = root / rel
+        try:
+            if p.is_symlink() or not p.is_file() or p.stat().st_size > SCAN_MAX_BYTES:
+                continue
+            data = p.read_bytes()
+        except OSError:
+            continue
+        if b"\0" in data[:4096]:
+            continue
+        text = data.decode("utf-8", errors="replace")
+        for n, line in enumerate(text.splitlines(), 1):
+            kind = secret_kind(line)
+            if kind:
+                findings.append({"path": rel, "line": n, "kind": kind, "severity": "high"})
+    return {"files_scanned": len(files), "findings": findings,
+            "high": sum(f["severity"] == "high" for f in findings),
+            "review": sum(f["severity"] == "review" for f in findings),
+            "note": "Values are never printed. Rotate any real credential; deleting it from HEAD does not remove it from history."}
+
+
+def render_scan(r):
+    OUT.title("Secret scan", f"{r['files_scanned']} tracked files · values never printed")
+    if not r["findings"]:
+        print(OUT.status("PASS") + "  No potential secrets in tracked files.")
+        return
+    OUT.table(["SEVERITY", "KIND", "LOCATION"],
+              [[f["severity"].upper(), f["kind"], f["path"] + (":" + str(f["line"]) if f["line"] else "")] for f in r["findings"]])
+    print()
+    print(OUT.c(r["note"], "90"))
+
+
+def check(cid, label, status, detail, fix="", weight=1):
+    return {"id": cid, "label": label, "status": status, "detail": detail, "fix": fix, "weight": weight}
+
+
+def diagnose(root):
+    checks = []
+    py = sys.version_info
+    checks.append(check("python", "Python runtime", "PASS" if py >= (3, 11) else "WARN",
+                        f"{py.major}.{py.minor}.{py.micro}", "Use Python 3.11 or newer", 1))
+    try:
+        s = state(root)
+    except Stop as exc:
+        checks.append(check("git", "Git repository root", "FAIL", str(exc),
+                            "Run from the repository root of an initialized Git project", 3))
+        return checks, None
+    checks.append(check("git", "Git repository root", "PASS", s["branch"] + " @ " + s["head"][:12], weight=3))
+    task_branch = s["branch"].startswith("ai/") and s["branch"] not in ("main", "master")
+    checks.append(check("branch", "Task branch", "PASS" if task_branch else "WARN", s["branch"],
+                        "git switch -c ai/<task>-<slug> before changing files", 1))
+    checks.append(check("clean", "Clean worktree", "WARN" if s["dirty"] else "PASS",
+                        "uncommitted changes" if s["dirty"] else "nothing to commit",
+                        "Commit or stash before handover", 1))
+    m = None
+    try:
+        m = manifest(root)
+        checks.append(check("manifest", "Project manifest", "PASS",
+                            f"profile={m['profile']} risk={m['risk']}", weight=3))
+    except Stop:
+        checks.append(check("manifest", "Project manifest", "FAIL", "missing or invalid .rar-ai/project.json",
+                            "python rar.py --root <project> adopt --apply (on a clean ai/ branch)", 3))
+    for cid, rel, label, weight in (("agents", "AGENTS.md", "AI entry point (AGENTS.md)", 2),
+                                    ("state", META + "/PROJECT_STATE.md", "Project state record", 2),
+                                    ("protocol", META + "/PROTOCOL.md", "Safety protocol", 1)):
+        ok = (root / rel).is_file()
+        checks.append(check(cid, label, "PASS" if ok else "FAIL", rel if ok else rel + " missing",
+                            "adopt --apply or restore " + rel, weight))
+    if m:
+        try:
+            plan, _ = sync_plan(root)
+            counts = {}
+            for _, action, *_ in plan:
+                counts[action] = counts.get(action, 0) + 1
+            if counts.get("CONFLICT"):
+                st, fix = "WARN", "sync --preview, then merge conflicting managed files by hand"
+            elif counts.get("CREATE") or counts.get("UPDATE"):
+                st, fix = "WARN", "sync --preview then sync --apply on a clean ai/ branch"
+            else:
+                st, fix = "PASS", ""
+            checks.append(check("sync", "Template sync", st,
+                                ", ".join(f"{k.lower()}={v}" for k, v in sorted(counts.items())), fix, 2))
+        except Stop as exc:
+            checks.append(check("sync", "Template sync", "WARN", str(exc), "Review .rar-ai/template-lock.json", 2))
+        try:
+            _, item = active_task(root)
+            checks.append(check("task", "Active task", "INFO", f"{item['id']} · {item.get('state')}", weight=0))
+        except Stop:
+            checks.append(check("task", "Active task", "INFO", "none",
+                                "task-start --id ... to record a task contract", 0))
+        has_tests = (m["profile"] == "python" and (root / "tests").is_dir()) or m["profile"] == "flutter" or bool(m.get("checks"))
+        checks.append(check("tests", "Validation configured", "PASS" if has_tests else "WARN",
+                            "built-in or custom checks" if has_tests else "no checks for this profile",
+                            "Add tests/ or reviewed custom checks in project.json", 2))
+    try:
+        ev = local_evidence(root)
+    except Stop:
+        ev = None
+    current = bool(ev and ev.get("passed") and ev.get("clean") and ev.get("head") == s["head"] and not s["dirty"])
+    checks.append(check("evidence", "Validation evidence", "PASS" if current else "WARN",
+                        "passing at current commit" if current else ("stale or failing" if ev else "never run"),
+                        "validate --run", 2))
+    ci = root / ".github" / "workflows"
+    has_ci = ci.is_dir() and any(ci.glob("*.y*ml"))
+    checks.append(check("ci", "Remote CI workflow", "PASS" if has_ci else "WARN",
+                        ".github/workflows" if has_ci else "none", "Add a GitHub Actions workflow", 1))
+    gi = root / ".gitignore"
+    ignores_env = gi.is_file() and re.search(r"(?m)^\s*/?\.env", gi.read_text(encoding="utf-8", errors="replace"))
+    checks.append(check("gitignore", ".env ignored", "PASS" if ignores_env else "WARN",
+                        ".gitignore covers .env" if ignores_env else ".env not ignored",
+                        "Add .env and .env.* to .gitignore", 1))
+    try:
+        r = scan(root)
+        st = "FAIL" if r["high"] else "WARN" if r["review"] else "PASS"
+        checks.append(check("secrets", "Secret scan", st, f"high={r['high']} review={r['review']}",
+                            "python rar.py --root <project> scan", 3))
+    except Stop as exc:
+        checks.append(check("secrets", "Secret scan", "WARN", str(exc), weight=3))
+    return checks, s
+
+
+def score(checks):
+    total = sum(c["weight"] for c in checks)
+    got = sum(c["weight"] * (1 if c["status"] == "PASS" else 0.5 if c["status"] == "WARN" else 0)
+              for c in checks if c["status"] != "INFO")
+    total -= sum(c["weight"] for c in checks if c["status"] == "INFO")
+    value = round(100 * got / total) if total else 0
+    grade = "A" if value >= 90 else "B" if value >= 75 else "C" if value >= 60 else "D" if value >= 40 else "F"
+    return value, grade
+
+
+def health_report(root):
+    checks, s = diagnose(root)
+    value, grade = score(checks)
+    return {"root": str(root), "version": VERSION, "score": value, "grade": grade, "git": s,
+            "summary": {k: sum(c["status"] == k for c in checks) for k in ("PASS", "WARN", "FAIL", "INFO")},
+            "checks": checks,
+            "next_actions": [c["fix"] for c in checks if c["status"] in ("FAIL", "WARN") and c["fix"]][:6]}
+
+
+def render_health(r):
+    OUT.title("Project health", r["root"])
+    print(f"  {OUT.meter(r['score'])}  {OUT.c(str(r['score']) + '/100', '1')}  grade {OUT.c(r['grade'], '36;1')}")
+    print()
+    for c in r["checks"]:
+        print(f"  {OUT.status(c['status'])}  {c['label'].ljust(28)} {OUT.c(c['detail'], '90')}")
+    if r["next_actions"]:
+        print()
+        print(OUT.c("  Next actions", "1"))
+        for i, fix in enumerate(r["next_actions"], 1):
+            print(f"  {i}. {fix}")
+
+
+def render_status(r):
+    OUT.title("Status", r["root"])
+    g = r["git"]
+    m = r.get("manifest") or {}
+    OUT.table(["FIELD", "VALUE"], [["branch", g["branch"]], ["head", g["head"][:12]],
+                                   ["dirty", g["dirty"]], ["detected", ", ".join(r["detected"]) or "-"],
+                                   ["profile", m.get("profile", "-")], ["risk", m.get("risk", "-")]])
+
+
+# ---------------------------------------------------------------------------
+# Tasks, prompts and skills
+# ---------------------------------------------------------------------------
+
+def all_tasks(root):
+    folder = root / META / "task-state"
+    items = []
+    if folder.is_dir() and not folder.is_symlink():
+        for p in sorted(folder.glob("*.json")):
+            if not TASK_ID.fullmatch(p.stem) or p.is_symlink():
+                continue
+            item = load(p, {})
+            if isinstance(item, dict) and item.get("id") == p.stem:
+                items.append(item)
+    items.sort(key=lambda x: str(x.get("updated", "")), reverse=True)
+    return items
+
+
+def tasks(root, a):
+    if a.id:
+        item = load(task_path(root, a.id))
+        if not isinstance(item, dict):
+            raise Stop("Unknown task: " + a.id)
+        emit(item, render_task)
+        return 0
+    items = all_tasks(root)
+    active = load(safe_path(root, META + "/active-task.json"), {}) or {}
+    rows = [{"id": t["id"], "state": t.get("state"), "goal": t.get("goal"), "owner": t.get("owner"),
+             "branch": t.get("branch"), "updated": t.get("updated"), "active": t["id"] == active.get("id")}
+            for t in items]
+    counts = {}
+    for r in rows:
+        counts[r["state"]] = counts.get(r["state"], 0) + 1
+    emit({"tasks": rows, "counts": counts}, render_tasks)
+    return 0
+
+
+def render_tasks(r):
+    OUT.title("Tasks", ", ".join(f"{k}={v}" for k, v in sorted(r["counts"].items())) or "no tasks yet")
+    if r["tasks"]:
+        OUT.table(["", "ID", "STATE", "OWNER", "UPDATED", "GOAL"],
+                  [["*" if t["active"] else "", t["id"], t["state"], t["owner"], str(t["updated"])[:16], str(t["goal"])[:48]]
+                   for t in r["tasks"]])
+
+
+def render_task(t):
+    OUT.title("Task " + t["id"], str(t.get("goal")))
+    for k in ("state", "owner", "scope", "acceptance", "branch", "next"):
+        if t.get(k):
+            print(f"  {OUT.c(k.ljust(11), '36')} {t[k]}")
+    if t.get("history"):
+        print()
+        print(OUT.c("  Timeline", "1"))
+        for h in t["history"]:
+            print(f"  {OUT.c(str(h.get('utc'))[:16], '90')}  {str(h.get('state')).ljust(9)} {h.get('summary')}")
+
+
+AI_HINTS = {
+    "generic": "You may not have repository access. Ask for any missing file instead of guessing.",
+    "chatgpt": "If you have no GitHub connector for this private repository, work only from the context below.",
+    "claude": "CLAUDE.md and .claude/skills/ in the repository apply when you have repository access.",
+    "gemini": "GEMINI.md in the repository applies when you have repository access.",
+    "deepseek": "You likely have no repository access. Work only from the context below and return patches for review.",
+    "codex": "AGENTS.md and .agents/skills/ in the repository apply. Run the project checks before you report done.",
+}
+MODES = {
+    "continue": ("Continue the active task",
+                 "Verify the remote branch and head first. Then continue the active task within its scope and acceptance criteria. Checkpoint when the state changes."),
+    "handover": ("Prepare a handover",
+                 "Summarize what is done, what is verified, what is pending and the exact next action. Do not start new work."),
+    "review": ("Review the current work",
+               "Review read-only. Report correctness, safety and test gaps with file references. Do not change files."),
+}
+MODES_BN = {
+    "continue": ("Active task continue করুন",
+                 "প্রথমে remote branch ও head verify করুন। তারপর task-এর scope ও acceptance অনুযায়ী কাজ continue করুন। State বদলালে checkpoint দিন।"),
+    "handover": ("Handover প্রস্তুত করুন",
+                 "কী শেষ, কী verified, কী pending এবং ঠিক পরের কাজ কী তা সংক্ষেপে লিখুন। নতুন কাজ শুরু করবেন না।"),
+    "review": ("বর্তমান কাজ review করুন",
+               "শুধু read-only review করুন। Correctness, safety ও test gap file reference সহ জানান। কোনো file বদলাবেন না।"),
+}
+
+
+def prompt(root, a):
+    if not 1000 <= a.limit <= 64000:
+        raise Stop("Context limit must be 1000..64000")
+    m = manifest(root)
+    s = state(root)
+    try:
+        _, item = active_task(root)
+    except Stop:
+        item = None
+    goal, steps = (MODES_BN if a.lang == "bn" else MODES)[a.mode]
+    task_line = (f"{item['id']} — {item.get('goal')} (acceptance: {item.get('acceptance')}; scope: {item.get('scope')})"
+                 if item else "No active task recorded.")
+    if a.lang == "bn":
+        rules = ["Chat history নয়, repository-র verified branch, commit ও task record-ই আসল record।",
+                 f"শুধু `{s['branch']}` branch-এ কাজ করুন; main-এ push, merge বা deploy করবেন না।",
+                 "AGENTS.md ও .rar-ai/PROTOCOL.md আগে পড়ুন; production বা secret স্পর্শ করবেন না।",
+                 "অনুমান না করে যাচাই করুন; test/validation ফলাফল সৎভাবে জানান।"]
+        head = f"# RAR AI Project OS — {goal}\n\nProject: `{m['id']}` · profile `{m['profile']}` · risk `{m['risk']}`\nBranch: `{s['branch']}` @ `{s['head'][:12]}`\nTask: {task_line}\n\n## নিয়ম\n"
+        tail = f"\n## এখন কী করবেন\n{steps}\n\n## AI নোট\n{AI_HINTS[a.ai]}\n\n## Context\n"
+    else:
+        rules = ["The repository's verified branch, commit and task record are the source of truth, not chat history.",
+                 f"Work only on branch `{s['branch']}`. Never push to main, merge or deploy.",
+                 "Read AGENTS.md and .rar-ai/PROTOCOL.md first. Do not touch production data or secrets.",
+                 "Verify instead of guessing, and report test and validation results honestly."]
+        head = f"# RAR AI Project OS — {goal}\n\nProject: `{m['id']}` · profile `{m['profile']}` · risk `{m['risk']}`\nBranch: `{s['branch']}` @ `{s['head'][:12]}`\nTask: {task_line}\n\n## Rules\n"
+        tail = f"\n## What to do now\n{steps}\n\n## Note for {a.ai}\n{AI_HINTS[a.ai]}\n\n## Context\n"
+    body = head + "".join(f"{i}. {r}\n" for i, r in enumerate(rules, 1)) + tail
+    text = body + "~~~~text\n" + build_context(root, a.file, a.limit) + "\n~~~~\n"
+    if a.out:
+        out = Path(a.out).expanduser().absolute()
+        if out.exists() or out.is_symlink():
+            raise Stop("Prompt output already exists; choose a new filename")
+        atomic(out, text.encode("utf-8"), create=True)
+        print("Created " + str(out))
+    else:
+        print(text)
+    return 0
+
+
+def skills_catalog():
+    items = []
+    for p in sorted((TEMPLATE / ".claude" / "skills").glob("*/SKILL.md")):
+        text = p.read_text(encoding="utf-8")
+        meta = dict(re.findall(r"(?m)^(name|description):\s*(.+)$", text.split("---", 2)[1] if text.startswith("---") else ""))
+        items.append({"name": meta.get("name", p.parent.name), "description": meta.get("description", ""),
+                      "path": p.relative_to(KIT).as_posix(), "body": text.split("---", 2)[-1].strip()})
+    return items
+
+
+def skills(a):
+    items = skills_catalog()
+    if a.name:
+        match = [x for x in items if x["name"] == a.name]
+        if not match:
+            raise Stop("Unknown skill; run skills to list them")
+        print(match[0]["body"])
+        return 0
+    emit([{k: x[k] for k in ("name", "description", "path")} for x in items],
+         lambda rows: (OUT.title("Specialist skills", f"{len(rows)} roles · .claude/skills and .agents/skills"),
+                       OUT.table(["SKILL", "WHEN TO USE"], [[x["name"], x["description"]] for x in rows])))
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# HTML: Command Center (portfolio) and single-project report
+# ---------------------------------------------------------------------------
+
+THEME = """
+:root{--bg:#070b14;--panel:#0e1526;--panel2:#121b31;--line:#1f2a44;--text:#e6ecff;--muted:#8a97b8;
+--accent:#5eead4;--accent2:#818cf8;--pass:#34d399;--warn:#fbbf24;--fail:#f87171;--info:#60a5fa;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f5f7fb;--panel:#fff;--panel2:#eef2f9;--line:#dbe2ee;
+--text:#0f172a;--muted:#55627d;--accent:#0d9488;--accent2:#4f46e5;--pass:#059669;--warn:#b45309;--fail:#dc2626;--info:#2563eb;color-scheme:light}}
+:root[data-theme=light]{--bg:#f5f7fb;--panel:#fff;--panel2:#eef2f9;--line:#dbe2ee;--text:#0f172a;--muted:#55627d;
+--accent:#0d9488;--accent2:#4f46e5;--pass:#059669;--warn:#b45309;--fail:#dc2626;--info:#2563eb;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 400px at 10% -10%,color-mix(in srgb,var(--accent2) 18%,transparent),transparent),radial-gradient(700px 360px at 100% 0,color-mix(in srgb,var(--accent) 14%,transparent),transparent)}
+main{position:relative;max-width:1180px;margin:auto;padding:32px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:24px}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:var(--bg);background:linear-gradient(135deg,var(--accent),var(--accent2))}
+h1{margin:0;font-size:24px;letter-spacing:.2px}h2{font-size:16px;margin:0 0 12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.sub{color:var(--muted);margin:2px 0 0;font-size:13px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:24px}
+.card{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:16px;padding:18px;backdrop-filter:blur(8px)}
+.kpi{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}.kpi small{font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
+.label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.tools{display:flex;gap:8px;flex-wrap:wrap}input,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button{cursor:pointer}input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.08em}tbody tr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+td.wrap{white-space:normal;min-width:220px}code{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--accent)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid currentColor}
+.PASS,.standard,.clean{color:var(--pass)}.WARN,.high,.dirty{color:var(--warn)}.FAIL,.critical{color:var(--fail)}.INFO,.UNKNOWN{color:var(--info)}
+.bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.ring{display:flex;gap:20px;align-items:center}.ring svg{width:120px;height:120px}.ring circle{fill:none;stroke-width:10}
+.ring .track{stroke:var(--panel2)}.ring .val{stroke:url(#g);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;animation:draw 1.2s ease-out}
+@keyframes draw{from{stroke-dasharray:0 999}}
+.timeline{list-style:none;margin:0;padding:0}.timeline li{position:relative;padding:0 0 14px 22px;border-left:2px solid var(--line);margin-left:6px}
+.timeline li:before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.fix{color:var(--muted);font-size:13px}footer{margin-top:28px;color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+"""
+
+THEME_JS = """
+(function(){var r=document.documentElement,b=document.getElementById('theme');
+try{var t=localStorage.getItem('rar-theme');if(t)r.dataset.theme=t}catch(e){}
+if(b)b.onclick=function(){var n=(r.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))==='light'?'dark':'light';r.dataset.theme=n;try{localStorage.setItem('rar-theme',n)}catch(e){}};
+var q=document.getElementById('q');if(q)q.oninput=function(){var v=q.value.toLowerCase();document.querySelectorAll('tbody tr').forEach(function(tr){tr.hidden=v&&tr.textContent.toLowerCase().indexOf(v)<0})};})();
+"""
+
+
+def esc(v):
+    return html.escape(str(v), quote=True)
+
+
+def page(title, subtitle, body, tools=""):
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<meta name="color-scheme" content="dark light">'
+            f'<title>{esc(title)}</title><style>{THEME}</style></head><body><main>'
+            f'<header><div class="brand"><div class="logo" aria-hidden="true">R</div><div><h1>{esc(title)}</h1>'
+            f'<p class="sub">{esc(subtitle)}</p></div></div><div class="tools">{tools}'
+            '<button id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button></div></header>'
+            + body +
+            f'<footer><span>RAR AI Project OS v{esc(VERSION)} · local snapshot · no deployment claims</span>'
+            f'<span>Generated {esc(utc())}</span></footer></main><script>{THEME_JS}</script></body></html>')
+
+
+def kpi(label, value, small=""):
+    return f'<div class="card"><div class="label">{esc(label)}</div><div class="kpi">{esc(value)}<small>{esc(small)}</small></div></div>'
+
+
+def ring(value, grade):
+    c = 2 * 3.14159 * 50
+    return ('<div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="Health score ' + esc(value) + ' of 100">'
+            '<defs><linearGradient id="g"><stop offset="0" stop-color="var(--accent2)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>'
+            '<circle class="track" cx="60" cy="60" r="50"/>'
+            f'<circle class="val" cx="60" cy="60" r="50" stroke-dasharray="{c * value / 100:.1f} {c:.1f}"/>'
+            f'<text x="60" y="66" text-anchor="middle" font-size="26" font-weight="700" fill="currentColor">{esc(value)}</text></svg>'
+            f'<div><div class="label">Health grade</div><div class="kpi">{esc(grade)}<small>/ A–F</small></div></div></div>')
+
+
+def write_html(dest, text):
+    out = Path(dest).expanduser().absolute()
+    if out.exists() or out.is_symlink():
+        raise Stop("HTML output already exists; choose a new filename")
+    atomic(out, text.encode("utf-8"), create=True)
+    print("Created " + str(out))
+
+
 def registry_path():
     return Path.home() / ".rar-os" / "projects.json"
 
@@ -453,60 +945,156 @@ def portfolio(a, root):
         try:
             d = Path(record["path"]).resolve()
             m, s = manifest(d), state(d)
-            rows.append({"project": m["id"], "profile": m["profile"], "risk": m["risk"], **s})
+            value, grade = score(diagnose(d)[0])
+            rows.append({"project": m["id"], "profile": m["profile"], "risk": m["risk"], **s,
+                         "score": value, "grade": grade})
         except (Stop, OSError, KeyError, TypeError):
             rows.append({"project": str(record.get("id", "unknown")) if isinstance(record, dict) else "unknown",
-                         "profile": "UNKNOWN", "risk": "UNKNOWN", "branch": "UNKNOWN", "head": "UNKNOWN", "dirty": "UNKNOWN"})
+                         "profile": "UNKNOWN", "risk": "UNKNOWN", "branch": "UNKNOWN", "head": "UNKNOWN",
+                         "dirty": "UNKNOWN", "score": 0, "grade": "UNKNOWN"})
     if a.html:
-        out = Path(a.html).expanduser().absolute()
-        if out.exists() or out.is_symlink():
-            raise Stop("HTML output already exists; choose a new filename")
-        cells = "".join("<tr>" + "".join("<td>" + html.escape(str(row[k])) + "</td>" for k in
-                    ("project", "profile", "risk", "branch", "head", "dirty")) + "</tr>" for row in rows)
-        page = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>RAR Command Center</title><style>body{font:16px system-ui;background:#101827;color:#e5e7eb;padding:24px}main{max-width:1200px;margin:auto}table{width:100%;border-collapse:collapse}td,th{padding:12px;text-align:left;border-bottom:1px solid #374151}th{color:#93c5fd}section{overflow:auto}small{color:#a5b4fc}</style><main><h1>RAR Command Center</h1><p>Local registered projects · snapshot only · no deployment claims</p><section><table><thead><tr><th>Project</th><th>Profile</th><th>Risk</th><th>Branch</th><th>Head</th><th>Dirty</th></tr></thead><tbody>' + cells + '</tbody></table></section><small>Generated ' + utc() + '</small></main></html>'
-        atomic(out, page.encode(), create=True)
-        print("Created " + str(out))
+        known = [r for r in rows if r["grade"] != "UNKNOWN"]
+        avg = round(sum(r["score"] for r in known) / len(known)) if known else 0
+        cards = ('<section class="grid">' + kpi("Projects", len(rows)) + kpi("Average health", avg, "/100")
+                 + kpi("Uncommitted", sum(r["dirty"] is True for r in rows), "worktrees")
+                 + kpi("High / critical risk", sum(r["risk"] in ("high", "critical") for r in rows)) + '</section>')
+        cells = "".join(
+            "<tr>" + f'<td><strong>{esc(r["project"])}</strong></td><td>{esc(r["profile"])}</td>'
+            f'<td><span class="chip {esc(r["risk"])}">{esc(r["risk"])}</span></td><td><code>{esc(r["branch"])}</code></td>'
+            f'<td><code>{esc(str(r["head"])[:12])}</code></td>'
+            f'<td><span class="chip {"dirty" if r["dirty"] is True else "clean" if r["dirty"] is False else "UNKNOWN"}">'
+            f'{"dirty" if r["dirty"] is True else "clean" if r["dirty"] is False else esc(r["dirty"])}</span></td>'
+            f'<td><div class="bar" title="{esc(r["score"])}/100"><i style="width:{int(r["score"])}%"></i></div></td>'
+            f'<td><strong>{esc(r["grade"])}</strong> <small>{esc(r["score"])}</small></td></tr>' for r in rows)
+        table = ('<section class="card"><h2>Registered projects</h2><div class="scroll"><table><thead><tr>'
+                 '<th>Project</th><th>Profile</th><th>Risk</th><th>Branch</th><th>Head</th><th>Dirty</th><th>Health</th><th>Grade</th>'
+                 '</tr></thead><tbody>' + cells + '</tbody></table></div></section>')
+        tools = '<input id="q" type="search" placeholder="Filter projects" aria-label="Filter projects">'
+        write_html(a.html, page("RAR Command Center", "Local registered projects · snapshot only · no deployment claims",
+                                cards + table, tools))
     else:
-        print(json.dumps(rows, indent=2))
+        emit(rows, lambda rs: (OUT.title("Command Center", f"{len(rs)} registered projects"),
+                               OUT.table(["PROJECT", "PROFILE", "RISK", "BRANCH", "DIRTY", "HEALTH"],
+                                         [[r["project"], r["profile"], r["risk"], r["branch"], r["dirty"],
+                                           f"{r['grade']} {r['score']}"] for r in rs])))
     return 0
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", action="version", version="RAR AI Project OS " + (KIT / "VERSION").read_text(encoding="utf-8").strip())
+def report(root, a):
+    r = health_report(root)
+    m = load(safe_path(root, META + "/project.json"), {}) or {}
+    items = all_tasks(root) if r["git"] else []
+    try:
+        ev = local_evidence(root) or {}
+    except Stop:
+        ev = {}
+    cards = ('<section class="grid"><div class="card">' + ring(r["score"], r["grade"]) + '</div>'
+             + kpi("Checks passing", r["summary"]["PASS"], f'of {len(r["checks"])}')
+             + kpi("Warnings", r["summary"]["WARN"]) + kpi("Failures", r["summary"]["FAIL"])
+             + kpi("Tasks", len(items), "recorded") + '</section>')
+    rows = "".join(f'<tr><td><span class="chip {esc(c["status"])}">{esc(c["status"])}</span></td><td>{esc(c["label"])}</td>'
+                   f'<td class="wrap">{esc(c["detail"])}</td><td class="wrap fix">{esc(c["fix"]) if c["status"] in ("WARN", "FAIL") else ""}</td></tr>'
+                   for c in r["checks"])
+    checks = ('<section class="card" style="margin-bottom:16px"><h2>Diagnostics</h2><div class="scroll"><table><thead><tr>'
+              '<th>Status</th><th>Check</th><th>Detail</th><th>Fix</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>')
+    task_rows = "".join(f'<tr><td><strong>{esc(t["id"])}</strong></td><td><span class="chip INFO">{esc(t.get("state"))}</span></td>'
+                        f'<td class="wrap">{esc(t.get("goal"))}</td><td>{esc(t.get("owner"))}</td><td>{esc(str(t.get("updated"))[:16])}</td></tr>'
+                        for t in items) or '<tr><td colspan="5">No tasks recorded yet.</td></tr>'
+    timeline = ""
+    if items and items[0].get("history"):
+        timeline = ('<section class="card" style="margin-bottom:16px"><h2>Latest task timeline · ' + esc(items[0]["id"]) + '</h2><ul class="timeline">'
+                    + "".join(f'<li><strong>{esc(h.get("state"))}</strong> {esc(h.get("summary"))}<div class="fix">{esc(str(h.get("utc"))[:16])}</div></li>'
+                              for h in reversed(items[0]["history"][-10:])) + '</ul></section>')
+    tasks_html = ('<section class="card" style="margin-bottom:16px"><h2>Tasks</h2><div class="scroll"><table><thead><tr>'
+                  '<th>ID</th><th>State</th><th>Goal</th><th>Owner</th><th>Updated</th></tr></thead><tbody>' + task_rows + '</tbody></table></div></section>')
+    evidence = ('<section class="card"><h2>Local validation evidence</h2>'
+                + (f'<p>{"Passing" if ev.get("passed") else "Not passing"} at <code>{esc(str(ev.get("head"))[:12])}</code> on '
+                   f'<code>{esc(ev.get("branch"))}</code> · {esc(ev.get("utc"))}</p><p class="fix">Local evidence only. Remote CI and review are still required.</p>'
+                   if ev else '<p class="fix">No validation run yet. Run <code>validate --run</code>.</p>') + '</section>')
+    g = r["git"] or {}
+    sub = f'{m.get("id", root.name)} · {m.get("profile", "no profile")} · {g.get("branch", "no git")} @ {str(g.get("head", ""))[:12]}'
+    write_html(a.html, page("RAR Project Report", sub, cards + checks + timeline + tasks_html + evidence))
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="rar.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="Guide: docs/HYBRID_PLATFORM.md · Every write command previews first and never commits, pushes or deploys.")
+    parser.add_argument("--version", action="version", version="RAR AI Project OS " + VERSION)
     parser.add_argument("--root", default=".", help="Existing project root")
-    sub = parser.add_subparsers(dest="cmd", required=True)
+    parser.add_argument("--format", choices=("auto", "json", "pretty"), default="auto",
+                        help="Output style: auto (pretty on a terminal, JSON when piped), json or pretty")
+    sub = parser.add_subparsers(dest="cmd", required=True, metavar="COMMAND")
     for name in ("init", "adopt"):
-        x = sub.add_parser(name, help="Preview or adopt a committed Git task branch")
+        x = sub.add_parser(name, help="Preview or adopt the kit on a committed Git task branch")
         x.add_argument("--profile", choices=PROFILES)
         x.add_argument("--risk", choices=RISK, default="standard")
         x.add_argument("--apply", action="store_true")
-    x = sub.add_parser("sync")
+    x = sub.add_parser("sync", help="Preview or apply managed template updates (3-way hash)")
     mode = x.add_mutually_exclusive_group()
     mode.add_argument("--preview", action="store_true")
     mode.add_argument("--apply", action="store_true")
-    for name in ("doctor", "status", "resume", "handover", "release"):
-        sub.add_parser(name)
-    x = sub.add_parser("context")
+    sub.add_parser("status", help="Repository, profile and manifest snapshot")
+    x = sub.add_parser("doctor", help="Diagnose the project, with a health score and next actions")
+    x.add_argument("--min-score", type=int, default=0, metavar="0..100", help="Exit 1 when the score is lower")
+    x = sub.add_parser("health", help="Alias of doctor")
+    x.add_argument("--min-score", type=int, default=0, metavar="0..100")
+    sub.add_parser("scan", help="Read-only secret scan of tracked files (values never printed)")
+    for name, text in (("resume", "Show the active task to resume"), ("handover", "Show the active task for handover"),
+                       ("release", "Release-readiness preview (never deploys)")):
+        sub.add_parser(name, help=text)
+    x = sub.add_parser("context", help="Bounded, secret-filtered context bundle for any AI")
     x.add_argument("--file", action="append", default=[])
     x.add_argument("--limit", type=int, metavar="1000..64000", default=24000)
-    x = sub.add_parser("task-start")
+    x = sub.add_parser("prompt", help="Copy-paste prompt for ChatGPT, Claude, Gemini, DeepSeek or Codex")
+    x.add_argument("--ai", choices=sorted(AI_HINTS), default="generic")
+    x.add_argument("--mode", choices=sorted(MODES), default="continue")
+    x.add_argument("--lang", choices=("en", "bn"), default="en", help="Prompt language: English or Bangla")
+    x.add_argument("--file", action="append", default=[])
+    x.add_argument("--limit", type=int, metavar="1000..64000", default=16000)
+    x.add_argument("--out", help="Write to a new file instead of stdout")
+    x = sub.add_parser("task-start", help="Record a structured task contract")
     for name in ("id", "goal", "acceptance", "scope", "owner"):
         x.add_argument("--" + name, required=True)
-    x = sub.add_parser("checkpoint")
+    x = sub.add_parser("checkpoint", help="Checkpoint the active task (adds a timeline entry)")
     x.add_argument("--summary", required=True)
     x.add_argument("--next", required=True)
     x.add_argument("--state", choices=("ACTIVE", "BLOCKED", "REVIEW", "DONE", "CANCELLED"), default="REVIEW")
-    x = sub.add_parser("validate")
+    x = sub.add_parser("tasks", help="List tasks, or show one task with its timeline")
+    x.add_argument("--id")
+    x = sub.add_parser("validate", help="Preview or run built-in and reviewed checks")
     x.add_argument("--run", action="store_true", help="Execute trusted project test code")
     x.add_argument("--custom", action="store_true", help="Include explicitly reviewed manifest checks")
     x.add_argument("--timeout", type=int, default=120)
-    x = sub.add_parser("portfolio")
+    x = sub.add_parser("portfolio", help="Local multi-project Command Center (terminal or HTML)")
     x.add_argument("--register", action="store_true")
     x.add_argument("--html")
+    x = sub.add_parser("report", help="Single-project HTML health report")
+    x.add_argument("--html", required=True)
+    x = sub.add_parser("skills", help="List the 13 specialist skills, or print one")
+    x.add_argument("--name")
+    return parser
+
+
+def main(argv=None):
+    global OUT
+    parser = build_parser()
     a = parser.parse_args(argv)
+    OUT = Console(a.format)
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(errors="replace")
+        except (ValueError, OSError):
+            pass
     root = Path(a.root).expanduser().resolve()
     try:
+        if a.cmd == "skills":
+            return skills(a)
         if not root.is_dir() or root == KIT or KIT in root.parents or root in KIT.parents or root == root.parent:
             raise Stop("Choose a separate existing application root")
         if a.cmd in ("init", "adopt"):
@@ -514,18 +1102,34 @@ def main(argv=None):
         if a.cmd == "sync":
             manifest(root)
             return sync(root, a.apply)
-        if a.cmd in ("doctor", "status"):
-            print(json.dumps({"root": str(root), "detected": discover(root), "git": state(root),
-                              "manifest": load(safe_path(root, META + "/project.json"))}, indent=2))
+        if a.cmd == "status":
+            emit({"root": str(root), "detected": discover(root), "git": state(root),
+                  "manifest": load(safe_path(root, META + "/project.json"))}, render_status)
             return 0
+        if a.cmd in ("doctor", "health"):
+            if not 0 <= a.min_score <= 100:
+                raise Stop("--min-score must be 0..100")
+            r = health_report(root)
+            emit(r, render_health)
+            if r["summary"]["FAIL"] and a.cmd == "doctor" and not a.min_score:
+                return 1
+            return 1 if r["score"] < a.min_score else 0
+        if a.cmd == "scan":
+            r = scan(root)
+            emit(r, render_scan)
+            return 1 if r["high"] else 0
         if a.cmd == "context":
             if not 1000 <= a.limit <= 64000:
                 raise Stop("Context limit must be 1000..64000")
             return context(root, a)
+        if a.cmd == "prompt":
+            return prompt(root, a)
         if a.cmd == "task-start":
             return task_start(root, a)
         if a.cmd == "checkpoint":
             return checkpoint(root, a)
+        if a.cmd == "tasks":
+            return tasks(root, a)
         if a.cmd in ("resume", "handover"):
             _, item = active_task(root)
             s = state(root)
@@ -542,6 +1146,8 @@ def main(argv=None):
             return release(root)
         if a.cmd == "portfolio":
             return portfolio(a, root)
+        if a.cmd == "report":
+            return report(root, a)
     except (Stop, OSError, ValueError) as exc:
         print("STOP: " + str(exc), file=sys.stderr)
         return 2

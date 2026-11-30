@@ -47,5 +47,9 @@ jobs:
             cat /tmp/rar-tag-error
             exit 1
           fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "RAR AI Project OS $tag" --notes-file "$notes"
+          # Attach a clean source bundle of exactly the reviewed commit.
+          asset="rar-ai-project-os-$tag.zip"
+          git archive --format=zip --prefix="rar-ai-project-os-$tag/" -o "$asset" "$GITHUB_SHA"
+          sha256sum "$asset" > "$asset.sha256"
+          gh release create "$tag" "$asset" "$asset.sha256" --target "$GITHUB_SHA" --title "RAR AI Project OS $tag" --notes-file "$notes" --latest
           gh release view "$tag" --json tagName,url,isDraft,isPrerelease
