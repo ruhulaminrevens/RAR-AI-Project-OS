@@ -37,7 +37,7 @@ MANAGED = {"AGENTS.md", "CLAUDE.md", "GEMINI.md",
            ".rar-ai/PROTOCOL.md", ".rar-ai/USAGE_OPTIMIZATION.md",
            ".rar-ai/DESIGN_GUIDE.md", ".rar-ai/PROMPTS.md",
            ".rar-ai/ROLE_PLAYBOOK.md", ".rar-ai/TASK_TEMPLATE.md",
-           ".rar-ai/ENGINEERING_FRAMEWORK.md"}
+           ".rar-ai/ENGINEERING_FRAMEWORK.md", ".rar-ai/SKILL_SOURCES.md"}
 RISK = ("standard", "high", "critical")
 HISTORY_LIMIT = 50
 VERSION = (KIT / "VERSION").read_text(encoding="utf-8").strip()
@@ -828,7 +828,52 @@ def skills_catalog():
     return items
 
 
+SKILL_SOURCES = TEMPLATE / META / "SKILL_SOURCES.md"
+
+
+def skill_sources():
+    """Parse the curated external skill directory map (category table) from SKILL_SOURCES.md."""
+    rows = []
+    for line in SKILL_SOURCES.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 5 and cells[2].startswith("https://") and cells[1].isdigit():
+            rows.append({"category": cells[0], "skills": int(cells[1]), "url": cells[2],
+                         "roles": [r.strip() for r in cells[3].split(",")],
+                         "domains": [int(d) for d in cells[4].split(",")]})
+    return rows
+
+
+def sources(a):
+    rows = skill_sources()
+    if a.category:
+        key = a.category.lower().replace("&", "and").replace(" ", "")
+        rows = [r for r in rows if key in (r["category"].lower().replace("&", "and").replace(" ", ""),
+                                           r["url"].rsplit("/", 1)[-1])]
+        if not rows:
+            raise Stop("Unknown category; run skills --sources to list them")
+    data = {"directory": "https://skillsclaude.org/categories", "catalog": META + "/SKILL_SOURCES.md",
+            "categories": rows,
+            "note": "Third-party skills are not bundled or installed. Follow the safe adoption checklist in SKILL_SOURCES.md."}
+
+    def render(d):
+        OUT.title("External skill sources", f"{len(d['categories'])} categories · {d['directory']} · nothing is installed")
+        OUT.table(["CATEGORY", "SKILLS", "RAR ROLES", "DOMAINS"],
+                  [[r["category"], r["skills"], ", ".join(r["roles"]), ", ".join(f"{x:02d}" for x in r["domains"])]
+                   for r in d["categories"]])
+        if len(d["categories"]) == 1:
+            print()
+            print("  " + d["categories"][0]["url"])
+        print()
+        print(OUT.c("  " + d["note"], "90"))
+    emit(data, render)
+    return 0
+
+
 def skills(a):
+    if a.sources:
+        return sources(a)
+    if a.category:
+        raise Stop("--category needs --sources")
     items = skills_catalog()
     if a.name:
         match = [x for x in items if x["name"] == a.name]
@@ -1124,8 +1169,10 @@ def build_parser():
     x.add_argument("--html")
     x = sub.add_parser("report", help="Single-project HTML health report")
     x.add_argument("--html", required=True)
-    x = sub.add_parser("skills", help="List the 13 specialist skills, or print one")
+    x = sub.add_parser("skills", help="List the 13 specialist skills, print one, or browse external skill sources")
     x.add_argument("--name")
+    x.add_argument("--sources", action="store_true", help="Curated map of the public skill directory by category")
+    x.add_argument("--category", help="With --sources: show one category (name or slug)")
     x = sub.add_parser("framework", help="Browse the central Engineering Framework (sections and 20 domains)")
     pick = x.add_mutually_exclusive_group()
     pick.add_argument("--section", type=int, metavar="N", help="Print section N (1-15)")

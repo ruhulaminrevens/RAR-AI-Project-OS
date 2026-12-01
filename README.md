@@ -3,13 +3,13 @@
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
   <p>
-    <img alt="Version 2.1.0" src="https://img.shields.io/badge/version-2.1.0-5eead4?style=flat-square">
+    <img alt="Version 2.2.0" src="https://img.shields.io/badge/version-2.2.0-5eead4?style=flat-square">
     <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-818cf8?style=flat-square">
     <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-34d399?style=flat-square">
     <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square">
-    <img alt="38 tests" src="https://img.shields.io/badge/tests-38%20passing-34d399?style=flat-square">
+    <img alt="42 tests" src="https://img.shields.io/badge/tests-42%20passing-34d399?style=flat-square">
   </p>
-  <p><strong>v2.1.0 — Mission Control + Engineering Framework</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><strong>v2.2.0 — Mission Control + Engineering Framework + Skill Sources</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system। সাথে আছে একটি dependency-free CLI, যা project-এর health দেখায়, secret খোঁজে, task-এর history রাখে এবং যেকোনো AI-এর জন্য ready prompt বানায়।</p>
   <p>
     <a href="#quick-start">⚡ Quick Start</a> ·
@@ -78,7 +78,7 @@
 git clone https://github.com/ruhulaminrevens/RAR-AI-Project-OS.git C:/AI/RAR-AI-Project-OS
 cd C:/AI/RAR-AI-Project-OS
 git pull --ff-only origin main
-python rar.py --version        # RAR AI Project OS 2.1.0
+python rar.py --version        # RAR AI Project OS 2.2.0
 ```
 
 **২. আপনার project-এর health দেখুন:**
@@ -758,6 +758,7 @@ Command নিজে অনুমান করে পরিবর্তন ক�
 | `context --file src/app.py` | Secret-filtered, size-bounded context bundle |
 | `prompt --ai claude --mode continue --lang bn` | নতুন chat/AI-তে paste করার ready prompt। `--mode continue / handover / review`, `--out file.md` |
 | `skills` / `skills --name qa-engineer` | Specialist skill catalog |
+| `skills --sources` / `skills --sources --category testing` | ২৫টি category-তে ~২৭,০০০ public third-party skill-এর curated map, RAR role ও framework domain সহ |
 | `framework` / `framework --section 10` / `framework --domain 14` | Central Engineering Framework-এর section ও domain দেখা ও print করা |
 
 ### Dashboard
@@ -851,12 +852,13 @@ Central repository-তে reusable template, skills ও reference থাকে�
 | `publish.py` | **শুধু নতুন, এখনো তৈরি হয়নি এমন central repo** publish করার helper; এই existing repo-তে পুনরায় চালাবেন না |
 | `VERSION` · `CHANGELOG.md` · `docs/releases/` | Version, change history ও প্রতিটি release-এর notes |
 | `docs/HYBRID_PLATFORM.md` | পূর্ণ CLI operating guide |
-| `tests/` | 38 offline tests: installer, hybrid CLI, v2 features, Engineering Framework |
+| `tests/` | 42 offline tests: installer, hybrid CLI, v2 features, Engineering Framework, skill sources |
 | `.github/workflows/validate.yml` | CI: Windows · macOS · Ubuntu × Python 3.11–3.13, CLI smoke test |
 | `.github/workflows/release.yml` | `VERSION` বদলে main-এ merge হলে GitHub Release (notes + source zip + SHA-256); পুরোনো tag কখনো overwrite হয় না |
 | `template/AGENTS.md` | Universal AI entry point |
 | `template/CLAUDE.md`, `template/GEMINI.md` | Platform-specific entry points |
 | `template/.rar-ai/PROTOCOL.md` | Working rules and safety boundaries |
+| `template/.rar-ai/SKILL_SOURCES.md` | External skill directory map (25 categories → RAR roles + framework domains) and safe adoption checklist |
 | `template/.rar-ai/ENGINEERING_FRAMEWORK.md` | Central reusable Engineering Framework: operating modes, 20 domains, workflow, Definition of Done, completion report, handover |
 | `template/.rar-ai/USAGE_OPTIMIZATION.md` | Cross-provider efficient execution policy |
 | `template/.rar-ai/PROJECT_BRIEF.md` | Project identity, goals, stack, constraints |
@@ -1003,6 +1005,17 @@ Provide repo name, task branch, task ID and a current sanitized snapshot with ex
 - eCommerce checkout → UX + Conversion + Tech Lead + QA।
 - Corporate website → UI/UX + Copywriter + SEO + Speed + QA।
 - Database migration → Architect + Security + Tech Lead + QA; migration approval আলাদা।
+
+### আরও skill দরকার? — External skill sources (v2.2.0)
+
+১৩টি role-এর বাইরে কিছু লাগলে [`SKILL_SOURCES.md`](template/.rar-ai/SKILL_SOURCES.md) দেখুন। এখানে public directory [SkillsClaude](https://skillsclaude.org/categories)-এর ২৫টি category (Automation, Backend, Web & Frontend, AI & ML, DevOps, Security, Testing, Docs, Finance, Compliance ইত্যাদি, মোট প্রায় ২৭,০০০ skill) কোন RAR role ও Engineering Framework domain-এর সাথে মেলে তা দেওয়া আছে।
+
+```powershell
+python rar.py skills --sources
+python rar.py skills --sources --category security
+```
+
+এই skill-গুলো অন্যদের লেখা, GitHub-এ আলাদা আলাদা license-এ। তাই RAR OS এগুলো **copy, install বা run করে না** — শুধু খুঁজে পাওয়ার map ও একটি ৯-ধাপের safe adoption checklist দেয়: source repo খোলা, পুরো SKILL.md ও script পড়া, license যাচাই, commit SHA pin করা, `ai/` branch-এ application repo-তে যোগ করা, `DECISIONS.md`-এ লেখা, `scan` ও test চালিয়ে PR review।
 
 এই skills হলো portable instructions — এগুলো নিজে থেকে ১৩টি আলাদা autonomous AI agent চালু করে না। Platform native skill discovery না করলে AI-কে relevant SKILL.md বা ROLE_PLAYBOOK.md পড়তে বলতে হবে। 13টি role-এর original instruction RAR-এর নিজস্ব; Deft-এর paid skill content এখানে copy করা হয়নি।
 
@@ -1155,7 +1168,7 @@ python -m unittest discover -s tests -v
 python rar.py --root "C:/Projects/PROJECT" doctor
 ```
 
-**Verified:** 38টি test (v2.1.0) GitHub Actions-এ Windows, macOS ও Ubuntu-তে Python 3.11, 3.12 ও 3.13 দিয়ে pass করেছে ([CI results](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions))। এই test real project installation, native skill discovery, branch protection, cross-device handover বা production deployment প্রমাণ করে না — সেগুলো আলাদাভাবে যাচাই করতে হবে।
+**Verified:** 42টি test (v2.2.0) GitHub Actions-এ Windows, macOS ও Ubuntu-তে Python 3.11, 3.12 ও 3.13 দিয়ে pass করেছে ([CI results](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions))। এই test real project installation, native skill discovery, branch protection, cross-device handover বা production deployment প্রমাণ করে না — সেগুলো আলাদাভাবে যাচাই করতে হবে।
 
 | সমস্যা | নিরাপদ সমাধান |
 |---|---|
@@ -1200,6 +1213,7 @@ python rar.py --root "C:/Projects/PROJECT" doctor
 
 | Version | Date | Highlights |
 |---|---|---|
+| [v2.2.0](docs/releases/v2.2.0.md) | 2026-12-01 | External skill sources: curated map of the SkillsClaude directory, `skills --sources`, safe adoption checklist |
 | [v2.1.0](docs/releases/v2.1.0.md) | 2026-12-01 | Central Engineering Framework installed in every project, `framework` command, doctor check, prompt rule |
 | [v2.0.1](docs/releases/v2.0.1.md) | 2026-11-30 | README reorganized into Quick Start + Part A/B/C, full CLI reference, v2 steps in the Bangla guide |
 | [v2.0.0 — Mission Control](docs/releases/v2.0.0.md) | 2026-11-30 | Health score, secret scan, task timeline, AI prompts, skill catalog, HTML report, redesigned Command Center, terminal UI, macOS + Python 3.13 CI, release zip + checksum |
@@ -1211,6 +1225,6 @@ New releases are published automatically when `VERSION` changes on `main`; see [
 
 <div align="center">
 
-Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Private central infrastructure · RAR AI Project OS v2.1.0
+Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Private central infrastructure · RAR AI Project OS v2.2.0
 
 </div>

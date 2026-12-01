@@ -2,6 +2,15 @@
 
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
+## [2.2.0] — 2026-12-01 · Skill Sources
+### Added
+- `template/.rar-ai/SKILL_SOURCES.md` (managed): curated map of the public SkillsClaude directory — 25 categories (~27,000 third-party skills) linked to RAR roles and Engineering Framework domains — plus a 9-step safe adoption checklist and a DECISIONS.md entry template.
+- `skills --sources` and `skills --sources --category <name|slug>`.
+- 4 tests.
+
+### Changed
+- `ROLE_PLAYBOOK.md` points to the skill sources catalog.
+
 ## [2.1.0] — 2026-12-01 · Engineering Framework
 ### Added
 - Central, reusable Engineering Framework at `template/.rar-ai/ENGINEERING_FRAMEWORK.md` (operating modes, 20 engineering domains, execution workflow, rules, approval gates, Definition of Done, completion report, handover). Installed into every project and kept current as a managed file through `sync`.
