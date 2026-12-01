@@ -2,6 +2,8 @@
 
 These are original role instructions, not Deft paid content. Use only applicable roles; do not claim independent agent execution.
 
+Need something these roles do not cover? See `SKILL_SOURCES.md` for a curated map of a public third-party skill directory by category and the safe adoption checklist. Third-party skills are never installed automatically.
+
 ## project-manager
 Coordinate project tasks, checkpoints, dependencies and handovers.
 

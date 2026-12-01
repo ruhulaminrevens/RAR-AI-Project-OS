@@ -37,6 +37,8 @@ python rar.py --root "X:\GitHub\MyProject" prompt --ai chatgpt --mode handover -
 python rar.py --root "X:\GitHub\MyProject" report --html report.html
 python rar.py skills
 python rar.py skills --name security-engineer
+python rar.py skills --sources                    # external skill directory map (25 categories)
+python rar.py skills --sources --category devops  # one category, its link and RAR roles
 python rar.py framework                 # central Engineering Framework: 15 sections, 20 domains
 python rar.py framework --section 10    # Definition of Done
 python rar.py framework --domain 14     # Testing & QA
