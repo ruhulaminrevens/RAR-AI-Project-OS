@@ -3,13 +3,13 @@
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
   <p>
-    <img alt="Version 2.2.0" src="https://img.shields.io/badge/version-2.2.0-5eead4?style=flat-square">
+    <img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-5eead4?style=flat-square">
     <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-818cf8?style=flat-square">
     <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-34d399?style=flat-square">
     <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square">
-    <img alt="42 tests" src="https://img.shields.io/badge/tests-42%20passing-34d399?style=flat-square">
+    <img alt="Validation workflow" src="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions/workflows/validate.yml/badge.svg">
   </p>
-  <p><strong>v2.2.0 — Mission Control + Engineering Framework + Skill Sources</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><strong>v2.3.0 — Mission Control + Engineering Framework + Performance Playbook</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system। সাথে আছে একটি dependency-free CLI, যা project-এর health দেখায়, secret খোঁজে, task-এর history রাখে এবং যেকোনো AI-এর জন্য ready prompt বানায়।</p>
   <p>
     <a href="#quick-start">⚡ Quick Start</a> ·
@@ -78,8 +78,10 @@
 git clone https://github.com/ruhulaminrevens/RAR-AI-Project-OS.git C:/AI/RAR-AI-Project-OS
 cd C:/AI/RAR-AI-Project-OS
 git pull --ff-only origin main
-python rar.py --version        # RAR AI Project OS 2.2.0
+python rar.py --version        # RAR AI Project OS 2.3.0
 ```
+
+**Performance optimization (v2.3.0):** `python rar.py framework --domain 16` — ৩১টি technique, measurement, safety rules ও deliverables। [Copy-paste Master Prompt](template/.rar-ai/PROMPTS.md) · [Release notes](docs/releases/v2.3.0.md)। বিদ্যমান project-এ task branch থেকে `python rar.py --root "C:/Projects/PROJECT" sync` দিয়ে preview করুন; review-এর পর `sync --apply` চালান। এই playbook নিজে application optimize বা deploy করে না।
 
 **২. আপনার project-এর health দেখুন:**
 
@@ -852,7 +854,7 @@ Central repository-তে reusable template, skills ও reference থাকে�
 | `publish.py` | **শুধু নতুন, এখনো তৈরি হয়নি এমন central repo** publish করার helper; এই existing repo-তে পুনরায় চালাবেন না |
 | `VERSION` · `CHANGELOG.md` · `docs/releases/` | Version, change history ও প্রতিটি release-এর notes |
 | `docs/HYBRID_PLATFORM.md` | পূর্ণ CLI operating guide |
-| `tests/` | 42 offline tests: installer, hybrid CLI, v2 features, Engineering Framework, skill sources |
+| `tests/` | 43 offline tests: installer, hybrid CLI, v2 features, Engineering Framework, skill sources |
 | `.github/workflows/validate.yml` | CI: Windows · macOS · Ubuntu × Python 3.11–3.13, CLI smoke test |
 | `.github/workflows/release.yml` | `VERSION` বদলে main-এ merge হলে GitHub Release (notes + source zip + SHA-256); পুরোনো tag কখনো overwrite হয় না |
 | `template/AGENTS.md` | Universal AI entry point |
@@ -1213,6 +1215,7 @@ python rar.py --root "C:/Projects/PROJECT" doctor
 
 | Version | Date | Highlights |
 |---|---|---|
+| [v2.3.0](docs/releases/v2.3.0.md) | 2026-12-03 | 31-technique performance playbook, standalone master prompt, Speed Engineer skills and regression coverage |
 | [v2.2.0](docs/releases/v2.2.0.md) | 2026-12-01 | External skill sources: curated map of the SkillsClaude directory, `skills --sources`, safe adoption checklist |
 | [v2.1.0](docs/releases/v2.1.0.md) | 2026-12-01 | Central Engineering Framework installed in every project, `framework` command, doctor check, prompt rule |
 | [v2.0.1](docs/releases/v2.0.1.md) | 2026-11-30 | README reorganized into Quick Start + Part A/B/C, full CLI reference, v2 steps in the Bangla guide |
@@ -1225,6 +1228,6 @@ New releases are published automatically when `VERSION` changes on `main`; see [
 
 <div align="center">
 
-Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Private central infrastructure · RAR AI Project OS v2.2.0
+Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Private central infrastructure · RAR AI Project OS v2.3.0
 
 </div>

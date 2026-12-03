@@ -2,6 +2,16 @@
 
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
+## [2.3.0] — 2026-12-03 · Performance & Optimization
+### Added
+- Domain 16 expanded to a 31-technique optimization checklist with measurement, safety and evidence requirements.
+- Standalone Master Prompt in the managed Prompt Library (section 11).
+- One regression test for checklist parity and skill integration.
+
+### Changed
+- Both Speed Engineer skill templates now reference Domain 16 and the Master Prompt.
+- README and release notes updated; no new runtime dependencies or CLI changes.
+
 ## [2.2.0] — 2026-12-01 · Skill Sources
 ### Added
 - `template/.rar-ai/SKILL_SOURCES.md` (managed): curated map of the public SkillsClaude directory — 25 categories (~27,000 third-party skills) linked to RAR roles and Engineering Framework domains — plus a 9-step safe adoption checklist and a DECISIONS.md entry template.
