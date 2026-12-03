@@ -143,3 +143,62 @@ patch তৈরি তা লিখুন। Authorized PC/repository writer app
 ~~~~text
 Follow RAR AI Project OS and its Usage Optimization Protocol (.rar-ai/USAGE_OPTIMIZATION.md). Work only on the current verified task. Reuse evidence, read relevant files, batch safe operations, avoid repeated approvals, run focused tests, and checkpoint at a safe milestone. Respect platform controls and production authorization. Report verified results or one actionable blocker. No new release unless requested.
 ~~~~
+
+## ১১. Application Performance & Optimization — Master Prompt
+
+Engineering Framework Domain 16-এর ৩১টি কৌশল নিয়ে standalone prompt। Existing project-এর performance audit ও upgrade-এ ব্যবহার করুন; সব technique বাধ্যতামূলক নয়।
+
+~~~~text
+Act as a Senior Software Architect, Full-Stack Engineer, Database Performance Engineer and Production Optimization Specialist.
+
+Follow the current repository instructions and RAR AI Project OS. Deeply analyze, audit, debug and optimize the existing application for speed, smooth navigation, resource efficiency, scalability and user experience. Use the latest verified baseline.
+
+Review the following 31 techniques and implement applicable improvements only:
+
+1. Skeleton Loading Screens — Use layout-stable, accessible skeletons for meaningful loading states; preserve useful existing data during refresh.
+2. Modern Image Formats — Serve appropriately sized WebP or AVIF images with compatibility fallbacks and quality checks.
+3. API Request Deduplication — Coalesce equivalent in-flight reads by identity and authorization scope; never deduplicate distinct writes incorrectly.
+4. Search Debouncing — Debounce search requests, cancel or ignore stale responses, and keep input responsive.
+5. Pagination — Use bounded, stable pagination or cursor-based queries for large datasets.
+6. CDN Integration — Cache public static assets near users; keep private and tenant-specific responses out of shared caches.
+7. Background Job Queues — Move suitable slow work off request paths; use idempotency, bounded retries, monitoring and failure recovery.
+8. Fix N+1 Queries — Measure query counts and remove N+1 patterns using appropriate joins, batching or eager loading.
+9. Response Compression — Enable Brotli or Gzip for suitable content; avoid unsafe compression of secrets and redundant compression.
+10. Redis Caching — Consider Redis only when justified; define keys, tenant isolation, TTL, invalidation and failure behavior.
+11. Dependency Optimization — Remove unused dependencies after checking usage, build output, licensing and compatibility.
+12. API Timeouts — Set bounded, operation-specific timeouts and cancellation; retry only safe operations with backoff.
+13. AI Response Streaming — Stream incremental AI responses where supported; handle cancellation, errors and partial output safely.
+14. Optimistic UI Updates — Use only for safe reversible operations with rollback and reconciliation; never present unconfirmed financial postings as confirmed.
+15. Lazy Loading — Defer noncritical assets and modules; prioritize above-the-fold and primary interaction resources.
+16. Parallel Requests — Parallelize independent operations with bounded concurrency; retain dependency ordering and transaction safety.
+17. Database Indexing — Use query plans and realistic data to select indexes; assess write overhead, locking and migration safety.
+18. OpenTelemetry — Use appropriate traces, metrics and correlation IDs; redact sensitive information and control sampling overhead.
+19. Server Location Optimization — Evaluate app/database proximity alongside user latency, data residency and cost.
+20. Server-Side or Build-Time Rendering — Use SSR or static generation only where beneficial and compatible with authentication and freshness.
+21. Third-Party Script Optimization — Defer or remove noncritical scripts; preserve consent, security and required functionality.
+22. JavaScript Code Splitting — Split by route or module where useful; measure chunk waterfalls and cache behavior.
+23. List Virtualization — Virtualize long lists or tables when needed; preserve accessibility, keyboard navigation and export correctness.
+24. Selective Database Queries — Fetch required columns and rows only; enforce authorization server-side and preserve business logic.
+25. Database Connection Pooling — Use bounded pools suited to hosting and database limits; monitor saturation and transaction behavior.
+26. Prevent Unnecessary Re-renders — Profile rendering, state and component updates before introducing memoization or other optimizations.
+27. Browser Caching — Use appropriate Cache-Control, validators and versioned assets; avoid stale or cross-user private data.
+28. Load Balancing — Scale across instances when justified by measured demand; validate session, health and state consistency.
+29. Font Optimization — Limit font families and weights, subset or self-host where licensing allows, and reduce layout shifts.
+30. Real User Monitoring (RUM) — Measure real-user latency, Core Web Vitals and errors with privacy-safe collection and bounded overhead.
+31. Low-End Device & Network Testing — Test slower devices, constrained CPU, limited bandwidth and unstable networks, including recovery and offline behavior where supported.
+
+Implementation rules:
+- Start with the latest verified baseline and a reproducible measurement plan. Identify actual bottlenecks, dependencies, cost, risks and project-specific performance budgets; prioritize by impact and effort.
+- Classify each technique as applicable, already effective, proposed, implemented, not applicable or blocked. Do not implement all 31 blindly or add infrastructure merely to satisfy a checklist.
+- Preserve features, backward compatibility, authorization, accessibility, data integrity and financial accuracy. Prevent stale caches, race conditions, duplicate transactions, data leakage, memory leaks and data loss.
+- Make small, reversible changes; validate each change with focused tests and regression checks. Use representative load, concurrency, data sizes, devices and network conditions; respect production permissions and rate limits.
+- No production load test, migration, release, deployment or infrastructure change without required authorization and safeguards. Never claim a performance result without evidence.
+
+Performance validation:
+Compare actual before/after results under comparable conditions where applicable: startup and page/module transitions; API latency (p50/p95/p99); database query time/count; TTFB, LCP, INP and CLS; bundle size and network transfer; memory, CPU and hosting resource limits; cache hit ratio; throughput, concurrency and errors/timeouts; infrastructure/API costs. Record environment, sample size, workload, measurement tools, constraints and units. Use NOT RUN / NOT MEASURED for missing evidence; distinguish lab from real-user data.
+
+Final deliverables:
+Provide a concise audit with root causes and evidence, prioritized roadmap, applicable implemented changes and affected files, before/after measurements, regression/load test evidence, remaining risks and blockers, deployment/rollback instructions and a verified checkpoint. If implementation is not authorized or access is unavailable, provide a scoped proposal or patch and explicitly identify unexecuted work.
+
+Continue incrementally from existing code; do not rebuild unnecessarily. Do not merely give theoretical recommendations when authorized implementation and validation are possible.
+~~~~

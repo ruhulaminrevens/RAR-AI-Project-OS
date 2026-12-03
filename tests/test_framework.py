@@ -77,5 +77,29 @@ class FrameworkTests(unittest.TestCase):
             self.assertIn("ENGINEERING_FRAMEWORK.md", out)
 
 
+    def test_performance_playbook_prompt_and_skills_stay_aligned(self):
+        import re
+        code, domain = self.cli("framework", "--domain", "16")
+        self.assertEqual(code, 0)
+        self.assertTrue(domain.startswith("### 16. Performance & Resource Optimization"))
+        checklist = re.findall(r"^([0-9]+)[.] [*][*](.+?)[*][*] — ", domain, re.M)
+        self.assertEqual([int(n) for n, _ in checklist], list(range(1, 32)))
+        self.assertEqual(len({name for _, name in checklist}), 31)
+        prompt = (ROOT / "template/.rar-ai/PROMPTS.md").read_text(encoding="utf-8")
+        section = prompt.split("## ১১. Application Performance & Optimization — Master Prompt", 1)[1]
+        prompt_items = re.findall(r"^([0-9]+)[.] (.+?) — ", section, re.M)
+        self.assertEqual(prompt_items, checklist)
+        managed = dict(rar.managed_files())
+        self.assertIn(".rar-ai/PROMPTS.md", managed)
+        skills = [f".{platform}/skills/speed-engineer/SKILL.md" for platform in ("agents", "claude")]
+        for path in skills:
+            self.assertIn(path, managed)
+            content = (ROOT / "template" / path).read_text(encoding="utf-8")
+            self.assertIn("Domain 16", content)
+            self.assertIn("PROMPTS.md", content)
+        self.assertEqual((ROOT / "template" / skills[0]).read_bytes(),
+                         (ROOT / "template" / skills[1]).read_bytes())
+
+
 if __name__ == "__main__":
     unittest.main()
