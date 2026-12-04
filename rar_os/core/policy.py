@@ -24,7 +24,12 @@ def execute_reviewed(root, plan, approval, *, authorize, environment_id,
                            head=observed["head"], environment_id=environment_id,
                            environment_kind="local-fixture", now=datetime.now(timezone.utc))
     fingerprint = canonical_plan_digest(plan)
-    if not callable(authorize) or authorize(fingerprint, approval) is not True:
+    exe = Path(executable)
+    name = plan["argv"][0]
+    if ("/" in name or "\\" in name or ":" in name or not exe.is_absolute()
+            or not exe.is_file() or exe.stem.casefold() != Path(name).stem.casefold()):
+        raise Stop("Reviewed executable mismatch")
+    if not callable(authorize) or authorize(fingerprint, approval, str(exe)) is not True:
         raise Stop("Host approval unavailable")
     if not callable(isolation_verified) or isolation_verified(fingerprint) is not True:
         raise Stop("Host isolation unavailable")
@@ -34,9 +39,6 @@ def execute_reviewed(root, plan, approval, *, authorize, environment_id,
     for rel in plan["scope"]:
         p = root / rel
         safe_path(root, rel, directory=p.is_dir())
-    exe = Path(executable)
-    if not exe.is_absolute() or not exe.is_file() or exe.stem.casefold() != Path(plan["argv"][0]).stem.casefold():
-        raise Stop("Reviewed executable mismatch")
     if require_branch(root, clean=True) != observed or canonical_plan_digest(plan) != fingerprint:
         raise Stop("Stale plan")
     result = run_trusted([str(exe), *plan["argv"][1:]], cwd,

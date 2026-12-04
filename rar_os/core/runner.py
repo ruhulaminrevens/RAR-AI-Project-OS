@@ -157,7 +157,11 @@ def run_trusted(argv, cwd, timeout=120, output_bytes=65536):
                 except OSError:
                     reason = reason or "process group cleanup failed"
             elif proc.poll() is None:
-                proc.kill()
+                try:
+                    proc.kill()
+                except OSError:
+                    if proc.poll() is None:
+                        reason = reason or "process cleanup failed"
             try:
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:

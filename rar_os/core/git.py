@@ -19,7 +19,7 @@ def git(root, *args):
         raise Stop("Git unavailable or timed out") from exc
     if p.returncode:
         raise Stop("Git check failed: " + args[0])
-    return p.stdout.rstrip("\r\n")
+    return p.stdout.strip()
 
 
 def state(root):

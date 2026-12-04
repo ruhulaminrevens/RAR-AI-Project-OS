@@ -7,7 +7,7 @@ def required_pass(results, required):
     if len(required) != len(results):
         return False
     return all(isinstance(row, dict) and row.get("command") == command and
-               row.get("status") == "PASS" and row.get("exit") == 0
+               row.get("status") == "PASS" and type(row.get("exit")) is int and row.get("exit") == 0
                for row, command in zip(results, required))
 
 

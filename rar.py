@@ -233,7 +233,7 @@ def task_start(root, a):
             "scope": a.scope, "owner": a.owner, "state": "ACTIVE",
             "base": s["head"], "branch": s["branch"], "updated": now,
             "history": [{"utc": now, "state": "ACTIVE", "summary": "Task started"}]}
-    save_json(root, str(p.relative_to(root)), item, create=True)
+    save_json(root, p.relative_to(root).as_posix(), item, create=True)
     save_json(root, META + "/active-task.json", {"id": a.id})
     print(json.dumps(item, indent=2))
     return 0
@@ -258,8 +258,8 @@ def checkpoint(root, a):
     if SECRET_TEXT.search(a.next + a.summary):
         raise Stop("Potential secret in checkpoint")
     if a.state == "DONE":
-        evidence = local_evidence(root)
-        if not evidence or evidence.get("head") != s["head"] or evidence.get("branch") != s["branch"] or s["dirty"] or not evidence.get("passed") or not evidence.get("clean"):
+        builtin, custom = validation_commands(root, manifest(root))
+        if not evidence.current(local_evidence(root), s, builtin + custom):
             raise Stop("DONE requires passing validation at current clean commit; checkpoint as REVIEW instead")
     now = utc()
     history = item.get("history") if isinstance(item.get("history"), list) else []
@@ -269,7 +269,7 @@ def checkpoint(root, a):
                  "observed_dirty": s["dirty"], "summary": a.summary, "next": a.next,
                  "handoff": "LOCAL_ONLY_UNTIL_COMMIT_PUSH_REMOTE_VERIFY",
                  "history": history})
-    save_json(root, str(p.relative_to(root)), item)
+    save_json(root, p.relative_to(root).as_posix(), item)
     print(json.dumps(item, indent=2))
     return 0
 
@@ -327,7 +327,10 @@ def local_evidence(root):
     p = evidence_path(root)
     if linked(p):
         raise Stop("Unsafe evidence path")
-    return load(p)
+    value = load(p)
+    if value is not None and not isinstance(value, dict):
+        raise Stop("Invalid local validation evidence")
+    return value
 
 
 def configured_checks(m):
@@ -397,7 +400,7 @@ def validate(root, a):
     after = state(root)
     result = {"utc": utc(), "head": s["head"], "branch": s["branch"],
               "clean": not s["dirty"] and not after["dirty"] and after["head"] == s["head"] and after["branch"] == s["branch"],
-              "passed": evidence.required_pass(results, commands), "checks": results}
+              "passed": (after["head"] == s["head"] and after["branch"] == s["branch"] and evidence.required_pass(results, commands)), "checks": results}
     write_evidence(root, result)
     print(json.dumps(result, indent=2))
     return 0 if result["passed"] else 1
@@ -593,7 +596,11 @@ def diagnose(root):
         ev = local_evidence(root)
     except Stop:
         ev = None
-    current = bool(ev and ev.get("passed") and ev.get("clean") and ev.get("head") == s["head"] and not s["dirty"])
+    try:
+        builtin, custom = validation_commands(root, m) if m else ([], [])
+        current = evidence.current(ev, s, builtin + custom)
+    except Stop:
+        current = False
     checks.append(check("evidence", "Validation evidence", "PASS" if current else "WARN",
                         "passing at current commit" if current else ("stale or failing" if ev else "never run"),
                         "validate --run", 2))
