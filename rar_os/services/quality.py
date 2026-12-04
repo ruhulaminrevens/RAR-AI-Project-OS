@@ -53,7 +53,7 @@ def plan(root, profile, unit="."):
     def command(tool, args, kind):
         exe = sys.executable if tool == "python" else shutil.which(tool)
         checks.append({"tool": tool, "argv": args, "kind": kind,
-                       "available": bool(exe)})
+                       "available": bool(exe), "executable": str(Path(exe).absolute()) if exe else None})
     if profile == "python":
         for name in ("pyproject.toml", "requirements.txt", "uv.lock", "poetry.lock"):
             marker(name)
@@ -160,6 +160,8 @@ def execute(root, profile, unit, expected_digest, timeout=120):
             results.append({"kind": kind, "status": status})
             continue
         exe = sys.executable if tool == "python" else shutil.which(tool)
+        if exe and str(Path(exe).absolute()) != row["executable"]:
+            raise Stop("Reviewed executable changed")
         if not exe:
             results.append({"kind": kind, "status": "NOT_RUN", "reason": "tool unavailable"})
             continue

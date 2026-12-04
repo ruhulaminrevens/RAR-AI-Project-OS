@@ -3,7 +3,9 @@ import hashlib
 import json
 from .quality import read
 from ..core.paths import Stop
-from .context import DENY_TEXT
+from .context import DENY_TEXT, DENY_PATH
+from ..core.paths import linked
+from pathlib import Path
 
 PROFILES = (("desktop-light",1440,900,"light","no-preference"),
             ("desktop-dark",1440,900,"dark","no-preference"),
@@ -11,14 +13,20 @@ PROFILES = (("desktop-light",1440,900,"light","no-preference"),
             ("mobile-dark",390,844,"dark","reduce"))
 
 
-def capture(root, fixture):
+def capture(root, fixture, screenshots=None):
     raw = read(root, fixture)
-    if raw is None or not fixture.endswith(".html") or DENY_TEXT.search(raw.decode("utf-8")):
+    if raw is None or not fixture.endswith(".html") or DENY_PATH.search(fixture) or DENY_TEXT.search(raw.decode("utf-8")):
         raise Stop("Trusted self-contained synthetic HTML only")
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
         return {"status": "NOT_RUN", "reason": "Optional Playwright unavailable"}
+    dest = None
+    if screenshots is not None:
+        dest = Path(screenshots).expanduser().absolute()
+        if any(linked(x) for x in (dest, *dest.parents)) or dest.exists() or not dest.parent.is_dir():
+            raise Stop("Screenshot directory must be new with existing real parent")
+        dest.mkdir()
     rows = []
     try:
         with sync_playwright() as p:
@@ -36,6 +44,10 @@ def capture(root, fixture):
                             blocked.append(1)
                             r.abort()
                         ctx.route("**/*", route)
+                        def websocket(ws):
+                            blocked.append(1)
+                            ws.close()
+                        ctx.route_web_socket("**/*", websocket)
                         page.set_content(raw.decode("utf-8"), wait_until="load", timeout=10000)
                         # Fixture contract: one accessible button and live status.
                         button = page.get_by_role("button", name="Start", exact=True)
@@ -45,6 +57,9 @@ def capture(root, fixture):
                         ready = page.get_by_role("status").inner_text(timeout=3000) == "Ready"
                         overflow = page.evaluate("document.documentElement.scrollWidth") > w
                         png = page.screenshot(animations="disabled", timeout=10000)
+                        if dest is not None:
+                            with (dest / (name + ".png")).open("xb") as stream:
+                                stream.write(png)
                         rows.append({"profile":name, "sha256":hashlib.sha256(png).hexdigest(),
                                      "keyboard":bool(focused and ready), "overflow":overflow,
                                      "errors":len(errors), "blocked":len(blocked)})

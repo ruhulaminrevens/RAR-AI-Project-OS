@@ -9,7 +9,11 @@ ADAPTERS.update({
     "python": {"profile": "python", "tier": "limited", "checks": ["unittest"]},
     "flutter": {"profile": "flutter", "tier": "limited", "checks": ["analyze", "test"]},
     "static-web": {"profile": "static-web", "tier": "limited", "checks": ["local Chromium fixture"]},
-    "node": {"profile": "node", "tier": "limited", "checks": ["starter node:test fixture only"]},
+    "node": {"profile": "node", "tier": "limited", "checks": ["native node:test plan"]},
+    "php": {"profile": "php", "tier": "limited", "checks": ["tracked PHP lint", "explicit tests/smoke.php"]},
+    "wordpress": {"profile": "wordpress", "tier": "limited", "checks": ["PHP lint only; WP integration separate"]},
+    "financial-tally": {"profile": "financial-tally", "tier": "limited", "checks": ["synthetic ledger reconciliation only"]},
+    "excel-mis": {"profile": "excel-mis", "tier": "limited", "checks": ["synthetic integer reconciliation only"]},
 })
 RULES = (
     ("requirements", r"\b(prd|requirements?|planning|roadmap)\b", (1, 8), ("project-manager", "architect")),

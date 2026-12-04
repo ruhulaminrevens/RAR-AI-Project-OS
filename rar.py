@@ -1127,6 +1127,7 @@ def build_parser():
     x.add_argument("--threshold", type=float)
     x = sub.add_parser("visual-regression", help="Optional synthetic HTML screenshot hash comparison")
     x.add_argument("--fixture", required=True)
+    x.add_argument("--screenshots", help="Optional new directory for manual screenshot review")
     x.add_argument("--run", action="store_true")
     x.add_argument("--baseline")
     x.add_argument("--baseline-digest")
@@ -1279,7 +1280,7 @@ def main(argv=None):
                         pilot_result["comparison"] = benchmark.compare(before, pilot_result, a.threshold)
                         pilot_result["status"] = pilot_result["comparison"]["status"]
                 else:
-                    pilot_result = visual.capture(root, a.fixture)
+                    pilot_result = visual.capture(root, a.fixture, a.screenshots)
                     if before is not None:
                         pilot_result["comparison"] = visual.compare(before, pilot_result)
                         pilot_result["status"] = pilot_result["comparison"]["status"]
