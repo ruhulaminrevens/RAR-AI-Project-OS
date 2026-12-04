@@ -60,3 +60,16 @@ class FinalGates(unittest.TestCase):
             staging.recovery_guard(dest,(receipt.name,digest(receipt.read_bytes())))
             with self.assertRaises(Stop):
                 staging.recovery_guard(dest,(receipt.name,"0"*64))
+
+    def test_actual_git_archive_regular_modes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            git=lambda *args: release_candidate.git(*args,root=root)
+            git("init")
+            (root/"README.md").write_bytes(b"fixture\n")
+            git("add","README.md")
+            git("-c","user.name=Fixture","-c","user.email=test@example.invalid","commit","-m","fixture")
+            head=git("rev-parse","HEAD").decode().strip()
+            expected=release_candidate.tree(root,head)
+            raw=git("archive","--format=zip","--prefix="+release_candidate.PREFIX,head)
+            self.assertEqual(release_candidate.verify(raw,expected),expected)

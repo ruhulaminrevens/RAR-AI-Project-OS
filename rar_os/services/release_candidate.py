@@ -43,8 +43,11 @@ def verify(raw,expected):
                 if rel and (any(p in ("",".","..") for p in rel.split("/")) or "\\" in rel or ":" in rel or ".git" in rel.split("/")):
                     raise ValueError("Unsafe directory")
                 continue
+            # git archive uses DOS mode 0 for ordinary non-executable files.
+            # The independent exact tree inventory already requires regular blobs.
+            regular=stat.S_ISREG(mode) or (x.create_system==0 and x.external_attr==0)
             if (not rel or any(p in ("",".","..") or p.casefold()==".git" for p in rel.split("/"))
-                or "\\" in rel or ":" in rel or not stat.S_ISREG(mode)
+                or "\\" in rel or ":" in rel or not regular
                 or x.flag_bits&1 or rel.casefold() in seen or x.file_size>2*1024*1024):
                 raise ValueError("Unsafe archive entry")
             seen.add(rel.casefold())
