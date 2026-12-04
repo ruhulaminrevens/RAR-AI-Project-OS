@@ -67,6 +67,8 @@
 > [!IMPORTANT]
 > **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
+> **v3.0 engineering roadmap (proposed):** [Master Blueprint, Repository Gap Analysis, Master Architecture and Implementation Roadmap](docs/v3/README.md). This is the next implementation plan, not a released v3.0 feature set.
+
 <a id="quick-start"></a>
 ## ⚡ Quick Start
 
