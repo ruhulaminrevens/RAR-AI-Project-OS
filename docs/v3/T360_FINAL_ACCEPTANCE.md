@@ -26,3 +26,5 @@ Phase 0–5 exact PR links: #11 (core), #12 (discovery), #13 (orchestration), #1
 ## Release decision
 
 BLOCKED. Do not publish/tag/bump version until open mandatory gates resolved and independent reviewer + owner explicitly approve exact final head. Release workflow is intentionally held (no write token or publish path) pending separate reviewed restoration. Do not dispatch expecting publication. Scope narrowed to trusted local workflows; no real app data/deployment. [Upgrade guide](MIGRATION_GUIDE.md), [capabilities](SUPPORTED_CAPABILITIES.md), [machine-readable hold](RELEASE_GATE.json).
+
+R1: CI 47331095853 Windows 3.11/3.12/3.13 failed exact ZIP/blob equality; canonical ZIP now writes raw committed blobs directly, independent of Git checkout conversion. Regression fixture enables core.autocrlf; exact byte comparison remains mandatory. Retest pending.

@@ -79,6 +79,17 @@ def tree(root,head):
     return files
 
 
+def canonical_archive(files):
+    raw=io.BytesIO()
+    with zipfile.ZipFile(raw,"w",compression=zipfile.ZIP_STORED) as z:
+        for name,data in sorted(files.items()):
+            info=zipfile.ZipInfo(PREFIX+name,(1980,1,1,0,0,0))
+            info.create_system=3
+            info.external_attr=0o100644<<16
+            z.writestr(info,data)
+    return raw.getvalue()
+
+
 def build(root,out):
     root=root.resolve()
     out=out.resolve()
@@ -88,8 +99,8 @@ def build(root,out):
     if not re.fullmatch(r"[0-9a-f]{40}",head) or git("status","--porcelain","--untracked-files=all",root=root):
         raise ValueError("Clean exact source required")
     expected=tree(root,head)
-    raw=git("archive","--format=zip","--prefix="+PREFIX,head,root=root)
-    if raw!=git("archive","--format=zip","--prefix="+PREFIX,head,root=root):
+    raw=canonical_archive(expected)
+    if raw!=canonical_archive(tree(root,head)):
         raise ValueError("Archive reproducibility failed")
     files=verify(raw,expected)
     required={"rar.py","install.py","publish.py","VERSION","README.md","rar_os/core/contracts.py",
@@ -118,7 +129,7 @@ def build(root,out):
     (out/name).write_bytes(raw)
     (out/(name+".sha256")).write_text(sha+"  "+name+"\n",encoding="ascii")
     report={"schema":1,"status":"PASS","head":head,"version":files["VERSION"].decode().strip(),
-            "files":len(files),"sha256":sha,"reproducible_same_git":True,"extracted_smoke":"PASS",
+            "files":len(files),"sha256":sha,"reproducible_same_git":True,"archive_format":"canonical-committed-blob-zip","extracted_smoke":"PASS",
             "release_authorized":False,"provenance":"unsigned CI candidate, not published release"}
     (out/"candidate.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     return report
