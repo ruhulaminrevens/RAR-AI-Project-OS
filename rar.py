@@ -47,8 +47,10 @@ SECRET_PATH = re.compile(r"(^|[._/-])(env|secrets?|credentials?|passwords?|priva
 SECRET_TEXT = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|sk-)[A-Za-z0-9_-]{12,}|(?:password|api[_-]?key|access[_-]?token|secret)\s*[:=]\s*['\"][^'\"]{6,}", re.I)
 
 
-class Stop(Exception):
-    pass
+from rar_os.core.paths import Stop, safe_path, linked
+from rar_os.core.git import git, state, require_branch
+from rar_os.core import journal, evidence
+from rar_os.core.runner import run_trusted
 
 
 def utc():
@@ -57,58 +59,6 @@ def utc():
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
-
-
-def git(root, *args):
-    try:
-        p = subprocess.run(["git", "-C", str(root), *args], capture_output=True,
-                           text=True, encoding="utf-8", errors="replace", timeout=30)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise Stop("Git unavailable or timed out") from exc
-    if p.returncode:
-        raise Stop("Git check failed: " + args[0])
-    return p.stdout.strip()
-
-
-def state(root):
-    top = Path(git(root, "rev-parse", "--show-toplevel")).resolve()
-    if top != root:
-        raise Stop("Select the repository root, not a nested folder")
-    return {"branch": git(root, "branch", "--show-current") or "DETACHED",
-            "head": git(root, "rev-parse", "HEAD"),
-            "dirty": bool(git(root, "status", "--porcelain", "--untracked-files=all"))}
-
-
-def require_branch(root, clean=False):
-    s = state(root)
-    # Also protect a locally known custom default branch.
-    default = ""
-    try:
-        default = git(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD").removeprefix("origin/")
-    except Stop:
-        pass
-    if s["branch"] in {"main", "master", "DETACHED", default} or not s["branch"].startswith("ai/"):
-        raise Stop("Use a named ai/ task branch, not the default branch")
-    if clean and s["dirty"]:
-        raise Stop("Use a clean worktree for template adoption/sync")
-    return s
-
-
-def safe_path(root, rel):
-    p = Path(rel)
-    if p.is_absolute() or p.drive or not p.parts or any(x in ("..", ".git") for x in p.parts):
-        raise Stop("Unsafe path: " + str(rel))
-    dest = root / p
-    for parent in [dest, *dest.parents]:
-        if parent == root:
-            break
-        if parent.is_symlink() or (parent.exists() and parent != dest and not parent.is_dir()):
-            raise Stop("Unsafe path: " + str(rel))
-    if not dest.resolve().is_relative_to(root):
-        raise Stop("Path escapes root")
-    if dest.exists() and not dest.is_file():
-        raise Stop("Expected a regular file: " + str(rel))
-    return dest
 
 
 def load(path, default=None):
@@ -174,6 +124,7 @@ def managed_files():
 
 
 def sync_plan(root):
+    journal.ensure_clear(root)
     old = load(safe_path(root, META + "/template-lock.json"), {"schema": 1, "files": {}})
     if not isinstance(old, dict) or old.get("schema") != 1 or not isinstance(old.get("files"), dict):
         raise Stop("Invalid template lock")
@@ -183,44 +134,47 @@ def sync_plan(root):
         new = digest(data)
         local = digest(dest.read_bytes()) if dest.exists() else None
         prior = old["files"].get(rel)
-        if local is None:
-            action = "CREATE" if prior is None else "CONFLICT"
-        elif local == new:
-            action = "SAME"
-        elif prior is not None and local == prior:
-            action = "UPDATE"
-        elif prior is not None and new == prior:
-            action = "KEEP_LOCAL"
-        else:
-            action = "CONFLICT"
+        action = journal.classify(local, new, prior, managed=True)
         plan.append((rel, action, local, new, data))
     return plan, old
 
 
 def sync(root, apply):
+    baseline = require_branch(root, clean=True) if apply else None
+    lock = META + "/template-lock.json"
+    lock_hash = journal.current(root, lock)
     plan, old = sync_plan(root)
+    if journal.current(root, lock) != lock_hash:
+        raise Stop("Template lock changed during planning")
     print(json.dumps([{"path": r, "action": a} for r, a, *_ in plan], indent=2))
     conflicts = [r for r, a, *_ in plan if a == "CONFLICT"]
     if not apply:
         return 2 if conflicts else 0
-    require_branch(root, clean=True)
     if conflicts:
         raise Stop("Template conflict; no files written. Review: " + ", ".join(conflicts))
     hashes = dict(old["files"])
+    writes = []
+    guards = []
     for rel, action, local, new, data in plan:
-        dest = safe_path(root, rel)
-        if action == "CREATE":
-            atomic(dest, data, create=True)
-        elif action == "UPDATE":
-            atomic(dest, data, expected=local)
+        guards.append((rel, local))
+        if action in {"CREATE", "UPDATE"}:
+            writes.append((rel, local, data))
         if action != "KEEP_LOCAL":
             hashes[rel] = new
-    save_json(root, META + "/template-lock.json", {"schema": 1, "files": hashes})
+    guards.append((lock, lock_hash))
+    lock_data = (json.dumps({"schema": 1, "files": hashes}, indent=2, ensure_ascii=False) + "\n").encode()
+    if lock_hash != digest(lock_data):
+        writes.append((lock, lock_hash, lock_data))
+    def recheck():
+        if require_branch(root, clean=True) != baseline:
+            raise Stop("Stale Git baseline")
+    journal.apply(root, "sync", writes, guards, atomic, recheck)
     print("Applied managed files only; review git diff. No commit/push.")
     return 0
 
 
 def adopt(root, a):
+    baseline = require_branch(root, clean=True) if a.apply else None
     found = discover(root)
     profile = a.profile or (found[0] if len(found) == 1 else "generic")
     existing = safe_path(root, META + "/project.json")
@@ -236,18 +190,23 @@ def adopt(root, a):
                       "risk": a.risk, "missing": missing, "managed_conflicts": conflicts}, indent=2))
     if not a.apply:
         return 0
-    require_branch(root, clean=True)
-    # Adoption never replaces a file. Unrecognized local files remain unmanaged until reviewed.
-    for rel in missing:
-        atomic(safe_path(root, rel), (TEMPLATE / rel).read_bytes(), create=True)
+    writes = [(rel, None, (TEMPLATE / rel).read_bytes()) for rel in missing]
+    incoming = dict((rel, digest(data)) for rel, _, data in writes)
     hashes = {}
+    guards = []
     for rel, data in managed_files():
-        p = safe_path(root, rel)
-        if p.exists() and digest(p.read_bytes()) == digest(data):
+        local = journal.current(root, rel)
+        guards.append((rel, local))
+        if incoming.get(rel, local) == digest(data):
             hashes[rel] = digest(data)
-    save_json(root, META + "/template-lock.json", {"schema": 1, "files": hashes}, create=True)
-    save_json(root, META + "/project.json", {"schema": 1, "id": root.name,
-              "profile": profile, "risk": a.risk, "production_auto": False}, create=True)
+    for rel, obj in ((META + "/template-lock.json", {"schema": 1, "files": hashes}),
+                     (META + "/project.json", {"schema": 1, "id": root.name,
+                       "profile": profile, "risk": a.risk, "production_auto": False})):
+        writes.append((rel, None, (json.dumps(obj, indent=2, ensure_ascii=False) + "\n").encode()))
+    def recheck():
+        if require_branch(root, clean=True) != baseline:
+            raise Stop("Stale Git baseline")
+    journal.apply(root, "adopt", writes, guards, atomic, recheck)
     print("Adopted missing files only. Review existing instruction conflicts and commit separately.")
     return 0
 
@@ -277,7 +236,7 @@ def task_start(root, a):
             "scope": a.scope, "owner": a.owner, "state": "ACTIVE",
             "base": s["head"], "branch": s["branch"], "updated": now,
             "history": [{"utc": now, "state": "ACTIVE", "summary": "Task started"}]}
-    save_json(root, str(p.relative_to(root)), item, create=True)
+    save_json(root, p.relative_to(root).as_posix(), item, create=True)
     save_json(root, META + "/active-task.json", {"id": a.id})
     print(json.dumps(item, indent=2))
     return 0
@@ -302,8 +261,8 @@ def checkpoint(root, a):
     if SECRET_TEXT.search(a.next + a.summary):
         raise Stop("Potential secret in checkpoint")
     if a.state == "DONE":
-        evidence = local_evidence(root)
-        if not evidence or evidence.get("head") != s["head"] or evidence.get("branch") != s["branch"] or s["dirty"] or not evidence.get("passed") or not evidence.get("clean"):
+        builtin, custom = validation_commands(root, manifest(root))
+        if not evidence.current(local_evidence(root), s, builtin + custom):
             raise Stop("DONE requires passing validation at current clean commit; checkpoint as REVIEW instead")
     now = utc()
     history = item.get("history") if isinstance(item.get("history"), list) else []
@@ -313,7 +272,7 @@ def checkpoint(root, a):
                  "observed_dirty": s["dirty"], "summary": a.summary, "next": a.next,
                  "handoff": "LOCAL_ONLY_UNTIL_COMMIT_PUSH_REMOTE_VERIFY",
                  "history": history})
-    save_json(root, str(p.relative_to(root)), item)
+    save_json(root, p.relative_to(root).as_posix(), item)
     print(json.dumps(item, indent=2))
     return 0
 
@@ -369,9 +328,12 @@ def evidence_path(root):
 
 def local_evidence(root):
     p = evidence_path(root)
-    if p.is_symlink():
+    if linked(p):
         raise Stop("Unsafe evidence path")
-    return load(p)
+    value = load(p)
+    if value is not None and not isinstance(value, dict):
+        raise Stop("Invalid local validation evidence")
+    return value
 
 
 def configured_checks(m):
@@ -388,13 +350,25 @@ def configured_checks(m):
     return checks
 
 
-def validate(root, a):
-    m = manifest(root)
-    s = state(root)
+def validation_commands(root, m):
     commands = PROFILES[m["profile"]]
     if m["profile"] == "python" and (not (root / "tests").is_dir() or not any((root / "tests").rglob("test*.py"))):
         commands = []
-    custom = configured_checks(m)
+    return commands, configured_checks(m)
+
+
+def write_evidence(root, result):
+    p = evidence_path(root)
+    if linked(p):
+        raise Stop("Unsafe evidence path")
+    atomic(p, (json.dumps(result, indent=2) + "\n").encode(),
+           expected=digest(p.read_bytes()) if p.exists() else None, create=not p.exists())
+
+
+def validate(root, a):
+    m = manifest(root)
+    s = state(root)
+    commands, custom = validation_commands(root, m)
     if custom and a.custom:
         commands = commands + custom
     print(json.dumps({"profile": m["profile"], "commands": commands,
@@ -402,6 +376,9 @@ def validate(root, a):
                       "note": "Execute only trusted project checks; custom checks need --custom --run."}, indent=2))
     if not a.run:
         return 0
+    # Invalidate previous success before an explicit run, including blocked runs.
+    write_evidence(root, {"utc": utc(), "head": s["head"], "branch": s["branch"],
+                          "clean": False, "passed": False, "checks": []})
     if custom and not a.custom:
         print("NOT RUN: configured custom checks need explicit --custom --run after preview.")
         return 2
@@ -414,37 +391,28 @@ def validate(root, a):
         if not exe:
             results.append({"command": command, "status": "NOT RUN", "reason": "tool unavailable"})
             continue
-        try:
-            r = subprocess.run([exe, *command[1:]], cwd=root, timeout=a.timeout,
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                               encoding="utf-8", errors="replace")
-            # Never persist raw test output; print a bounded tail for local debugging.
-            tail = r.stdout[-4000:]
-            if SECRET_TEXT.search(tail):
-                print("[Potential secret omitted from test output]")
-            else:
-                print(tail)
-            empty = command[0] == "python" and "-m" in command and "unittest" in command and re.search(r"Ran\s+0\s+tests?", r.stdout)
-            results.append({"command": command, "status": "PASS" if r.returncode == 0 and not empty else "FAIL",
-                            "exit": r.returncode})
-        except (OSError, subprocess.TimeoutExpired):
-            results.append({"command": command, "status": "FAIL", "reason": "execution failed or timed out"})
+        outcome = run_trusted([str(Path(exe).absolute()), *command[1:]], root, a.timeout)
+        empty = command[0] == "python" and "-m" in command and "unittest" in command and re.search(rb"Ran\s+0\s+tests?", outcome.output)
+        row = {"command": command, "status": "FAIL" if empty else outcome.status,
+               "exit": outcome.exit_code}
+        if outcome.reason or empty:
+            row["reason"] = "empty test suite" if empty else outcome.reason
+        results.append(row)
+        print("Check " + str(len(results)) + ": " + row["status"] +
+              " (raw output withheld; " + str(outcome.captured_bytes) + " bytes captured)")
     after = state(root)
     result = {"utc": utc(), "head": s["head"], "branch": s["branch"],
               "clean": not s["dirty"] and not after["dirty"] and after["head"] == s["head"] and after["branch"] == s["branch"],
-              "passed": all(x["status"] == "PASS" for x in results), "checks": results}
-    p = evidence_path(root)
-    if p.is_symlink():
-        raise Stop("Unsafe evidence path")
-    atomic(p, (json.dumps(result, indent=2) + "\n").encode(),
-           expected=digest(p.read_bytes()) if p.exists() else None, create=not p.exists())
+              "passed": (after["head"] == s["head"] and after["branch"] == s["branch"] and evidence.required_pass(results, commands)), "checks": results}
+    write_evidence(root, result)
     print(json.dumps(result, indent=2))
     return 0 if result["passed"] else 1
 
 
 def release(root):
     m, s, ev = manifest(root), state(root), local_evidence(root)
-    matched = bool(ev and ev.get("passed") and ev.get("clean") and ev.get("head") == s["head"] and ev.get("branch") == s["branch"] and not s["dirty"])
+    builtin, custom = validation_commands(root, m)
+    matched = evidence.current(ev, s, builtin + custom)
     print(json.dumps({"mode": "PREVIEW_ONLY", "profile": m["profile"], "risk": m["risk"],
                       "state": s, "local_validation_current": matched,
                       "release_authorized": False, "production_ready": False,
@@ -631,7 +599,11 @@ def diagnose(root):
         ev = local_evidence(root)
     except Stop:
         ev = None
-    current = bool(ev and ev.get("passed") and ev.get("clean") and ev.get("head") == s["head"] and not s["dirty"])
+    try:
+        builtin, custom = validation_commands(root, m) if m else ([], [])
+        current = evidence.current(ev, s, builtin + custom)
+    except Stop:
+        current = False
     checks.append(check("evidence", "Validation evidence", "PASS" if current else "WARN",
                         "passing at current commit" if current else ("stale or failing" if ev else "never run"),
                         "validate --run", 2))
@@ -1133,6 +1105,8 @@ def build_parser():
     mode = x.add_mutually_exclusive_group()
     mode.add_argument("--preview", action="store_true")
     mode.add_argument("--apply", action="store_true")
+    j = sub.add_parser("journal", help="Inspect interrupted template transaction; explicit acknowledgement after reconciliation")
+    j.add_argument("--acknowledge", metavar="DIGEST")
     sub.add_parser("status", help="Repository, profile and manifest snapshot")
     x = sub.add_parser("doctor", help="Diagnose the project, with a health score and next actions")
     x.add_argument("--min-score", type=int, default=0, metavar="0..100", help="Exit 1 when the score is lower")
@@ -1199,6 +1173,11 @@ def main(argv=None):
             return framework(a)
         if not root.is_dir() or root == KIT or KIT in root.parents or root in KIT.parents or root == root.parent:
             raise Stop("Choose a separate existing application root")
+        if a.cmd == "journal":
+            if a.acknowledge:
+                journal.acknowledge(root, a.acknowledge)
+            print(json.dumps(journal.inspect(root), indent=2))
+            return 0
         if a.cmd in ("init", "adopt"):
             return adopt(root, a)
         if a.cmd == "sync":

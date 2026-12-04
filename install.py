@@ -4,22 +4,22 @@ import argparse
 from pathlib import Path
 import subprocess
 import sys
+from rar_os.core import journal
+from rar_os.core.paths import safe_path, Stop
+from rar_os.core.git import require_branch, state
+from rar import atomic
 
 TEMPLATE = Path(__file__).resolve().parent / 'template'
 
 
 def classify(root, source):
     rel = source.relative_to(TEMPLATE)
-    dest = root / rel
-    for parent in reversed(dest.parents):
-        if parent == root or root in parent.parents:
-            if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
-                return 'UNSAFE', rel, dest
-    if dest.is_symlink() or (dest.exists() and not dest.is_file()):
-        return 'UNSAFE', rel, dest
-    if not dest.exists():
-        return 'CREATE', rel, dest
-    return ('SAME' if dest.read_bytes() == source.read_bytes() else 'CONFLICT'), rel, dest
+    try:
+        dest = safe_path(root, rel)
+        local = journal.current(root, rel.as_posix())
+        return journal.classify(local, journal.digest(source.read_bytes())), rel, dest
+    except Stop:
+        return "UNSAFE", rel, root / rel
 
 
 def git(root, *args):
@@ -35,6 +35,11 @@ def main():
     root = Path(a.target).expanduser().resolve()
     if not root.is_dir() or root == root.parent or root == TEMPLATE.parent or TEMPLATE.parent in root.parents or root in TEMPLATE.parent.parents:
         print('Refusing invalid, central-kit, ancestor, or nested target; use a separate existing project directory.', file=sys.stderr)
+        return 2
+    try:
+        journal.ensure_clear(root)
+    except Stop as exc:
+        print("STOP:", exc)
         return 2
     plan = [classify(root, s) for s in sorted(TEMPLATE.rglob('*')) if s.is_file()]
     for status, rel, _ in plan:
@@ -68,21 +73,25 @@ def main():
     elif (root / '.git').exists() or any(root.iterdir()):
         print('STOP: cannot verify Git worktree. For new projects, use an empty folder or initialize a clean task branch.')
         return 2
-    created = []
     try:
-        for status, rel, dest in plan:
-            if status != 'CREATE':
-                continue
-            if classify(root, TEMPLATE / rel)[0] != 'CREATE':
-                raise RuntimeError(f'Path changed after preview: {rel}')
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            with dest.open('xb') as handle:
-                handle.write((TEMPLATE / rel).read_bytes())
-            created.append(rel.as_posix())
-    except (OSError, RuntimeError) as e:
-        print(f'STOP: {e}. Partial creation possible; inspect these newly created files: {created}. No automatic deletion.')
+        baseline = require_branch(root, clean=True) if probe.returncode == 0 else None
+        writes = [(rel.as_posix(), None, (TEMPLATE / rel).read_bytes())
+                  for status, rel, dest in plan if status == "CREATE"]
+        guards = [(rel.as_posix(), journal.current(root, rel.as_posix())) for status, rel, dest in plan]
+        # Recheck the plan classification, not just the current hashes.
+        for status, rel, _ in plan:
+            if classify(root, TEMPLATE / rel)[0] != status:
+                raise Stop("Template plan changed")
+        def recheck():
+            if baseline is not None and require_branch(root, clean=True) != baseline:
+                raise Stop("Stale Git baseline")
+            if baseline is None and any(root.iterdir()):
+                raise Stop("New target is no longer empty")
+        journal.apply(root, "install", writes, guards, atomic, recheck)
+    except (OSError, RuntimeError, Stop) as e:
+        print(f"STOP: {e}. Preserve interrupted journal; no automatic deletion.")
         return 2
-    print(f'Created {len(created)} missing files. No existing file overwritten. No commit/push performed.')
+    print(f"Created {len(writes)} missing files. No existing file overwritten. No commit/push performed.")
     if count('CONFLICT'):
         print('INCOMPLETE: merge remaining instruction differences manually; do not replace live project state.')
         return 2

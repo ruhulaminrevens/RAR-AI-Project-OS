@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RAR approval v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "approval_id",
+    "plan_digest",
+    "repository",
+    "expected_head",
+    "environment_id",
+    "environment_kind",
+    "actor",
+    "source",
+    "issued_utc",
+    "expires_utc",
+    "permitted_action",
+    "scope",
+    "grants"
+  ],
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1
+    },
+    "approval_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "maxLength": 64,
+      "minLength": 1
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "maxLength": 64,
+      "minLength": 1
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$",
+      "maxLength": 140,
+      "minLength": 1
+    },
+    "expected_head": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "maxLength": 40,
+      "minLength": 1
+    },
+    "environment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "maxLength": 64,
+      "minLength": 1
+    },
+    "environment_kind": {
+      "type": "string",
+      "enum": [
+        "local-fixture",
+        "ci",
+        "staging",
+        "production"
+      ]
+    },
+    "actor": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "maxLength": 64,
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "owner",
+        "host",
+        "ci"
+      ]
+    },
+    "issued_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "maxLength": 20,
+      "minLength": 1
+    },
+    "expires_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "maxLength": 20,
+      "minLength": 1
+    },
+    "permitted_action": {
+      "type": "string",
+      "enum": [
+        "inspect",
+        "test",
+        "security",
+        "benchmark",
+        "build",
+        "stage",
+        "deploy",
+        "migrate",
+        "recover",
+        "install",
+        "publish"
+      ]
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:\\.|[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*)$",
+        "maxLength": 512,
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "local-execution",
+          "external-write",
+          "production",
+          "dependency-install",
+          "migration",
+          "recovery",
+          "release"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 7
+    }
+  }
+}
