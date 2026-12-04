@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "target": "3.0.0",
+  "status": "BLOCKED",
+  "blockers": [
+    "T360-P0-01-independent-review",
+    "T360-P0-02-python-node-scratch-to-stage",
+    "T360-P0-03-manual-visual-review",
+    "T360-P0-04-final-release-authorization"
+  ],
+  "release_authorized": false
+}

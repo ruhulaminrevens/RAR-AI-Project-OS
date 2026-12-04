@@ -83,3 +83,21 @@ jobs:
         env:
           RAR_SAST_SMOKE: '1'
         run: python -m unittest discover -s tests -p test_phase3_audit.py -v
+  candidate-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Verify reproducible committed source archive and extracted kit
+        run: python -m rar_os.services.release_candidate --out "$RUNNER_TEMP/rar-candidate"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rar-os-reviewed-source-candidate
+          path: ${{ runner.temp }}/rar-candidate/
+          if-no-files-found: error
+          retention-days: 14

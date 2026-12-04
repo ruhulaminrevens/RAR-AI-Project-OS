@@ -12,6 +12,7 @@ import threading
 from pathlib import Path
 import uuid
 from ..core.paths import Stop, safe_path
+from ..core.git import require_branch
 from . import artifacts, promotion
 
 MARKER="RAR-LOCAL-STAGE.json"
@@ -156,6 +157,7 @@ def http_smoke(dest, sha):
 
 
 def plan(root,kit,target,raw,sha,rollback=False):
+    baseline=require_branch(root,clean=True)
     dest=artifacts.external_path(target,root,kit)
     marker,ptr,h=observed(dest)
     if marker["source_root"]!=str(root.resolve()):
@@ -181,16 +183,47 @@ def plan(root,kit,target,raw,sha,rollback=False):
     body={"status":"PREVIEW","operation":"rollback" if rollback else "stage",
           "target":str(dest),"environment_id":marker["id"],"pointer_sha256":h,
           "before":ptr,"artifact_sha256":candidate,"version":m["version"],
-          "source_head":m["head"],"gate":gate,"production":False}
+          "source_head":m["head"],"reviewed_head":baseline["head"],"reviewed_branch":baseline["branch"],"gate":gate,"production":False}
     body["plan_digest"]=artifacts.fingerprint(body)
     return body,dest
 
 
-def apply(root,kit,target,raw,sha,rollback,expected,writer):
+def recovery_guard(dest, pending=None):
+    """No legacy mutation bypass of an unresolved incident receipt.
+
+    Internal recovery call may consume its exact PENDING receipt while the
+    recovery lock exists. This is not authenticated distributed authorization.
+    """
+    lock_exists=safe_path(dest,"recovery.lock").exists()
+    if lock_exists != (pending is not None):
+        raise Stop("Recovery active/interrupted; inspect before mutation")
+    matched=False
+    with os.scandir(dest) as entries:
+        for i,entry in enumerate(entries):
+            if i>=256:
+                raise Stop("Stage recovery inventory exceeds review bound")
+            name=entry.name
+            if not name.startswith("recovery-") or not name.endswith(".json"):
+                continue
+            value,h=read_json(dest,name)
+            if not isinstance(value,dict):
+                raise Stop("Invalid recovery receipt")
+            if value.get("status")=="ROLLED_BACK":
+                continue
+            if pending==(name,h) and value.get("status")=="PENDING":
+                matched=True
+                continue
+            raise Stop("Unresolved recovery receipt; reconcile manually")
+    if pending is not None and not matched:
+        raise Stop("Exact pending recovery receipt required")
+
+
+def apply(root,kit,target,raw,sha,rollback,expected,writer,*,pending_recovery=None):
     p,dest=plan(root,kit,target,raw,sha,rollback)
     if expected!=p["plan_digest"]:
         raise Stop("Exact staging or rollback preview digest required")
     with lock(dest):
+        recovery_guard(dest,pending_recovery)
         latest,_=plan(root,kit,target,raw,sha,rollback)
         if latest!=p:
             raise Stop("Staging state changed")
@@ -212,6 +245,9 @@ def apply(root,kit,target,raw,sha,rollback,expected,writer):
         if not http_smoke(dest,candidate):
             raise Stop("Local HTTP smoke failed")
         slot(dest,candidate)
+        recovery_guard(dest,pending_recovery)
+        if require_branch(root,clean=True)["head"]!=p["reviewed_head"] or require_branch(root,clean=True)["branch"]!=p["reviewed_branch"]:
+            raise Stop("Reviewed source changed during staging")
         before=p["before"]
         writer(safe_path(dest,POINTER),artifacts.encode({"active":candidate,"previous":before["active"]}),
                expected=p["pointer_sha256"])

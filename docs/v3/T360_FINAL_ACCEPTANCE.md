@@ -1,0 +1,28 @@
+# T360 final acceptance — release BLOCKED
+
+Reviewed baseline a770044f509446caac4138ea7fa8321ae51c7b82; Phase 5 PR #16 merged after 12/12 CI, 203 tree entries identical. This is a second-pass technical review by the implementing assistant, NOT independent human/security approval or exhaustive line-by-line penetration test.
+
+## Hard gates and findings
+
+| ID | Priority | Finding / acceptance | State |
+|---|---|---|---|
+| T360-F01 | P0 | VERSION push could publish without independent release approval | Proposed fix: manual-only held workflow, read-only token, exact SHA check and no publication path; test required |
+| T360-F02 | P0 | Legacy stage mutations could bypass unresolved recovery receipts; rollback preview not bound to current source | Proposed fix: shared guard at mutation, exact PENDING receipt for internal recovery, clean source binding and recheck; test required |
+| T360-P0-01 | P0 | Independent review and owner final release authorization | BLOCKED: no independent reviewer sign-off; owner explicitly prohibited release while mandatory gates remain |
+| T360-P0-02 | P0 release gate | Roadmap requires Python/static/Node scratch-to-isolated-stage; only static has actual staging | BLOCKED: Python/Node native tests pass but full scratch-to-stage not implemented |
+| T360-P0-03 | P0 release gate | Manual visual/a11y review of Command Center and baseline screenshots | NOT_RUN: automated Chromium passes do not substitute |
+| T360-P0-04 | P0 | Final release approval, final released artifact and rollback | BLOCKED: no approved release or signed attestation |
+| G01 | P0 governance | main protection disabled, required checks off; manual gate documented ADR 0002 | UNENFORCED; keep private and exact-head manual merge |
+| T340/G20 | P1 | Dependency lock/SBOM, signed provenance | Deferred; unsigned source archive inventory, pinned direct tools only |
+| T301/T303 | boundary | Runner is trusted code, not verified hostile-code sandbox; host auth/isolation callbacks mocked | Limited; prohibit untrusted/production execution |
+| T321/T331 | boundary | Secret/PII heuristics and scoped SAST; live dependency audit absent | Limited; no full security claim |
+| T322/T351 | boundary | Local claims/receipts not distributed or crash durable | Limited; manual recovery |
+| T334/T353 | P1 | Actual specialized integrations and real application pilots | Deferred; see capability matrix |
+
+## Acceptance evidence
+
+Phase 0–5 exact PR links: #11 (core), #12 (discovery), #13 (orchestration), #14 (quality), #15 (artifact/stage), #16 (reliability). Each merged after successful exact-head CI and tree verification. Latest baseline Windows 3.11: 132 discovered, 127 passed, 5 skipped; dedicated browser/PHP/Bandit passed. Candidate job must compare git archive bytes to exact regular committed blobs, verify deterministic archive twice, test extracted CLI and actual four representative pilots. Candidate artifact is not published v3.0; VERSION remains 2.4.0. Actual final CI result recorded separately in PR checkpoint. No false gate PASS based on docs alone.
+
+## Release decision
+
+BLOCKED. Do not publish/tag/bump version until open mandatory gates resolved and independent reviewer + owner explicitly approve exact final head. Release workflow is intentionally held (no write token or publish path) pending separate reviewed restoration. Do not dispatch expecting publication. Scope narrowed to trusted local workflows; no real app data/deployment. [Upgrade guide](MIGRATION_GUIDE.md), [capabilities](SUPPORTED_CAPABILITIES.md), [machine-readable hold](RELEASE_GATE.json).

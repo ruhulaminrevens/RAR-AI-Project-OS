@@ -2,6 +2,12 @@
 
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
+## [Unreleased] — v3.0 candidate (release held)
+- Integrated Phase 0–5: contracts, bounded trusted runner, journal, discovery, create-only scaffolds, additive onboarding, routing, context, local claims and manual AI packets.
+- Added limited native quality/security/visual/benchmark adapters, static artifact/staging/rollback, disposable SQLite restore, local health/recovery and offline Command Center.
+- T360 hardening: common recovery guard and exact source-bound rollback; candidate archive reproducibility and extracted-kit smoke; release workflow held with no write permission pending independent review and mandatory gates.
+- No new stable version or release published; see [acceptance and blockers](docs/v3/T360_FINAL_ACCEPTANCE.md).
+
 ## [2.4.0] — 2026-12-04 · UI Engineering & Visual QA
 ### Added
 - Design Guide section 6: eight-stage UI engineering pipeline, project profiles, interaction/motion rules and visual evidence contract.

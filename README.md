@@ -67,7 +67,22 @@
 > [!IMPORTANT]
 > **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
-> **v3.0 engineering roadmap (proposed):** [Master Blueprint, Repository Gap Analysis, Master Architecture and Implementation Roadmap](docs/v3/README.md). This is the next implementation plan, not a released v3.0 feature set.
+> **Development branch / main status:** Phase 0–5 scoped implementation is integrated. Stable published release remains v2.4.0. T360 is a release acceptance review, not a released v3.0. Publication is held pending mandatory gates. See [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), and [upgrade guide](docs/v3/MIGRATION_GUIDE.md).
+
+### Development workflow (unreleased)
+
+| Goal | Command (after `python rar.py --root PROJECT`) |
+|---|---|
+| Discover workspace | `discover` |
+| New project | `scaffold --profile python --target EMPTY_DIR` |
+| Existing project | `adopt --profile python`, review, then `--apply` |
+| Optional manifest upgrade | `migrate`, review digest, then `--apply --digest DIGEST` |
+| Route / transfer work | `route --task "fix UI" --profile static-web`, `packet --ai claude --task "fix UI" --profile static-web` |
+| Test and review | `quality --profile static-web`, `security`, optional `security-audit` |
+| Local packaging / staging | `build-artifact`, `release-plan`, `stage-init`, `stage`, `stage-rollback` |
+| Recovery and health | `observe`, `recover`, `command-center` |
+
+All new write actions require their documented preview and explicit apply; native checks run only trusted reviewed code. No automatic external provider, production deployment or financial replay. Context filtering is heuristic, not DLP. Local claims are not distributed. [Operations guides](docs/v3/README.md) document supported scope and examples.
 
 <a id="quick-start"></a>
 ## ⚡ Quick Start
