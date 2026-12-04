@@ -1,0 +1,46 @@
+"""Contract-bound local execution API. No public CLI dispatch in Phase 0."""
+from datetime import datetime, timezone
+from pathlib import Path
+from .contracts import check_approval_binding, canonical_plan_digest
+from .git import require_branch, repository
+from .paths import Stop, safe_path
+from .runner import run_trusted
+
+
+def execute_reviewed(root, plan, approval, *, authorize, environment_id,
+                     executable, isolation_verified):
+    """Trusted host integration boundary, not an authority source.
+
+    The host MUST authenticate the approval, consume/reject replay, attest the
+    actual fixture and network/filesystem isolation, and resolve the reviewed
+    executable. JSON booleans or caller-supplied approval records are not proof.
+    Only local fixture tests/inspection/benchmarks are accepted here.
+    """
+    root = Path(root).resolve()
+    observed = require_branch(root, clean=True)
+    if plan.get("action") not in {"test", "inspect", "benchmark"}:
+        raise Stop("Action not supported by local runner")
+    check_approval_binding(plan, approval, repository=repository(root),
+                           head=observed["head"], environment_id=environment_id,
+                           environment_kind="local-fixture", now=datetime.now(timezone.utc))
+    fingerprint = canonical_plan_digest(plan)
+    if not callable(authorize) or authorize(fingerprint, approval) is not True:
+        raise Stop("Host approval unavailable")
+    if not callable(isolation_verified) or isolation_verified(fingerprint) is not True:
+        raise Stop("Host isolation unavailable")
+    cwd = safe_path(root, plan["cwd"], directory=True)
+    if not cwd.is_dir():
+        raise Stop("Working directory missing")
+    for rel in plan["scope"]:
+        p = root / rel
+        safe_path(root, rel, directory=p.is_dir())
+    exe = Path(executable)
+    if not exe.is_absolute() or not exe.is_file() or exe.stem.casefold() != Path(plan["argv"][0]).stem.casefold():
+        raise Stop("Reviewed executable mismatch")
+    if require_branch(root, clean=True) != observed or canonical_plan_digest(plan) != fingerprint:
+        raise Stop("Stale plan")
+    result = run_trusted([str(exe), *plan["argv"][1:]], cwd,
+                         plan["timeout_seconds"], plan["output_bytes"])
+    if require_branch(root, clean=True) != observed:
+        raise Stop("Worktree changed during execution; evidence invalid")
+    return result
