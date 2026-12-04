@@ -4,6 +4,7 @@ No user DB path, SQL input, credentials or external connection accepted.
 """
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 import tempfile
 from ..core.paths import Stop
 from .artifacts import fingerprint
@@ -31,12 +32,12 @@ def run(expected):
         raise Stop("Exact migration rehearsal preview required")
     with tempfile.TemporaryDirectory(prefix="rar-db-fixture-") as tmp:
         root=Path(tmp)
-        with sqlite3.connect(root/"source.db") as source:
+        with closing(sqlite3.connect(root/"source.db")) as source:
             source.execute("CREATE TABLE ledger (id TEXT PRIMARY KEY, debit INTEGER NOT NULL, credit INTEGER NOT NULL)")
             source.executemany("INSERT INTO ledger VALUES (?,?,?)",[("a",100,0),("b",0,100)])
             source.commit()
             before=snapshot(source)
-            with sqlite3.connect(root/"backup.db") as backup:
+            with closing(sqlite3.connect(root/"backup.db")) as backup:
                 source.backup(backup)
                 backup_ok=snapshot(backup)==before
                 if not backup_ok:
@@ -47,14 +48,9 @@ def run(expected):
                 migration_ok=(after["rows"]==before["rows"] and after["integrity"]=="ok" and
                               len(after["schema"])==len(before["schema"])+1 and after["schema"][-1][1]=="note")
                 balance=sum(r[1]-r[2] for r in after["rows"])==0
-                with sqlite3.connect(root/"restored.db") as restored:
+                with closing(sqlite3.connect(root/"restored.db")) as restored:
                     backup.backup(restored)
                     restore_ok=snapshot(restored)==before
-        # sqlite connection context manager commits but does not close.
-        # Explicit close before temporary directory removal (Windows).
-        source.close()
-        backup.close()
-        restored.close()
     checks={"backup":backup_ok,"migration":migration_ok,"balance":balance,"restore":restore_ok}
     return {**p,"status":"PASS" if all(checks.values()) else "FAIL","results":checks,
             "note":"SQLite synthetic fixture only; no actual project database, Supabase, Tally or live rollback."}

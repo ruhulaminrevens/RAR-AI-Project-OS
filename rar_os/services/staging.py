@@ -5,6 +5,7 @@ Trusted single-writer directory; advisory lock, no hostile filesystem guarantee.
 """
 import contextlib
 import json
+import os
 from pathlib import Path
 import uuid
 from ..core.paths import Stop, safe_path
@@ -89,6 +90,20 @@ def slot(dest,sha):
         p=safe_path(folder,rel)
         if not p.is_file() or p.stat().st_size!=len(data) or p.read_bytes()!=data:
             raise Stop("Stage slot integrity failed")
+    expected = {"artifact.zip", *files}
+    seen = set()
+    for base, dirs, names in os.walk(folder, followlinks=False):
+        for name in dirs:
+            safe_path(folder, (Path(base)/name).relative_to(folder), directory=True)
+        for name in names:
+            rel = (Path(base)/name).relative_to(folder).as_posix()
+            if rel not in expected:
+                raise Stop("Unexpected stage slot file")
+            seen.add(rel)
+        if len(seen)>len(expected):
+            raise Stop("Unexpected stage slot inventory")
+    if seen!=expected:
+        raise Stop("Incomplete slot inventory")
     if not artifacts.static_smoke(files):
         raise Stop("Stage slot smoke failed")
     return manifest

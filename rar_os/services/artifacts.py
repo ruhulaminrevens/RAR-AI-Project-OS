@@ -90,6 +90,8 @@ def validate_files(files):
             raise Stop("Static fixture must be UTF-8 text") from None
         if "\0" in body or SECRET.search(body) or sensitive(body):
             raise Stop("Potential sensitive content; review separately")
+    if any("/".join(n.split("/")[:i]) in names for n in names for i in range(1,len(n.split("/")))):
+        raise Stop("File/directory collision")
     if sum(map(len, files.values())) > MAX_TOTAL:
         raise Stop("Artifact total size exceeds limit")
 

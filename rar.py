@@ -2,7 +2,7 @@
 """RAR AI Project OS: local, explicit, dependency-free engineering workflow.
 
 Same project, any AI, any device. The CLI previews before it writes, never
-commits, pushes, merges or deploys, and keeps the Git repository as the
+commits, pushes, merges or deploys to external environments, and keeps the Git repository as the
 single source of truth.
 """
 import argparse
@@ -1074,7 +1074,7 @@ def report(root, a):
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="rar.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Guide: docs/HYBRID_PLATFORM.md · Every write command previews first and never commits, pushes or deploys.")
+        epilog="Guide: docs/HYBRID_PLATFORM.md · Every write command previews first and never commits, pushes or deploys externally.")
     parser.add_argument("--version", action="version", version="RAR AI Project OS " + VERSION)
     parser.add_argument("--root", default=".", help="Existing project root")
     parser.add_argument("--format", choices=("auto", "json", "pretty"), default="auto",
