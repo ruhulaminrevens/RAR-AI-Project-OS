@@ -1,0 +1,5 @@
+# T300 contract schemas
+
+Draft 2020-12 JSON Schema shapes for execution plan, claimed approval and result, schema 1. Strict required fields and no extra fields. The stdlib helper in rar_os/core/contracts.py implements only this bundled subset and additional semantic checks. JSON Schema alone does not verify filesystem paths, time validity, required grants, identity bindings, actor authenticity or execution. The canonical digest is computed from the complete validated plan; it is not a self-referential field. A change to argv, scope, target, grants or budget changes the digest. Approvals are exact-scope, max 24 hours, and checked against caller-observed identity and UTC time. No automatic execution is connected to these helpers. Never include credentials in records. T301/T303 must establish trusted observations, environment isolation, approval verification, revocation/replay prevention and artifact checks.
+
+Schema 1 here is independent of the existing project.json schema 1. Existing manifests and CLI are unchanged.

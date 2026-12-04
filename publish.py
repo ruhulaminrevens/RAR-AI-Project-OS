@@ -33,7 +33,7 @@ def main():
             print('STOP: already inside a Git repository. Use a fresh extracted kit. Do not retry blindly after partial publication.')
             return 2
         expected = {'README.md','.gitignore','install.py','publish.py','template','tests'}
-        optional = {'rar.py', 'docs', '.github', 'VERSION', 'CHANGELOG.md'}
+        optional = {'rar.py', 'docs', '.github', 'VERSION', 'CHANGELOG.md', 'rar_os', 'schemas'}
         expected.update(name for name in optional if (ROOT/name).exists())
         unexpected = {p.name for p in ROOT.iterdir()} - expected - {'__pycache__'}
         if unexpected:

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RAR plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "plan_id",
+    "repository",
+    "expected_head",
+    "task_id",
+    "adapter",
+    "adapter_version",
+    "action",
+    "cwd",
+    "argv",
+    "scope",
+    "environment",
+    "timeout_seconds",
+    "output_bytes",
+    "required_approvals"
+  ],
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "maxLength": 64,
+      "minLength": 1
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$",
+      "maxLength": 140,
+      "minLength": 1
+    },
+    "expected_head": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "maxLength": 40,
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "maxLength": 64,
+      "minLength": 1
+    },
+    "adapter": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "maxLength": 64,
+      "minLength": 1
+    },
+    "adapter_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "maxLength": 32,
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "inspect",
+        "test",
+        "security",
+        "benchmark",
+        "build",
+        "stage",
+        "deploy",
+        "migrate",
+        "recover",
+        "install",
+        "publish"
+      ]
+    },
+    "cwd": {
+      "type": "string",
+      "pattern": "^(?:\\.|[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*)$",
+      "maxLength": 512,
+      "minLength": 1
+    },
+    "argv": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:\\.|[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*)$",
+        "maxLength": 512,
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "network",
+        "permissions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "maxLength": 64,
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "local-fixture",
+            "ci",
+            "staging",
+            "production"
+          ]
+        },
+        "network": {
+          "type": "string",
+          "enum": [
+            "deny",
+            "allowlisted"
+          ]
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "minItems": 0,
+          "maxItems": 16
+        }
+      }
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 900
+    },
+    "output_bytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 1048576
+    },
+    "required_approvals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "local-execution",
+          "external-write",
+          "production",
+          "dependency-install",
+          "migration",
+          "recovery",
+          "release"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 7
+    }
+  }
+}

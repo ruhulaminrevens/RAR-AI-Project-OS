@@ -1,0 +1,114 @@
+{
+  "commands": [
+    "init",
+    "adopt",
+    "sync",
+    "status",
+    "doctor",
+    "health",
+    "scan",
+    "resume",
+    "handover",
+    "release",
+    "context",
+    "prompt",
+    "task-start",
+    "checkpoint",
+    "tasks",
+    "validate",
+    "portfolio",
+    "report",
+    "skills",
+    "framework"
+  ],
+  "global_flags": [
+    "--help",
+    "--version",
+    "--root",
+    "--format"
+  ],
+  "options": {
+    "init": [
+      "--profile",
+      "--risk",
+      "--apply"
+    ],
+    "adopt": [
+      "--profile",
+      "--risk",
+      "--apply"
+    ],
+    "sync": [
+      "--preview",
+      "--apply"
+    ],
+    "doctor": [
+      "--min-score"
+    ],
+    "health": [
+      "--min-score"
+    ],
+    "context": [
+      "--file",
+      "--limit"
+    ],
+    "prompt": [
+      "--ai",
+      "--mode",
+      "--lang",
+      "--file",
+      "--limit",
+      "--out"
+    ],
+    "task-start": [
+      "--id",
+      "--goal",
+      "--acceptance",
+      "--scope",
+      "--owner"
+    ],
+    "checkpoint": [
+      "--summary",
+      "--next",
+      "--state"
+    ],
+    "tasks": [
+      "--id"
+    ],
+    "validate": [
+      "--run",
+      "--custom",
+      "--timeout"
+    ],
+    "portfolio": [
+      "--register",
+      "--html"
+    ],
+    "report": [
+      "--html"
+    ],
+    "skills": [
+      "--name",
+      "--sources",
+      "--category"
+    ],
+    "framework": [
+      "--section",
+      "--domain"
+    ]
+  },
+  "profiles": [
+    "generic",
+    "python",
+    "php",
+    "wordpress",
+    "flutter",
+    "node",
+    "supabase-pwa",
+    "financial-tally",
+    "static-web",
+    "excel-mis"
+  ],
+  "roles": 13,
+  "domains": 20
+}
