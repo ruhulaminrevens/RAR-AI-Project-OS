@@ -53,6 +53,7 @@ from rar_os.core import journal, evidence
 from rar_os.core.runner import run_trusted
 from rar_os.services import discovery, scaffold, onboarding, routing, coordination, bridge
 from rar_os.services import context as secure_context
+from rar_os.services import quality, security, benchmark, pilots, visual
 
 
 def utc():
@@ -1110,6 +1111,28 @@ def build_parser():
         x = sub.add_parser(name, help=text)
         if name != "release":
             x.add_argument("--verify-remote", action="store_true", help="Explicit read-only GitHub remote check")
+    x = sub.add_parser("quality", help="Preview or run limited stack-specific checks")
+    x.add_argument("--profile", choices=PROFILES, required=True)
+    x.add_argument("--unit", default=".")
+    x.add_argument("--run", action="store_true")
+    x.add_argument("--digest")
+    x.add_argument("--timeout", type=int, default=120)
+    sub.add_parser("security", help="Read-only scoped security heuristic scan")
+    x = sub.add_parser("benchmark", help="Measure synthetic workload; compare approved baseline")
+    x.add_argument("--run", action="store_true")
+    x.add_argument("--size", type=int, default=10000)
+    x.add_argument("--repeats", type=int, default=5)
+    x.add_argument("--baseline")
+    x.add_argument("--baseline-digest")
+    x.add_argument("--threshold", type=float)
+    x = sub.add_parser("visual-regression", help="Optional synthetic HTML screenshot hash comparison")
+    x.add_argument("--fixture", required=True)
+    x.add_argument("--run", action="store_true")
+    x.add_argument("--baseline")
+    x.add_argument("--baseline-digest")
+    x = sub.add_parser("reconcile-fixture", help="Synthetic finance/MIS reconciliation, no live data")
+    x.add_argument("--file", required=True)
+    x.add_argument("--run", action="store_true")
     x = sub.add_parser("route", help="Select existing roles and domains without executing agents")
     x.add_argument("--task", required=True)
     x.add_argument("--kind", choices=routing.KINDS)
@@ -1222,6 +1245,46 @@ def main(argv=None):
             r = scan(root)
             emit(r, render_scan)
             return 1 if r["high"] else 0
+        if a.cmd == "quality":
+            if not 1 <= a.timeout <= 900:
+                raise Stop("Timeout must be 1..900 seconds")
+            quality_result = quality.execute(root, a.profile, a.unit, a.digest, a.timeout) if a.run else quality.plan(root, a.profile, a.unit)
+            print(json.dumps(quality_result, indent=2))
+            return 0 if quality_result["status"] in {"PASS", "PREVIEW"} else 1 if quality_result["status"] == "FAIL" else 2
+        if a.cmd == "security":
+            security_result = security.scan(root)
+            print(json.dumps(security_result, indent=2))
+            return 1 if security_result["status"] == "FAIL" else 2 if security_result["status"] == "REVIEW" else 0
+        if a.cmd in ("benchmark", "visual-regression", "reconcile-fixture"):
+            if not a.run:
+                print(json.dumps({"status": "NOT_RUN", "note": "Explicit --run on trusted synthetic fixture only"}))
+                return 2
+            if a.cmd == "reconcile-fixture":
+                raw = quality.read(root, a.file)
+                if raw is None:
+                    raise Stop("Fixture missing")
+                pilot_result = pilots.reconcile(json.loads(raw))
+            else:
+                before = None
+                if a.baseline:
+                    raw = quality.read(root, a.baseline)
+                    if raw is None or digest(raw) != a.baseline_digest:
+                        raise Stop("Exact reviewed baseline digest required")
+                    before = json.loads(raw)
+                if a.cmd == "benchmark":
+                    if before is not None and a.threshold is None:
+                        raise Stop("Explicit comparison threshold required")
+                    pilot_result = benchmark.measure(a.size, a.repeats)
+                    if before is not None:
+                        pilot_result["comparison"] = benchmark.compare(before, pilot_result, a.threshold)
+                        pilot_result["status"] = pilot_result["comparison"]["status"]
+                else:
+                    pilot_result = visual.capture(root, a.fixture)
+                    if before is not None:
+                        pilot_result["comparison"] = visual.compare(before, pilot_result)
+                        pilot_result["status"] = pilot_result["comparison"]["status"]
+            print(json.dumps(pilot_result, indent=2))
+            return 0 if pilot_result["status"] == "PASS" else 1 if pilot_result["status"] == "FAIL" else 2
         if a.cmd in ("route", "packet"):
             if secure_context.sensitive(a.task):
                 raise Stop("Potential sensitive task description")
