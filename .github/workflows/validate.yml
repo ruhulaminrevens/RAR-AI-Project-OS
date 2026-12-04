@@ -50,6 +50,7 @@ jobs:
           python -m unittest discover -s tests -p test_visual_qa.py -v
           python -m unittest discover -s tests -p test_phase1_browser.py -v
           python -m unittest discover -s tests -p test_phase3_browser.py -v
+          python -m unittest discover -s tests -p test_phase5_browser.py -v
   php-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -64,7 +65,9 @@ jobs:
       - name: Required actual PHP lint and test
         env:
           RAR_PHP_SMOKE: '1'
-        run: python -m unittest discover -s tests -p test_phase3.py -v
+        run: |
+          python -m unittest discover -s tests -p test_phase3.py -v
+          python -m unittest discover -s tests -p test_phase5_pilots.py -v
   sast-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
