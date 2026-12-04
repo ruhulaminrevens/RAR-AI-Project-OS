@@ -1301,13 +1301,16 @@ def main(argv=None):
                 required = built + custom
                 ev_path = evidence_path(root)
             except (Stop, OSError, ValueError):
-                pass
+                if not (root / META / "project.json").exists():
+                    required = []
             snapshot = observability.snapshot(root, KIT, required=required, evidence_path=ev_path,
                                               stage=a.stage_target, port=a.port, timeout=a.timeout, max_age=a.max_age)
             if a.cmd == "observe":
                 print(json.dumps(snapshot, indent=2))
                 return 1 if any(c["status"] == "FAIL" for c in snapshot["checks"]) else 2 if any(c["status"] in {"STALE", "UNAVAILABLE", "REVIEW"} for c in snapshot["checks"]) else 0
-            center_result = command_center.export(root, KIT, snapshot, a.out, a.apply, a.digest, atomic)
+            center_result = command_center.export(root, KIT, snapshot, a.out, a.apply, a.digest, atomic,
+                                                  options={"stage": a.stage_target, "port": a.port,
+                                                           "timeout": a.timeout, "max_age": a.max_age})
             print(json.dumps(center_result, indent=2))
             return 0
         if a.cmd == "recover":

@@ -64,7 +64,7 @@ def render(snapshot):
 <section id="limitations" tabindex="-1"><h2>Limitations & next actions</h2><p>{esc(snapshot["note"])}</p><p>No background monitoring, external telemetry or deployment. Review unavailable, stale and failed checks before further work. Refresh by running the command again.</p></section></main></div><script>{JS}</script></body></html>"""
 
 
-def export(root,kit,snapshot,out,apply,expected,writer):
+def export(root,kit,snapshot,out,apply,expected,writer,*,options):
     dest=artifacts.external_path(out,root,kit)
     if dest.exists() or dest.suffix.lower()!=".html":
         from ..core.paths import Stop
@@ -72,7 +72,8 @@ def export(root,kit,snapshot,out,apply,expected,writer):
     # Snapshot timestamps are observations, not stable preview identity. Bind
     # output and source head; collect fresh snapshot at explicitly approved apply.
     body={"status":"PREVIEW","output":str(dest),"head":snapshot["head"],
-          "operation":"fresh-local-command-center","scope":"sanitized probe snapshot"}
+          "source_root":str(root.resolve()),"source_identity":snapshot["source_identity"],
+          "probe_options":options,"operation":"fresh-local-command-center","scope":"sanitized probe snapshot"}
     body["plan_digest"]=artifacts.fingerprint(body)
     if apply:
         if not snapshot["head"] or expected!=body["plan_digest"]:

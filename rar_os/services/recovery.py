@@ -1,6 +1,7 @@
 """Scoped local incident rollback, durable-ish duplicate receipt, no financial replay."""
 import contextlib
 import re
+import os
 from ..core.git import require_branch
 from ..core.paths import Stop, safe_path
 from . import artifacts, staging, migration
@@ -32,6 +33,17 @@ def plan(root,kit,kind,incident,target=None):
         receipt=safe_path(dest,"recovery-"+incident.casefold()+".json")
         if receipt.exists():
             raise Stop("Incident already attempted; reconcile receipt before any new recovery")
+        # Fail closed on unresolved prior receipts, including different IDs.
+        count=0
+        with os.scandir(dest) as entries:
+            for entry in entries:
+                count+=1
+                if count>256:
+                    raise Stop("Stage recovery inventory exceeds review bound")
+                if entry.name.startswith("recovery-") and entry.name.endswith(".json"):
+                    prior,_=staging.read_json(dest,entry.name)
+                    if not isinstance(prior,dict) or prior.get("status")!="ROLLED_BACK":
+                        raise Stop("Unresolved prior recovery receipt; reconcile manually")
         body.update(stage=stage,runbook=["Check previous artifact integrity","Verify loopback smoke","Switch pointer only after checks",
                                        "Inspect receipt and active pointer on interruption"])
     body["plan_digest"]=artifacts.fingerprint(body)
@@ -59,7 +71,10 @@ def execute(root,kit,kind,incident,target,expected,writer):
     if expected!=p["plan_digest"]:
         raise Stop("Exact recovery preview digest required")
     if kind=="restore-drill":
-        result=migration.run(p["drill"]["plan_digest"])
+        try:
+            result=migration.run(p["drill"]["plan_digest"])
+        except (Stop,OSError,ValueError):
+            return {**p,"status":"FAILED","note":"Disposable restore drill failed; review locally"}
         return {**p,"status":result["status"],"results":result["results"],
                 "note":"Disposable isolated drill; no persistent mutation or financial replay"}
     dest=artifacts.external_path(target,root,kit)

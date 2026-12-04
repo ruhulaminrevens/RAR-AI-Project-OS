@@ -36,6 +36,8 @@ def loopback(port, timeout):
 
 
 def validation(root, observed, required, path, max_age, now):
+    if required is None:
+        return row("validation","UNAVAILABLE","Manifest or required check configuration unavailable")
     if not required:
         return row("validation","NOT_CONFIGURED","No required local checks configured")
     if path is None or not path.exists():
@@ -115,6 +117,7 @@ def snapshot(root, kit, *, required=None, evidence_path=None, stage=None,
         except (Stop,OSError):
             checks=[row(x["name"],"UNAVAILABLE","Source identity unavailable after observation") if x["name"] in ("git","validation") else x for x in checks]
     return {"schema":1,"observed_utc":now.isoformat(),"max_age_seconds":max_age,
-            "head":observed["head"] if observed else None,"checks":checks,
+            "head":observed["head"] if observed else None,
+            "source_identity":artifacts.fingerprint(observed) if observed else None,"checks":checks,
             "mode":"POINT_IN_TIME","continuous_monitoring":False,
             "note":"Local evidence only, not signed attestation, production readiness or an uptime SLA."}
