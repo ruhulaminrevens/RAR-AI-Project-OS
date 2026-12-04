@@ -89,7 +89,7 @@ def inspect(root):
         raise Stop("Oversized journal; review manually")
     try:
         obj = json.loads(raw)
-        if obj["schema"] != 1 or obj["operation"] not in {"install", "adopt", "sync"}:
+        if obj["schema"] != 1 or obj["operation"] not in {"install", "adopt", "sync", "scaffold", "migrate"}:
             raise ValueError()
         rows = obj["entries"]
         if not isinstance(rows, list) or not 1 <= len(rows) <= 1000:
