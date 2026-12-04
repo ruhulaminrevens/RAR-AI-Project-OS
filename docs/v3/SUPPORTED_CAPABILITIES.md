@@ -15,3 +15,5 @@ Evidence baseline: merged Phase 5 a770044f509446caac4138ea7fa8321ae51c7b82; Phas
 | AI providers | manual local packets for ChatGPT, Claude, Gemini, DeepSeek, Codex | local export fixtures | external API execution/auth not run |
 
 Security: tracked heuristic coverage and actual Bandit synthetic fixtures; no comprehensive DLP/SAST/dependency certification. Native npm audit requires explicit network consent, not tested live. Browser checks: automated synthetic and Command Center interaction, manual screenshot/a11y review pending. Observability: point-in-time local, not a scheduler, telemetry service or uptime SLA. Remote verification transport mocked; local claims and recovery receipts advisory. No signed provenance, verified host sandbox or production authorization. Exact stable version remains 2.4.0.
+
+R1 stacked development: exact trusted Python/Node starter native-stage adapters added, disposable extraction/tests/entrypoint smoke only. See T360_R1_REVIEW.md; final CI pending. No general native application build or persistent deployment.

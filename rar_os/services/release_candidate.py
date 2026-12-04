@@ -117,7 +117,8 @@ def build(root,out):
                 stream.write(data)
         for args in (["rar.py","--version"],["rar.py","--help"],["rar.py","skills"],
                      ["rar.py","framework"],["install.py","--help"],["publish.py"],
-                     ["-m","unittest","discover","-s","tests","-p","test_phase5_pilots.py","-v"]):
+                     ["-m","unittest","discover","-s","tests","-p","test_phase5_pilots.py","-v"],
+                     ["-m","unittest","discover","-s","tests","-p","test_t360_r1.py","-v"]):
             result=subprocess.run([sys.executable,*args],cwd=kit,capture_output=True,timeout=180)
             if result.returncode:
                 raise ValueError("Extracted kit smoke failed: "+args[0])

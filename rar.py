@@ -55,7 +55,7 @@ from rar_os.services import discovery, scaffold, onboarding, routing, coordinati
 from rar_os.services import context as secure_context
 from rar_os.services import quality, security, benchmark, pilots, visual, audit
 from rar_os.services import artifacts, promotion, staging, migration
-from rar_os.services import observability, recovery, command_center
+from rar_os.services import observability, recovery, command_center, native_stage
 
 
 def utc():
@@ -1129,6 +1129,10 @@ def build_parser():
     x.add_argument("--target")
     x.add_argument("--apply", action="store_true")
     x.add_argument("--digest")
+    x = sub.add_parser("native-stage", help="Preview/run exact trusted Python or Node starter in disposable stage")
+    x.add_argument("--profile", choices=native_stage.PROFILES, required=True)
+    x.add_argument("--run", action="store_true")
+    x.add_argument("--digest")
     x = sub.add_parser("build-artifact", help="Preview/build explicit committed static fixture ZIP")
     x.add_argument("--file", action="append", required=True)
     x.add_argument("--version-label", required=True)
@@ -1318,6 +1322,10 @@ def main(argv=None):
                          if a.apply else recovery.plan(root, KIT, a.kind, a.incident, a.target))
             print(json.dumps(recovered, indent=2))
             return 2 if recovered["status"] == "BLOCKED" else 1 if recovered["status"] in {"FAILED", "FAIL"} else 0
+        if a.cmd == "native-stage":
+            staged = native_stage.execute(root, KIT, a.profile, a.digest) if a.run else native_stage.plan(root, KIT, a.profile)
+            print(json.dumps(staged, indent=2))
+            return 0 if staged["status"] in {"PASS","PREVIEW"} else 1 if staged["status"]=="FAIL" else 2
         if a.cmd == "build-artifact":
             result = artifacts.build(root, KIT, a.file, a.version_label, a.out, a.apply, a.digest, atomic)
             print(json.dumps(result, indent=2))
