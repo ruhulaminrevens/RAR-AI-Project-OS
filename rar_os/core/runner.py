@@ -66,6 +66,10 @@ class WindowsJob:
         self.k.CloseHandle.argtypes = [w.HANDLE]
         self.k.TerminateJobObject.argtypes = [w.HANDLE, w.UINT]
         self.k.QueryInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD, ctypes.c_void_p]
+        self.k.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
+        self.k.OpenProcess.restype = w.HANDLE
+        self.k.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
+        self.k.WaitForSingleObject.restype = w.DWORD
         self.handle = self.k.CreateJobObjectW(None, None)
         if not self.handle:
             raise OSError("Cannot create Windows job")
@@ -92,18 +96,45 @@ class WindowsJob:
                         ("ActiveProcesses", w.DWORD),
                         ("TotalTerminatedProcesses", w.DWORD)]
 
-        if not self.k.TerminateJobObject(self.handle, 1):
-            raise OSError("Windows job termination failed")
+        class ProcessList(ctypes.Structure):
+            _fields_ = [("NumberOfAssignedProcesses", w.DWORD),
+                        ("NumberOfProcessIdsInList", w.DWORD),
+                        ("ProcessIdList", ctypes.c_size_t * 1024)]
+
+        # Keep synchronization handles for ordinary active descendants. Merely
+        # observing ActiveProcesses == 0 can precede full Windows teardown.
+        handles = []
         deadline = time.monotonic() + 5
-        while True:
-            info = Accounting()
-            if not self.k.QueryInformationJobObject(self.handle, 1, ctypes.byref(info), ctypes.sizeof(info), None):
-                raise OSError("Windows job query failed")
-            if info.ActiveProcesses == 0:
-                return
-            if time.monotonic() >= deadline:
-                raise OSError("Windows job cleanup timed out")
-            time.sleep(0.02)
+        try:
+            ids = ProcessList()
+            if not self.k.QueryInformationJobObject(self.handle, 3, ctypes.byref(ids), ctypes.sizeof(ids), None):
+                raise OSError("Windows job process list unavailable")
+            if ids.NumberOfAssignedProcesses > ids.NumberOfProcessIdsInList:
+                raise OSError("Windows job process list exceeds bound")
+            for pid in ids.ProcessIdList[:ids.NumberOfProcessIdsInList]:
+                h = self.k.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+                if h:
+                    handles.append(h)
+                elif ctypes.get_last_error() != 87:  # already exited / invalid PID
+                    raise OSError("Windows process synchronization unavailable")
+            if not self.k.TerminateJobObject(self.handle, 1):
+                raise OSError("Windows job termination failed")
+            for h in handles:
+                remaining = max(0, int((deadline - time.monotonic()) * 1000))
+                if self.k.WaitForSingleObject(h, remaining) != 0:
+                    raise OSError("Windows process cleanup timed out")
+            while True:
+                info = Accounting()
+                if not self.k.QueryInformationJobObject(self.handle, 1, ctypes.byref(info), ctypes.sizeof(info), None):
+                    raise OSError("Windows job query failed")
+                if info.ActiveProcesses == 0:
+                    return
+                if time.monotonic() >= deadline:
+                    raise OSError("Windows job cleanup timed out")
+                time.sleep(0.02)
+        finally:
+            for h in handles:
+                self.k.CloseHandle(h)
 
     def close(self):
         if self.handle:
@@ -213,6 +244,10 @@ def run_trusted(argv, cwd, timeout=120, output_bytes=65536):
                 proc.stdout.close()
             if proc.stdin is not None and not proc.stdin.closed:
                 proc.stdin.close()
+            if os.name == "nt" and proc.returncode is not None:
+                # Release the parent process object after the wait; no caller
+                # uses this Popen instance again.
+                proc._handle.Close()
     if exceeded.is_set():
         reason = reason or "output budget exceeded"
     if read_failed.is_set():

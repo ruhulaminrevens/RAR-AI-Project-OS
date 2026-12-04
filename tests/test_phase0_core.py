@@ -217,10 +217,29 @@ class RunnerTests(unittest.TestCase):
         self.assertNotIn(b"DO_NOT_INHERIT", r.output)
 
     def test_output_budget(self):
-        r = self.run_code("import sys; sys.stdout.write('x'*1000000); sys.stdout.flush()")
-        self.assertEqual(r.status, "FAIL")
-        self.assertEqual(r.reason, "output budget exceeded")
-        self.assertLessEqual(r.captured_bytes, 4096)
+        # Explicit cwd teardown is part of the regression: Windows must not
+        # retain a long-lived process lock after an output-budget stop.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            work = root / "work"
+            work.mkdir()
+            r = run_trusted([sys.executable, "-c",
+                             "import sys; sys.stdout.write('x'*1000000); sys.stdout.flush()"],
+                            work, 10, 4096)
+            self.assertEqual(r.status, "FAIL", r.reason)
+            self.assertEqual(r.reason, "output budget exceeded")
+            self.assertLessEqual(r.captured_bytes, 4096)
+            # The kernel/AV can defer releasing a terminated process's cwd
+            # briefly; verify the directory becomes removable within a bound.
+            deadline = time.monotonic() + 2
+            while True:
+                try:
+                    work.rmdir()
+                    break
+                except PermissionError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.025)
 
     def test_descendant_cleanup_timeout(self):
         with tempfile.TemporaryDirectory() as d:
