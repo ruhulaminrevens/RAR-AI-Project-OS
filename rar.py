@@ -55,6 +55,7 @@ from rar_os.services import discovery, scaffold, onboarding, routing, coordinati
 from rar_os.services import context as secure_context
 from rar_os.services import quality, security, benchmark, pilots, visual, audit
 from rar_os.services import artifacts, promotion, staging, migration
+from rar_os.services import observability, recovery, command_center
 
 
 def utc():
@@ -1112,6 +1113,22 @@ def build_parser():
         x = sub.add_parser(name, help=text)
         if name != "release":
             x.add_argument("--verify-remote", action="store_true", help="Explicit read-only GitHub remote check")
+    for name in ("observe", "command-center"):
+        x = sub.add_parser(name, help="Point-in-time local health and evidence; no monitoring daemon")
+        x.add_argument("--stage-target")
+        x.add_argument("--port", type=int, help="Optional loopback TCP port only")
+        x.add_argument("--timeout", type=float, default=1.0)
+        x.add_argument("--max-age", type=int, default=3600)
+        if name == "command-center":
+            x.add_argument("--out", required=True)
+            x.add_argument("--apply", action="store_true")
+            x.add_argument("--digest")
+    x = sub.add_parser("recover", help="Explicit incident rollback or disposable restore rehearsal")
+    x.add_argument("--kind", choices=recovery.INCIDENTS, required=True)
+    x.add_argument("--incident", required=True)
+    x.add_argument("--target")
+    x.add_argument("--apply", action="store_true")
+    x.add_argument("--digest")
     x = sub.add_parser("build-artifact", help="Preview/build explicit committed static fixture ZIP")
     x.add_argument("--file", action="append", required=True)
     x.add_argument("--version-label", required=True)
@@ -1277,6 +1294,27 @@ def main(argv=None):
             r = scan(root)
             emit(r, render_scan)
             return 1 if r["high"] else 0
+        if a.cmd in ("observe", "command-center"):
+            required, ev_path = None, None
+            try:
+                built, custom = validation_commands(root, manifest(root))
+                required = built + custom
+                ev_path = evidence_path(root)
+            except (Stop, OSError, ValueError):
+                pass
+            snapshot = observability.snapshot(root, KIT, required=required, evidence_path=ev_path,
+                                              stage=a.stage_target, port=a.port, timeout=a.timeout, max_age=a.max_age)
+            if a.cmd == "observe":
+                print(json.dumps(snapshot, indent=2))
+                return 1 if any(c["status"] == "FAIL" for c in snapshot["checks"]) else 2 if any(c["status"] in {"STALE", "UNAVAILABLE", "REVIEW"} for c in snapshot["checks"]) else 0
+            center_result = command_center.export(root, KIT, snapshot, a.out, a.apply, a.digest, atomic)
+            print(json.dumps(center_result, indent=2))
+            return 0
+        if a.cmd == "recover":
+            recovered = (recovery.execute(root, KIT, a.kind, a.incident, a.target, a.digest, atomic)
+                         if a.apply else recovery.plan(root, KIT, a.kind, a.incident, a.target))
+            print(json.dumps(recovered, indent=2))
+            return 2 if recovered["status"] == "BLOCKED" else 1 if recovered["status"] in {"FAILED", "FAIL"} else 0
         if a.cmd == "build-artifact":
             result = artifacts.build(root, KIT, a.file, a.version_label, a.out, a.apply, a.digest, atomic)
             print(json.dumps(result, indent=2))
