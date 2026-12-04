@@ -246,7 +246,8 @@ def apply(root,kit,target,raw,sha,rollback,expected,writer,*,pending_recovery=No
             raise Stop("Local HTTP smoke failed")
         slot(dest,candidate)
         recovery_guard(dest,pending_recovery)
-        if require_branch(root,clean=True)["head"]!=p["reviewed_head"] or require_branch(root,clean=True)["branch"]!=p["reviewed_branch"]:
+        current_source=require_branch(root,clean=True)
+        if current_source["head"]!=p["reviewed_head"] or current_source["branch"]!=p["reviewed_branch"]:
             raise Stop("Reviewed source changed during staging")
         before=p["before"]
         writer(safe_path(dest,POINTER),artifacts.encode({"active":candidate,"previous":before["active"]}),

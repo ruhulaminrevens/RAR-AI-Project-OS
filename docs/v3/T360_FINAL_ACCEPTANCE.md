@@ -21,7 +21,7 @@ Reviewed baseline a770044f509446caac4138ea7fa8321ae51c7b82; Phase 5 PR #16 merge
 
 ## Acceptance evidence
 
-Phase 0–5 exact PR links: #11 (core), #12 (discovery), #13 (orchestration), #14 (quality), #15 (artifact/stage), #16 (reliability). Each merged after successful exact-head CI and tree verification. Latest baseline Windows 3.11: 132 discovered, 127 passed, 5 skipped; dedicated browser/PHP/Bandit passed. Candidate job must compare git archive bytes to exact regular committed blobs, verify deterministic archive twice, test extracted CLI and actual four representative pilots. Candidate artifact is not published v3.0; VERSION remains 2.4.0. Actual final CI result recorded separately in PR checkpoint. No false gate PASS based on docs alone.
+Phase 0–5 exact PR links: #11 (core), #12 (discovery), #13 (orchestration), #14 (quality), #15 (artifact/stage), #16 (reliability). Each merged after successful exact-head CI and tree verification. Latest baseline Windows 3.11: 132 discovered, 127 passed, 5 skipped; dedicated browser/PHP/Bandit passed. Candidate job must compare git archive bytes to exact regular committed blobs, verify deterministic archive twice, test extracted CLI and actual four representative pilots. Actual runtime-source Bandit scan is a separate scanner review lane; findings must be triaged independently, no scan result implies release authorization. Candidate artifact is not published v3.0; VERSION remains 2.4.0. Actual final CI result recorded separately in PR checkpoint. No false gate PASS based on docs alone.
 
 ## Release decision
 

@@ -6,7 +6,8 @@
     "T360-P0-01-independent-review",
     "T360-P0-02-python-node-scratch-to-stage",
     "T360-P0-03-manual-visual-review",
-    "T360-P0-04-final-release-authorization"
+    "T360-P0-04-final-release-authorization",
+    "T360-P0-05-runtime-scan-triage"
   ],
   "release_authorized": false
 }
