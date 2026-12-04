@@ -91,3 +91,53 @@ and checkpoint actual results and remaining risks.
 ```
 
 External skills, visual examples and palette suggestions are not automatically loaded by all AI clients. This file is the portable entry point; read it explicitly when native discovery is unavailable.
+
+## 6. UI Engineering pipeline — design taste, interaction and visual evidence
+
+Use the existing UI Designer, UX Designer, Speed Engineer and QA Engineer roles together; do not create competing roles or replace a project's approved component system. This is original RAR guidance informed by public documentation, not a bundled third-party skill.
+
+| Stage | Required outcome |
+|---|---|
+| Inspect | Confirm baseline, target users, primary journeys, constraints, existing tokens/components, accessibility and representative before screenshots if permitted. |
+| Design taste | Choose one clear art direction, purposeful typography, spacing, density, color and real content; avoid generic card grids, gratuitous gradients, fake data, inconsistent controls and unnecessary restyling. |
+| Page grammar | Map navigation, primary action, hierarchy, progressive disclosure, loading/empty/error/offline/permission states and responsive behavior. |
+| Interaction | Define event, state, feedback, focus, keyboard, scroll, cancellation, reduced-motion fallback and recovery. Keep the same behavior across page/tab/module changes. |
+| Implement | Reuse components and platform conventions; progressively enhance native CSS/JS; add no dependency without review. |
+| Browser evidence | Render trusted synthetic local fixtures, capture desktop/mobile, dark/light and reduced-motion states; inspect actual screenshots, not merely DOM or generated mockups. |
+| QA | Run project-owned E2E, role/permission, keyboard, accessibility, visual regression and performance checks; document PASS/FAIL/NOT RUN separately. |
+| Release | Compare against approved baseline; fix regressions, verify functional integrity, checkpoint evidence and obtain required approvals. |
+
+### Project profiles and interaction rules
+
+- **Finance/MIS, inventory, Tally/Supabase:** information density, stable tables, tabular values, keyboard-first forms, consistent action buttons, preserved input and role checks; no decorative scroll effects in transaction paths. Verify totals, precision, idempotency and concurrent operations separately.
+- **Commerce/WordPress/PHP:** credible product imagery, conversion hierarchy, usable filters, accessible cart/checkout, stable layout; use sandbox payments, synthetic orders and staging fixtures only.
+- **Marketing/content:** expressive editorial typography, brand storytelling, progressive CSS scroll enhancement only when content remains available without animation.
+- **PWA/mobile:** fast navigation, retained scroll/state, offline and stale-data messaging, touch and keyboard accessibility, native back behavior; test real device and service worker separately.
+- **Flutter/native Windows/Android:** use existing widget/theme conventions and native integration/golden tests. Playwright covers only web-rendered surfaces, not native binaries.
+- **Backend/API, Excel/MIS automation:** do not force UI or browser work; use contract, data reconciliation, security and native output tests.
+
+For scrolling and motion: prefer native scrolling and CSS transforms/opacity where appropriate; feature-detect scroll timelines and provide a static fallback. Never hijack scrolling, hide essential content pending animation, or animate financial values misleadingly. Honor prefers-reduced-motion. Preserve focus, scroll position and unsaved state; test rapid navigation, stale request cancellation, loading and errors. Use GSAP only when a measured need justifies its dependency and license review. Follow WCAG 2.2 AA targets; automated checks cannot establish full conformance.
+
+### Optional real-browser capture (no core dependency)
+
+The managed script `.rar-ai/visual_qa.py` uses a fresh Playwright Chromium context per profile and requires an explicit local fixture URL. It is not a visual diff engine and does not verify business flows or visual taste automatically. Do not run against production or real customer/accounting data, even if proxied locally. Run trusted, read-only synthetic fixtures on 127.0.0.1; the runner blocks cross-origin requests, non-GET/HEAD HTTP methods, WebSockets and service workers as best-effort guards, not a security sandbox. Do not use untrusted apps or expose credentials. Output is local and may contain sensitive pixels; never commit or upload artifacts without inspection.
+
+After reviewing the optional dependency and approving installation in an isolated environment:
+
+```powershell
+python -m venv .venv
+# Activate the venv for your OS, then:
+python -m pip install playwright==1.65.3
+python -m playwright install chromium
+# Start your existing trusted synthetic fixture server separately.
+python .rar-ai/visual_qa.py --url http://127.0.0.1:4173/
+python .rar-ai/visual_qa.py --url http://127.0.0.1:4173/ --run
+```
+
+Preview exits 2 (NOT RUN), actual capture exits 0 only if all capture checks pass; 1 for detected failures; 2 for missing tools/invalid inputs. A new local temporary directory is used unless --out specifies a nonexistent directory. Do not automatically approve screenshots or generate golden baselines. Record the actual command, commit, browser/version, viewport, state, screenshot review and defects. Review screenshots manually; use existing project Playwright Test screenshot assertions with approved baselines on matching browser/OS/font versions. Add project-owned assertions for critical interactions and axe accessibility checks where appropriate. For RAR validation, optionally configure the reviewed argv list in project.json checks (not automatic): ["python", ".rar-ai/visual_qa.py", "--url", "http://127.0.0.1:4173/", "--run"]. Preview validate, then validate --custom --run after confirming the fixture server and dependencies.
+
+### Upstream reference review — 2026-12-04
+
+- Taste Skill: https://github.com/Leonxlnx/taste-skill — art direction, reference-led design and browser review. Consult only relevant principles; no upstream files vendored or scripts executed. Review source, license and pin commit before optional adoption.
+- Playwright Python: https://pypi.org/project/playwright/1.65.3/ — optional explicitly pinned runtime; browser install may require OS dependencies. Playwright CLI: https://github.com/microsoft/playwright-cli — optional interactive agent tool, not bundled.
+- Visual comparisons: https://playwright.dev/docs/test-snapshots ; accessibility: https://playwright.dev/docs/accessibility-testing ; scroll motion: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations ; reduced motion: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion .

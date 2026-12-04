@@ -177,6 +177,8 @@ Preserve established branding and functional user workflows unless changes are a
 
 Avoid unnecessary animations, decorative complexity and duplicated components.
 
+For UI changes, follow the existing DESIGN_GUIDE.md section 6 pipeline: baseline, design taste, page grammar, interaction rules, implementation, browser evidence, QA and release. Use project-appropriate profiles; maintain motion fallbacks and functional integrity. Browser capture is optional tooling, not automatic proof of quality.
+
 ### 03. Software Architecture & Repository Organization
 
 Suggested file: `docs/ARCHITECTURE.md`
@@ -539,6 +541,8 @@ For each executed test, record:
 Never mark a test as passed unless it was actually executed successfully.
 
 Distinguish automated test coverage from manual verification and production validation.
+
+For web UI changes, use the Design Guide visual evidence contract and optional local fixture runner. Inspect screenshots and run project-owned interaction, accessibility and regression checks. A successful capture is not a visual-regression pass. Record NOT RUN for unavailable tools, native-device coverage, unreviewed screenshots or missing fixtures.
 
 ### 15. Debugging & Root Cause Analysis
 

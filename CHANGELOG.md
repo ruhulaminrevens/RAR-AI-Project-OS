@@ -2,6 +2,16 @@
 
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
+## [2.4.0] — 2026-12-04 · UI Engineering & Visual QA
+### Added
+- Design Guide section 6: eight-stage UI engineering pipeline, project profiles, interaction/motion rules and visual evidence contract.
+- Optional managed local Playwright capture runner with preview, desktop/mobile/theme profiles, layout and browser-error checks, local artifacts and explicit limitations.
+- Standalone UI/UX Master Prompt and tests for runner policy and integration.
+
+### Changed
+- Existing UI, UX, QA and Speed Engineer roles and both native skill mirrors use the same guide; Engineering Framework domains 02 and 14 connect to it.
+- Managed sync includes the runner; core CLI remains dependency-free and no external skills are automatically installed.
+
 ## [2.3.0] — 2026-12-03 · Performance & Optimization
 ### Added
 - Domain 16 expanded to a 31-technique optimization checklist with measurement, safety and evidence requirements.

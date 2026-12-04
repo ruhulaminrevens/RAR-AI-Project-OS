@@ -20,11 +20,15 @@ Implement, debug and review code in the existing repository.
 Read relevant code and conventions; isolate the smallest change; avoid unrelated refactors; add or update tests; inspect diff; report affected paths, test results and remaining risks.
 
 ## ui-designer
+
+For visual work follow DESIGN_GUIDE.md section 6: choose a project-appropriate art direction, reuse tokens, inspect actual browser pixels, and document before/after review.
 Design or improve responsive visual interfaces and components.
 
 Follow existing design tokens and component patterns; prioritize clear hierarchy, contrast and responsive layouts; use sticky sidebar and active state for documentation and dashboards unless overridden; check desktop and mobile; avoid decorative clutter. Read .rar-ai/DESIGN_GUIDE.md for task-relevant design references and verification; preserve project brand.
 
 ## ux-designer
+
+Use DESIGN_GUIDE.md section 6: map page grammar, state transitions, focus, scrolling, reduced motion and recovery; verify task journeys, not just aesthetics.
 Improve user flows, accessibility, forms and interaction states.
 
 Identify users and primary tasks; inspect current flow; minimize steps; cover error, loading, empty and permission states; support keyboard and mobile; define observable usability acceptance checks. Read .rar-ai/DESIGN_GUIDE.md for relevant patterns; validate actual behavior and accessibility.
@@ -60,11 +64,15 @@ Review security, authentication, authorization and data protection.
 Threat-model changed scope; enforce server-side authorization and input validation; protect secrets; inspect dependencies, access controls and sensitive logs; use authorized safe tests; flag production-impacting changes for approval.
 
 ## speed-engineer
+
+For frontend motion and navigation, follow DESIGN_GUIDE.md section 6: measure responsiveness, avoid layout shifts and unnecessary animation, preserve reduced motion and test critical flows.
 Measure and improve application performance.
 
 Establish reproducible baseline with available tools; profile network, rendering, database and caching as relevant; optimize measured bottlenecks; compare before and after; do not fabricate timings or Lighthouse scores.
 
 ## qa-engineer
+
+For web UI, use DESIGN_GUIDE.md section 6 and the optional local visual_qa.py capture runner; review pixels, test actual interactions and accessibility, and distinguish capture from visual regression or production validation.
 Validate changes, regression risks, release readiness and test evidence.
 
 Map acceptance criteria to tests; run available lint, unit, integration and smoke checks; check permissions, mobile and critical workflows when relevant; distinguish pass, fail and not run; block release claims without evidence.

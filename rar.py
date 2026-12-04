@@ -37,7 +37,8 @@ MANAGED = {"AGENTS.md", "CLAUDE.md", "GEMINI.md",
            ".rar-ai/PROTOCOL.md", ".rar-ai/USAGE_OPTIMIZATION.md",
            ".rar-ai/DESIGN_GUIDE.md", ".rar-ai/PROMPTS.md",
            ".rar-ai/ROLE_PLAYBOOK.md", ".rar-ai/TASK_TEMPLATE.md",
-           ".rar-ai/ENGINEERING_FRAMEWORK.md", ".rar-ai/SKILL_SOURCES.md"}
+           ".rar-ai/ENGINEERING_FRAMEWORK.md", ".rar-ai/SKILL_SOURCES.md",
+           ".rar-ai/visual_qa.py"}
 RISK = ("standard", "high", "critical")
 HISTORY_LIMIT = 50
 VERSION = (KIT / "VERSION").read_text(encoding="utf-8").strip()
