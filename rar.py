@@ -1250,7 +1250,7 @@ def main(argv=None):
             except Stop:
                 item = None
             handoff = coordination.remote_status(root, item) if item else {"remote_verified": False, "remote_status": "NOT_RUN"}
-            value = bridge.packet(context_packet(root, a.file, a.limit), selected, handoff, a.ai)
+            value = bridge.packet(context_packet(root, a.file, a.limit), selected, handoff, a.ai, a.task)
             print(json.dumps(bridge.export(value, output=a.out, apply=a.apply,
                                           expected_digest=a.digest, writer=atomic), indent=2, ensure_ascii=True))
             return 0
@@ -1271,8 +1271,9 @@ def main(argv=None):
             s = state(root)
             if item.get("branch") != s["branch"]:
                 raise Stop("Task branch mismatch")
-            print(json.dumps({"task": item, **coordination.remote_status(root, item, verify=a.verify_remote)}, indent=2))
-            return 0
+            handoff = coordination.remote_status(root, item, verify=a.verify_remote)
+            print(json.dumps({"task": item, **handoff}, indent=2))
+            return 2 if a.verify_remote and not handoff["remote_verified"] else 0
         if a.cmd == "validate":
             if not 1 <= a.timeout <= 900:
                 raise Stop("Timeout must be 1..900 seconds")

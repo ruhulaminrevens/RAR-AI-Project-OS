@@ -106,6 +106,13 @@ def checkpoint(root, item, observed, new_state, *, owner, writer, write_task):
         raise Stop("Task branch mismatch")
     if owner is not None and owner != item.get("owner"):
         raise Stop("Task owner mismatch")
+    base = item.get("base", "")
+    if not isinstance(base, str) or not re.fullmatch(r"[0-9a-f]{40}", base):
+        raise Stop("Task base missing or invalid")
+    try:
+        git(root, "merge-base", "--is-ancestor", base, observed["head"])
+    except Stop:
+        raise Stop("Task base is not an ancestor of current head") from None
     with locked(root) as folder:
         if require_branch(root) != observed:
             raise Stop("Checkpoint baseline changed")
