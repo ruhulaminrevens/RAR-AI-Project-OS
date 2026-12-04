@@ -1178,9 +1178,9 @@ def main(argv=None):
         if a.cmd == "framework":
             return framework(a)
         if a.cmd == "scaffold":
-            report = scaffold.scaffold(a.target, KIT, a.profile, apply=a.apply,
-                                       expected_digest=a.digest, writer=atomic)
-            print(json.dumps(report, indent=2))
+            scaffold_report = scaffold.scaffold(a.target, KIT, a.profile, apply=a.apply,
+                                                expected_digest=a.digest, writer=atomic)
+            print(json.dumps(scaffold_report, indent=2))
             return 0
         if not root.is_dir() or root == KIT or KIT in root.parents or root in KIT.parents or root == root.parent:
             raise Stop("Choose a separate existing application root")
