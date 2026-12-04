@@ -78,3 +78,14 @@ class FinalGates(unittest.TestCase):
             self.assertEqual(expected["README.md"],b"fixture\n")
             with self.assertRaises(ValueError):
                 release_candidate.verify(raw,{"README.md":b"fixture\r\n"})
+
+    def test_runtime_scan_exit_codes(self):
+        from contextlib import redirect_stdout, redirect_stderr
+        from unittest.mock import patch
+        from rar_os.services import release_security_review as scanner
+        for status,code in (("PASS",0),("REVIEW",0),("BLOCKED",1)):
+            with self.subTest(status=status), patch.object(scanner,"review",return_value={"status":status}), redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(scanner.main(),code)
+                self.assertEqual(json.loads(out.getvalue())["status"],status)
+        with patch.object(scanner,"review",side_effect=ValueError("fixture")), redirect_stderr(io.StringIO()):
+            self.assertEqual(scanner.main(),2)

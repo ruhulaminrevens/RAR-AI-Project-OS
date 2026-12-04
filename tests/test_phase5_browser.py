@@ -47,3 +47,30 @@ class Dashboard(unittest.TestCase):
                     self.assertLessEqual(mobile.evaluate("document.documentElement.scrollWidth"),390)
                 finally:
                     browser.close()
+
+    def test_status_contrast_after_theme_override(self):
+        from playwright.sync_api import sync_playwright
+        import re
+        def luminance(rgb):
+            channels=[int(v)/255 for v in re.findall(r"\d+",rgb)[:3]]
+            linear=[v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4 for v in channels]
+            return sum(v*w for v,w in zip(linear,(0.2126,0.7152,0.0722)))
+        snapshot={"observed_utc":"2026-12-05T00:00:00+00:00","head":"a"*40,"max_age_seconds":3600,
+                  "checks":[observability.row("git","PASS","Clean"),observability.row("validation","FAIL","Failed")],"note":"Local only"}
+        with sync_playwright() as p:
+            browser=p.chromium.launch()
+            try:
+                for scheme in ("light","dark"):
+                    page=browser.new_page(viewport={"width":1280,"height":800},color_scheme=scheme,reduced_motion="reduce")
+                    try:
+                        page.set_content(command_center.render(snapshot))
+                        for _ in range(3):
+                            for status in ("PASS","FAIL"):
+                                fg,bg=page.locator(".status."+status).first.evaluate('el=>[getComputedStyle(el).color,getComputedStyle(el.closest("section")).backgroundColor]')
+                                a,b=sorted((luminance(fg),luminance(bg)))
+                                self.assertGreaterEqual((b+0.05)/(a+0.05),4.5,(scheme,page.locator("html").get_attribute("data-theme"),status))
+                            page.get_by_role("button",name="Toggle theme").click()
+                    finally:
+                        page.close()
+            finally:
+                browser.close()

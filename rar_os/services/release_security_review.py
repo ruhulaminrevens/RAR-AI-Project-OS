@@ -36,9 +36,15 @@ def review():
             "severity_counts":counts,"findings":findings,"release_authorized":False,
             "note":"Actual scanner output projected to rule/path/line; human triage and dependency review still required"}
 
-if __name__=="__main__":
+def main():
     try:
-        print(json.dumps(review(),indent=2))
-    except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as exc:
+        result=review()
+        print(json.dumps(result,indent=2))
+        return 1 if result["status"]=="BLOCKED" else 0
+    except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):
         print("Scanner evidence unavailable",file=sys.stderr)
-        sys.exit(2)
+        return 2
+
+
+if __name__=="__main__":
+    sys.exit(main())
