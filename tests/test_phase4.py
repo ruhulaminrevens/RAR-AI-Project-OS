@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 import rar
@@ -109,6 +110,7 @@ class Phase4(unittest.TestCase):
         one=self.archive()
         a=self.stage(one)
         self.assertEqual(a["status"],"STAGED")
+        self.assertEqual(a["http_smoke"],"PASS")
         _,ptr,_=staging.observed(self.target)
         self.assertEqual(ptr["active"],artifacts.digest(one))
         with self.assertRaises(Stop):
@@ -123,6 +125,7 @@ class Phase4(unittest.TestCase):
         p,_=staging.plan(self.root,rar.KIT,self.target,None,None,True)
         c=staging.apply(self.root,rar.KIT,self.target,None,None,True,p["plan_digest"],rar.atomic)
         self.assertEqual(c["status"],"ROLLED_BACK")
+        self.assertEqual(c["http_smoke"],"PASS")
         _,ptr,_=staging.observed(self.target)
         self.assertEqual(ptr["active"],artifacts.digest(one))
         self.assertTrue((self.target/"slots"/artifacts.digest(two)/"artifact.zip").exists())
@@ -166,6 +169,22 @@ class Phase4(unittest.TestCase):
             staging.plan(self.root,rar.KIT,self.target,None,None,True)
         _,ptr,_=staging.observed(self.target)
         self.assertEqual(ptr["active"],artifacts.digest(two))
+    def test_http_smoke_failure_blocks_pointer_and_other_source(self):
+        self.init()
+        raw=self.archive()
+        sha=artifacts.digest(raw)
+        p,_=staging.plan(self.root,rar.KIT,self.target,raw,sha)
+        with patch("rar_os.services.staging.http_smoke",return_value=False):
+            with self.assertRaises(Stop):
+                staging.apply(self.root,rar.KIT,self.target,raw,sha,False,p["plan_digest"],rar.atomic)
+        _,ptr,_=staging.observed(self.target)
+        self.assertIsNone(ptr["active"])
+        self.assertEqual(self.stage(raw)["http_smoke"],"PASS")
+        other=self.parent/"unrelated-project"
+        other.mkdir()
+        with self.assertRaises(Stop):
+            staging.plan(other,rar.KIT,self.target,None,None,True)
+
     def test_dirty_source_and_unsafe_output_rejected(self):
         with self.assertRaises(Stop):
             artifacts.build(self.root,rar.KIT,self.paths,"1.0.0",self.root/"site.zip",False,None,rar.atomic)

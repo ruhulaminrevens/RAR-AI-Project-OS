@@ -1,11 +1,14 @@
 """Dedicated local fixture staging with immutable artifact slots and pointer rollback.
 
-Never serves content, connects to a host, or deploys to a live environment.
+Only short-lived in-memory loopback HTTP smoke; never serves a live deployment.
 Trusted single-writer directory; advisory lock, no hostile filesystem guarantee.
 """
 import contextlib
 import json
 import os
+import http.client
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import threading
 from pathlib import Path
 import uuid
 from ..core.paths import Stop, safe_path
@@ -34,13 +37,16 @@ def initialize(root,kit,target,apply,expected,writer):
     dest=artifacts.external_path(target,root,kit)
     if dest.exists():
         raise Stop("Stage requires a new dedicated directory")
-    p={"status":"PREVIEW","operation":"stage-init","target":str(dest),"environment":"local-static-fixture"}
+    from ..core.git import require_branch
+    baseline=require_branch(root,clean=True)
+    p={"status":"PREVIEW","operation":"stage-init","target":str(dest),"source_root":str(root.resolve()),
+       "head":baseline["head"],"environment":"local-static-fixture"}
     p["plan_digest"]=artifacts.fingerprint(p)
     if apply:
         if expected!=p["plan_digest"]:
             raise Stop("Exact stage-init preview required")
         dest.mkdir()
-        writer(dest/MARKER,artifacts.encode({"schema":1,"kind":"local-static-fixture","id":uuid.uuid4().hex}),create=True)
+        writer(dest/MARKER,artifacts.encode({"schema":1,"kind":"local-static-fixture","id":uuid.uuid4().hex,"source_root":str(root.resolve())}),create=True)
         (dest/"slots").mkdir()
         writer(dest/POINTER,artifacts.encode({"active":None,"previous":None}),create=True)
         p["status"]="INITIALIZED"
@@ -49,7 +55,7 @@ def initialize(root,kit,target,apply,expected,writer):
 
 def observed(dest):
     marker,_=read_json(dest,MARKER)
-    if (not isinstance(marker,dict) or set(marker)!={"schema","kind","id"} or marker["schema"]!=1 or
+    if (not isinstance(marker,dict) or set(marker)!={"schema","kind","id","source_root"} or type(marker["schema"]) is not int or marker["schema"]!=1 or not isinstance(marker["source_root"],str) or
         marker["kind"]!="local-static-fixture" or not isinstance(marker["id"],str) or len(marker["id"])!=32 or
         any(c not in "0123456789abcdef" for c in marker["id"])):
         raise Stop("Not a dedicated local fixture stage")
@@ -109,9 +115,51 @@ def slot(dest,sha):
     return manifest
 
 
+def http_smoke(dest, sha):
+    """Serve only verified immutable artifact bytes, no disk serving or JS."""
+    folder=safe_path(dest,"slots/"+sha,directory=True)
+    _,files=artifacts.inspect(artifacts.read_archive(folder/"artifact.zip"),sha)
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            rel=self.path.removeprefix("/")
+            if rel not in files or self.path!="/"+rel:
+                self.send_error(404)
+                return
+            data=files[rel]
+            self.send_response(200)
+            self.send_header("Content-Length",str(len(data)))
+            self.send_header("Content-Type","application/octet-stream")
+            self.end_headers()
+            self.wfile.write(data)
+        def log_message(self,*args):
+            pass
+    with HTTPServer(("127.0.0.1",0),Handler) as server:
+        server.timeout=2
+        thread=threading.Thread(target=server.serve_forever,kwargs={"poll_interval":0.02},daemon=True)
+        thread.start()
+        try:
+            for rel,data in files.items():
+                conn=http.client.HTTPConnection("127.0.0.1",server.server_port,timeout=3)
+                try:
+                    conn.request("GET","/"+rel)
+                    response=conn.getresponse()
+                    if response.status!=200 or response.read(len(data)+1)!=data:
+                        raise Stop("Local HTTP smoke failed")
+                finally:
+                    conn.close()
+        except (OSError,http.client.HTTPException):
+            raise Stop("Local HTTP smoke unavailable") from None
+        finally:
+            server.shutdown()
+            thread.join(timeout=3)
+    return True
+
+
 def plan(root,kit,target,raw,sha,rollback=False):
     dest=artifacts.external_path(target,root,kit)
     marker,ptr,h=observed(dest)
+    if marker["source_root"]!=str(root.resolve()):
+        raise Stop("Stage belongs to another source project")
     if ptr["active"]:
         current=slot(dest,ptr["active"])
     else:
@@ -161,8 +209,12 @@ def apply(root,kit,target,raw,sha,rollback,expected,writer):
         else:
             slot(dest,candidate)
         # No pointer change until candidate is fully verified.
+        if not http_smoke(dest,candidate):
+            raise Stop("Local HTTP smoke failed")
+        slot(dest,candidate)
         before=p["before"]
         writer(safe_path(dest,POINTER),artifacts.encode({"active":candidate,"previous":before["active"]}),
                expected=p["pointer_sha256"])
         p["status"]="ROLLED_BACK" if rollback else "STAGED"
+        p["http_smoke"]="PASS"
     return p
