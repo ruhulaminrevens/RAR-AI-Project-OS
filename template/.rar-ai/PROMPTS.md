@@ -202,3 +202,7 @@ Provide a concise audit with root causes and evidence, prioritized roadmap, appl
 
 Continue incrementally from existing code; do not rebuild unnecessarily. Do not merely give theoretical recommendations when authorized implementation and validation are possible.
 ~~~~
+
+## ১২. Production UI/UX & Visual QA — Master Prompt
+
+Read project instructions, latest verified checkpoint, Engineering Framework domains 02, 14 and 16, and DESIGN_GUIDE.md section 6. Inspect existing components and project-specific rules. Identify the project profile, users, primary journeys, before-state and acceptance criteria. Establish a coherent art direction and page grammar; preserve working features, brand, permissions, data and accounting logic. Design interactions with keyboard, focus, navigation, loading/error/empty/offline states and reduced motion. Implement minimal scoped changes. For web interfaces render trusted local synthetic fixtures in real browsers; use the optional visual_qa.py runner or existing project tooling. Inspect screenshots, run appropriate interaction, accessibility, visual regression and performance tests, and fix observed defects. For native apps or backend/data projects use native or domain-specific tests. Record actual evidence, NOT RUN checks, risks, changed files and the next safe action. Do not claim screenshot capture proves usability, regression, accessibility or production readiness. Never auto-install unreviewed external skills or auto-deploy.
