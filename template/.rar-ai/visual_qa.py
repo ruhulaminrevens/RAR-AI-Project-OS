@@ -109,7 +109,7 @@ def main(argv=None):
                         response = page.goto(args.url, wait_until="load", timeout=15000)
                         if response is None or not response.ok or origin(page.url) != origin(args.url):
                             raise RuntimeError("Navigation check failed")
-                        page.evaluate("() => document.fonts.ready")
+                        page.wait_for_function("document.fonts.status === 'loaded'", timeout=10000)
                         row["horizontal_overflow"] = page.evaluate(
                             "() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)")
                         page.screenshot(path=str(dest / (name + ".png")), animations="disabled",
