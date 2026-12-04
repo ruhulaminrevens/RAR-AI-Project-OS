@@ -51,6 +51,7 @@ from rar_os.core.paths import Stop, safe_path, linked
 from rar_os.core.git import git, state, require_branch
 from rar_os.core import journal, evidence
 from rar_os.core.runner import run_trusted
+from rar_os.services import discovery, scaffold, onboarding
 
 
 def utc():
@@ -97,20 +98,15 @@ def save_json(root, rel, obj, create=False):
 
 
 def discover(root):
-    markers = {"pubspec.yaml": "flutter", "package.json": "node",
-               "composer.json": "php", "pyproject.toml": "python",
-               "requirements.txt": "python", "supabase/config.toml": "supabase-pwa",
-               "wp-config.php": "wordpress", "index.html": "static-web"}
-    found = sorted({v for k, v in markers.items() if (root / k).is_file()})
-    if (root / "tests").is_dir() and any(root.glob("*.py")):
-        found = sorted(set(found + ["python"]))
-    return found
+    return discovery.legacy_profiles(root)
 
 
 def manifest(root):
     m = load(safe_path(root, META + "/project.json"))
-    if not isinstance(m, dict) or m.get("schema") != 1 or m.get("profile") not in PROFILES or m.get("risk") not in RISK:
+    if not isinstance(m, dict) or type(m.get("schema")) is not int or m.get("schema") not in (1, 2) or m.get("profile") not in PROFILES or m.get("risk") not in RISK:
         raise Stop("Missing/invalid project manifest; run adopt --apply on a task branch")
+    if m["schema"] == 2:
+        onboarding.validate_v2(root, m)
     return m
 
 
@@ -1107,6 +1103,16 @@ def build_parser():
     mode.add_argument("--apply", action="store_true")
     j = sub.add_parser("journal", help="Inspect interrupted template transaction; explicit acknowledgement after reconciliation")
     j.add_argument("--acknowledge", metavar="DIGEST")
+    sub.add_parser("discover", help="Bounded read-only workspace marker inventory")
+    x = sub.add_parser("scaffold", help="Preview or create minimal starter in an empty directory")
+    x.add_argument("--profile", choices=scaffold.STARTERS, required=True)
+    x.add_argument("--target", required=True)
+    x.add_argument("--apply", action="store_true")
+    x.add_argument("--digest", help="Exact preview digest required for apply")
+    x = sub.add_parser("migrate", help="Preview schema 1 to 2; preserves project state")
+    x.add_argument("--profile", choices=PROFILES)
+    x.add_argument("--apply", action="store_true")
+    x.add_argument("--digest", help="Exact preview digest required for apply")
     sub.add_parser("status", help="Repository, profile and manifest snapshot")
     x = sub.add_parser("doctor", help="Diagnose the project, with a health score and next actions")
     x.add_argument("--min-score", type=int, default=0, metavar="0..100", help="Exit 1 when the score is lower")
@@ -1171,8 +1177,20 @@ def main(argv=None):
             return skills(a)
         if a.cmd == "framework":
             return framework(a)
+        if a.cmd == "scaffold":
+            report = scaffold.scaffold(a.target, KIT, a.profile, apply=a.apply,
+                                       expected_digest=a.digest, writer=atomic)
+            print(json.dumps(report, indent=2))
+            return 0
         if not root.is_dir() or root == KIT or KIT in root.parents or root in KIT.parents or root == root.parent:
             raise Stop("Choose a separate existing application root")
+        if a.cmd == "discover":
+            print(json.dumps(discovery.inspect_project(root), indent=2))
+            return 0
+        if a.cmd == "migrate":
+            print(json.dumps(onboarding.migrate(root, a.profile, apply=a.apply,
+                                                expected_digest=a.digest, writer=atomic), indent=2))
+            return 0
         if a.cmd == "journal":
             if a.acknowledge:
                 journal.acknowledge(root, a.acknowledge)
