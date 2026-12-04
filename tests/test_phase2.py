@@ -63,7 +63,7 @@ class Orchestration(unittest.TestCase):
         self.assertEqual(len(a["roles"]), len(set(a["roles"])))
         self.assertEqual(a["execution"], "NOT_RUN")
         self.assertEqual(self.result("route", "--task", "বাংলা কাজ", "--kind", "design",
-                                     "--profile", "php")["adapter"]["tier"], "guidance")
+                                     "--profile", "php")["adapter"]["tier"], "limited")
 
     def test_ambiguous_profile_blocked(self):
         self.write("composer.json", "{}")

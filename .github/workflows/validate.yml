@@ -49,3 +49,34 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_visual_qa.py -v
           python -m unittest discover -s tests -p test_phase1_browser.py -v
+          python -m unittest discover -s tests -p test_phase3_browser.py -v
+  php-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: php --version
+      - name: Required actual PHP lint and test
+        env:
+          RAR_PHP_SMOKE: '1'
+        run: python -m unittest discover -s tests -p test_phase3.py -v
+  sast-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install bandit==1.9.4
+      - name: Required actual Bandit positive and negative fixtures
+        env:
+          RAR_SAST_SMOKE: '1'
+        run: python -m unittest discover -s tests -p test_phase3_audit.py -v
