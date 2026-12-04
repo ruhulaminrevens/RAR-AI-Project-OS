@@ -157,12 +157,14 @@ class Fixture(unittest.TestCase):
         self.assertEqual(self.cli("adopt", "--profile", "generic", "--apply")[0], 0)
         path = self.root / ".rar-ai/project.json"
         m = json.loads(path.read_text(encoding="utf-8"))
-        m["checks"] = [["python", "-c", "print('RAW_FIXTURE_MARKER')"]]
+        m["checks"] = [["python", "-c", "print('RAW_FIXTURE_' + 'MARKER')"]]
         path.write_text(json.dumps(m), encoding="utf-8")
         self.commit()
-        self.assertEqual(self.cli("validate", "--custom", "--run")[0], 0)
+        status, output = self.cli("validate", "--custom", "--run")
+        self.assertEqual(status, 0)
+        self.assertNotIn("RAW_FIXTURE_MARKER", output)
         self.assertEqual(self.cli("release")[0], 0)
-        self.assertNotIn("RAW_FIXTURE_MARKER", str(rar.local_evidence(self.root).get("output", "")))
+        self.assertNotIn("RAW_FIXTURE_MARKER", json.dumps(rar.local_evidence(self.root)))
         self.assertEqual(self.cli("validate", "--run")[0], 2)
         self.assertEqual(self.cli("release")[0], 2)
 
@@ -205,6 +207,19 @@ class RunnerTests(unittest.TestCase):
             self.assertIn(b"started", r.output)
             time.sleep(3.2)
             self.assertFalse((Path(d)/"escaped").exists())
+
+    @unittest.skipUnless(os.name == "nt", "Windows batch compatibility fixture")
+    def test_fixed_flutter_batch_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "flutter.bat"
+            p.write_text("@echo off\r\necho synthetic-flutter\r\nexit /b 0\r\n", encoding="ascii")
+            result = run_trusted([str(p), "analyze"], Path(d), 10, 4096)
+            self.assertEqual(result.status, "PASS", result.reason)
+            self.assertIn(b"synthetic-flutter", result.output)
+            self.assertEqual(run_trusted([str(p), "other"], Path(d), 10, 4096).status, "BLOCKED")
+            q = Path(d) / "other.cmd"
+            q.write_text("@echo off\r\n", encoding="ascii")
+            self.assertEqual(run_trusted([str(q)], Path(d), 10, 4096).status, "BLOCKED")
 
     def test_required_gate(self):
         req = [["python", "-m", "unittest"]]

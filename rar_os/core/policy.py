@@ -14,7 +14,9 @@ def execute_reviewed(root, plan, approval, *, authorize, environment_id,
     The host MUST authenticate the approval, consume/reject replay, attest the
     actual fixture and network/filesystem isolation, and resolve the reviewed
     executable. JSON booleans or caller-supplied approval records are not proof.
-    Only local fixture tests/inspection/benchmarks are accepted here.
+    authorize(digest, approval, absolute_executable) must authenticate and
+    bind the actual reviewed tool; isolation_verified(digest) must attest
+    a real external boundary. Only local fixture actions are accepted.
     """
     root = Path(root).resolve()
     observed = require_branch(root, clean=True)

@@ -13,7 +13,7 @@ import subprocess
 import sys
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 def minimal_env():
@@ -29,7 +29,7 @@ class Outcome:
     status: str
     exit_code: int | None
     reason: str
-    output: bytes
+    output: bytes = field(repr=False)
     captured_bytes: int
 
 
@@ -94,7 +94,13 @@ def run_trusted(argv, cwd, timeout=120, output_bytes=65536):
             not 1 <= timeout <= 900 or not 1024 <= output_bytes <= 1048576):
         return Outcome("BLOCKED", None, "invalid bounded runner request", b"", 0)
     if os.name == "nt" and Path(argv[0]).suffix.lower() in {".bat", ".cmd"}:
-        return Outcome("BLOCKED", None, "batch entry point requires separately reviewed native adapter", b"", 0)
+        # Existing Flutter SDK on Windows uses flutter.bat. Only the two fixed
+        # legacy checks with a conservative path are allowed; no arbitrary
+        # batch command/arguments or shell expansion are introduced.
+        if (Path(argv[0]).name.casefold() != "flutter.bat"
+                or argv[1:] not in (["analyze"], ["test"])
+                or any(c in argv[0] for c in '&|<>^%!\r\n"')):
+            return Outcome("BLOCKED", None, "batch entry point requires reviewed native adapter", b"", 0)
     proc = job = reader = None
     data = bytearray()
     exceeded = threading.Event()

@@ -81,7 +81,10 @@ def inspect(root):
     p = safe_path(root, MARKER)
     if not p.exists():
         return {"status": "CLEAR"}
-    raw = p.read_bytes()
+    if p.stat().st_size > 1048576:
+        raise Stop("Oversized journal; review manually")
+    with p.open("rb") as f:
+        raw = f.read(1048577)
     if len(raw) > 1048576:
         raise Stop("Oversized journal; review manually")
     try:

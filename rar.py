@@ -140,12 +140,16 @@ def sync_plan(root):
 
 
 def sync(root, apply):
+    baseline = require_branch(root, clean=True) if apply else None
+    lock = META + "/template-lock.json"
+    lock_hash = journal.current(root, lock)
     plan, old = sync_plan(root)
+    if journal.current(root, lock) != lock_hash:
+        raise Stop("Template lock changed during planning")
     print(json.dumps([{"path": r, "action": a} for r, a, *_ in plan], indent=2))
     conflicts = [r for r, a, *_ in plan if a == "CONFLICT"]
     if not apply:
         return 2 if conflicts else 0
-    baseline = require_branch(root, clean=True)
     if conflicts:
         raise Stop("Template conflict; no files written. Review: " + ", ".join(conflicts))
     hashes = dict(old["files"])
@@ -157,8 +161,7 @@ def sync(root, apply):
             writes.append((rel, local, data))
         if action != "KEEP_LOCAL":
             hashes[rel] = new
-    lock = META + "/template-lock.json"
-    lock_hash = journal.current(root, lock)
+    guards.append((lock, lock_hash))
     lock_data = (json.dumps({"schema": 1, "files": hashes}, indent=2, ensure_ascii=False) + "\n").encode()
     if lock_hash != digest(lock_data):
         writes.append((lock, lock_hash, lock_data))
@@ -171,6 +174,7 @@ def sync(root, apply):
 
 
 def adopt(root, a):
+    baseline = require_branch(root, clean=True) if a.apply else None
     found = discover(root)
     profile = a.profile or (found[0] if len(found) == 1 else "generic")
     existing = safe_path(root, META + "/project.json")
@@ -186,7 +190,6 @@ def adopt(root, a):
                       "risk": a.risk, "missing": missing, "managed_conflicts": conflicts}, indent=2))
     if not a.apply:
         return 0
-    baseline = require_branch(root, clean=True)
     writes = [(rel, None, (TEMPLATE / rel).read_bytes()) for rel in missing]
     incoming = dict((rel, digest(data)) for rel, _, data in writes)
     hashes = {}
@@ -388,7 +391,7 @@ def validate(root, a):
         if not exe:
             results.append({"command": command, "status": "NOT RUN", "reason": "tool unavailable"})
             continue
-        outcome = run_trusted([str(Path(exe).resolve()), *command[1:]], root, a.timeout)
+        outcome = run_trusted([str(Path(exe).absolute()), *command[1:]], root, a.timeout)
         empty = command[0] == "python" and "-m" in command and "unittest" in command and re.search(rb"Ran\s+0\s+tests?", outcome.output)
         row = {"command": command, "status": "FAIL" if empty else outcome.status,
                "exit": outcome.exit_code}
