@@ -234,21 +234,11 @@ def task_start(root, a):
             "base": s["head"], "branch": s["branch"], "updated": now,
             "history": [{"utc": now, "state": "ACTIVE", "summary": "Task started"}]}
     def write_task(scope):
-        # Legacy callers remain single-task per worktree; explicit structured
-        # scopes opt into owner-bound linked-worktree coordination.
-        if a.scope_path:
-            item["scope_paths"] = scope
+        item["scope_paths"] = scope
+        item["owner_required"] = bool(a.scope_path)
         save_json(root, p.relative_to(root).as_posix(), item, create=True)
         save_json(root, META + "/active-task.json", {"id": a.id})
-    if a.scope_path:
-        coordination.claim(root, a.id, a.owner, a.scope_path, s, writer=atomic, write_task=write_task)
-    else:
-        with coordination.locked(root) as folder:
-            if coordination.records(folder):
-                raise Stop("Local claims exist; use explicit --scope-path")
-            if require_branch(root) != s:
-                raise Stop("Task baseline changed")
-            write_task([])
+    coordination.claim(root, a.id, a.owner, a.scope_path, s, writer=atomic, write_task=write_task)
     print(json.dumps(item, indent=2))
     return 0
 

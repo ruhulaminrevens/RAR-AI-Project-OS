@@ -125,8 +125,8 @@ def checkpoint(root, item, observed, new_state, *, owner, writer, write_task):
             if (r["owner"], r["branch"], r["base"], r["root"], r["scopes"]) != (
                     item["owner"], item["branch"], item["base"], str(root.resolve()), item["scope_paths"]):
                 raise Stop("Claim identity mismatch")
-            if owner is None:
-                raise Stop("Explicit --owner required for claimed checkpoint")
+            if item.get("owner_required", True) and owner is None:
+                raise Stop("Explicit --owner required for scoped checkpoint")
         elif any(overlaps(["."], r["scopes"]) for r in rows):
             raise Stop("Legacy task conflicts with a local claim")
         write_task()

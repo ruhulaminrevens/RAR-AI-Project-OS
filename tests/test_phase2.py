@@ -82,6 +82,7 @@ class Orchestration(unittest.TestCase):
         self.write("src/credential.py", "PRIVATE_PATH_VALUE")
         self.write("src/secretish.py", "password = 'fixture-password-value'")
         self.write("src/session.py", "Authorization: Bearer fixturetoken123456")
+        self.write("src/config.py", 'config = {"password": "QUOTED_FIXTURE_VALUE"}')
         self.write("src/contact.md", "example.person@example.invalid")
         self.write("src/phone.md", "01712345678")
         self.write("src/customer-data.md", "PRIVATE_CUSTOMER_VALUE")
@@ -90,14 +91,14 @@ class Orchestration(unittest.TestCase):
         self.write("src/untracked.py", "PRIVATE_UNTRACKED_VALUE")
         args = ["context", "--limit", "16000"]
         for p in ("src/ok.py", "src/credential.py", "src/secretish.py", "src/session.py",
-                  "src/contact.md", "src/phone.md", "src/customer-data.md", "src/personal.json",
+                  "src/config.py", "src/contact.md", "src/phone.md", "src/customer-data.md", "src/personal.json",
                   "src/untracked.py", ".rar-ai/project.json"):
             args.extend(("--file", p))
         code, out, err = self.cli(*args)
         self.assertEqual(code, 0, err)
         self.assertIn("ordinary source", out)
         for secret in ("UNRECOGNIZED_PRIVATE_VALUE", "PRIVATE_COMMAND_VALUE", "PRIVATE_PATH_VALUE",
-                       "fixture-password-value", "fixturetoken123456", "example.person@example.invalid",
+                       "fixture-password-value", "fixturetoken123456", "QUOTED_FIXTURE_VALUE", "example.person@example.invalid",
                        "01712345678", "PRIVATE_CUSTOMER_VALUE", "PRIVATE_JSON_VALUE", "PRIVATE_UNTRACKED_VALUE"):
             self.assertNotIn(secret, out + err)
         packet = json.loads(out)
@@ -134,6 +135,17 @@ class Orchestration(unittest.TestCase):
                                   "--next", "none", "--state", "CANCELLED", root=other)[0], 0)
         self.assertEqual(self.cli("checkpoint", "--owner", "owner1", "--summary", "cancel",
                                   "--next", "none", "--state", "CANCELLED", root=third)[0], 0)
+
+    def test_legacy_task_claims_whole_project(self):
+        other = self.parent / "legacy-other"
+        self.git(self.root, "worktree", "add", "-b", "ai/legacy-other", str(other))
+        self.assertEqual(self.cli("task-start", "--id", "LEGACY", "--goal", "fix",
+                                  "--acceptance", "test", "--scope", "free text",
+                                  "--owner", "owner1")[0], 0)
+        self.assertEqual(self.start("T2", "docs", other)[0], 2)
+        self.assertEqual(self.cli("checkpoint", "--summary", "cancel", "--next", "none",
+                                  "--state", "CANCELLED")[0], 0)
+        self.assertEqual(self.start("T2", "docs", other)[0], 0)
 
     def test_stale_task_base_and_scope(self):
         self.assertEqual(self.start("T1", "../outside")[0], 2)

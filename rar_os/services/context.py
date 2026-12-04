@@ -12,7 +12,7 @@ from ..core.journal import digest
 DENY_PATH = re.compile(r"(^|[._/ -])(env|secrets?|credentials?|passwords?|private|keys?|tokens?|dump|backup|customers?|clients?|employees?|payroll|ledger|invoices?|transactions?|records?|data|logs?|exports?|fixtures?|testdata)([._/ -]|$)|\.(pem|key|p12|pfx|sql|sqlite3?|db|xlsx?|csv|tsv|zip|log|jsonl|pdf|docx?)$", re.I)
 DENY_TEXT = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|sk-|AKIA|ASIA|xox[baprs]-)[A-Za-z0-9_-]{12,}"
-    r"|(?:password|passwd|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|secret|authorization)\s*[:=]\s*['\"]?[^\s'\",;]{4,}"
+    r"|(?:password|passwd|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|secret|authorization)['\"]?\s*[:=]\s*['\"]?[^\s'\",;]{4,}"
     r"|Bearer\s+[A-Za-z0-9._-]{8,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"
     r"|[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@"
     r"|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"
