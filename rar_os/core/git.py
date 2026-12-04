@@ -8,9 +8,11 @@ from .paths import Stop
 
 def git(root, *args):
     env = {k: v for k, v in os.environ.items() if k.upper() in
-           {"PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL"}}
-    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
-               GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
+           {"PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL",
+            "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "XDG_CONFIG_HOME", "PROGRAMDATA"}}
+    # Preserve trusted local/system Git configuration (including core.autocrlf
+    # and safe.directory). Drop ambient GIT_* overrides and credentials.
+    env.update(GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
     try:
         p = subprocess.run(["git", "-c", "core.fsmonitor=false", "-C", str(root), *args],
                            capture_output=True, text=True, encoding="utf-8", errors="replace",

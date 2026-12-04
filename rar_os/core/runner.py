@@ -64,6 +64,8 @@ class WindowsJob:
         self.k.SetInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD]
         self.k.AssignProcessToJobObject.argtypes = [w.HANDLE, w.HANDLE]
         self.k.CloseHandle.argtypes = [w.HANDLE]
+        self.k.TerminateJobObject.argtypes = [w.HANDLE, w.UINT]
+        self.k.QueryInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD, ctypes.c_void_p]
         self.handle = self.k.CreateJobObjectW(None, None)
         if not self.handle:
             raise OSError("Cannot create Windows job")
@@ -76,6 +78,32 @@ class WindowsJob:
     def assign(self, proc):
         if not self.k.AssignProcessToJobObject(self.handle, int(proc._handle)):
             raise OSError("Cannot assign process to Windows job")
+
+    def terminate_and_wait(self):
+        from ctypes import wintypes as w
+
+        class Accounting(ctypes.Structure):
+            _fields_ = [("TotalUserTime", ctypes.c_longlong),
+                        ("TotalKernelTime", ctypes.c_longlong),
+                        ("ThisPeriodTotalUserTime", ctypes.c_longlong),
+                        ("ThisPeriodTotalKernelTime", ctypes.c_longlong),
+                        ("TotalPageFaultCount", w.DWORD),
+                        ("TotalProcesses", w.DWORD),
+                        ("ActiveProcesses", w.DWORD),
+                        ("TotalTerminatedProcesses", w.DWORD)]
+
+        if not self.k.TerminateJobObject(self.handle, 1):
+            raise OSError("Windows job termination failed")
+        deadline = time.monotonic() + 5
+        while True:
+            info = Accounting()
+            if not self.k.QueryInformationJobObject(self.handle, 1, ctypes.byref(info), ctypes.sizeof(info), None):
+                raise OSError("Windows job query failed")
+            if info.ActiveProcesses == 0:
+                return
+            if time.monotonic() >= deadline:
+                raise OSError("Windows job cleanup timed out")
+            time.sleep(0.02)
 
     def close(self):
         if self.handle:
@@ -153,7 +181,12 @@ def run_trusted(argv, cwd, timeout=120, output_bytes=65536):
         reason = "process setup or execution failed"
     finally:
         if job is not None:
-            job.close()
+            try:
+                job.terminate_and_wait()
+            except OSError:
+                reason = reason or "Windows job cleanup failed"
+            finally:
+                job.close()
         if proc is not None:
             if os.name != "nt":
                 try:

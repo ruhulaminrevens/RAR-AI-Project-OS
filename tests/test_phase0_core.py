@@ -99,6 +99,15 @@ class Fixture(unittest.TestCase):
                 elif target.exists():
                     target.rmdir()
 
+    def test_git_autocrlf_configuration_preserved(self):
+        # Explicit fixture global config, not the user's real config.
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            (home / ".gitconfig").write_text("[core]\n autocrlf = true\n", encoding="utf-8")
+            with patch.dict(os.environ, {"HOME": str(home), "USERPROFILE": str(home),
+                                        "XDG_CONFIG_HOME": str(home)}):
+                self.assertEqual(rar.git(self.root, "config", "--get", "core.autocrlf"), "true")
+
     def test_wrong_branch_and_stale_head(self):
         p, a = self.records()
         self.git("checkout", "-b", "main")
@@ -212,13 +221,13 @@ class RunnerTests(unittest.TestCase):
     def test_fixed_flutter_batch_only(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "flutter.bat"
-            p.write_text("@echo off\r\necho synthetic-flutter\r\nexit /b 0\r\n", encoding="ascii")
+            p.write_bytes(b"@echo off\r\necho synthetic-flutter\r\nexit /b 0\r\n")
             result = run_trusted([str(p), "analyze"], Path(d), 10, 4096)
             self.assertEqual(result.status, "PASS", result.reason)
             self.assertIn(b"synthetic-flutter", result.output)
             self.assertEqual(run_trusted([str(p), "other"], Path(d), 10, 4096).status, "BLOCKED")
             q = Path(d) / "other.cmd"
-            q.write_text("@echo off\r\n", encoding="ascii")
+            q.write_bytes(b"@echo off\r\n")
             self.assertEqual(run_trusted([str(q)], Path(d), 10, 4096).status, "BLOCKED")
 
     def test_required_gate(self):
