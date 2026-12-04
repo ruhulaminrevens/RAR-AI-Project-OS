@@ -127,7 +127,23 @@ class Fixture(unittest.TestCase):
                 with self.subTest(change=change), self.assertRaises((Stop, ContractError)):
                     self.execute(p, a, **change)
             run.assert_not_called()
-        self.assertEqual(self.execute(p, a).status, "PASS")
+        result = self.execute(p, a)
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["plan_digest"], a["plan_digest"])
+        self.assertEqual(result["observed_head"], p["expected_head"])
+        self.assertNotIn("output", result)
+        self.assertTrue(result["tree_clean"])
+
+    def test_bound_result_failure_without_raw_output(self):
+        from rar_os.core.runner import Outcome
+        p, a = self.records()
+        with patch("rar_os.core.policy.run_trusted",
+                   return_value=Outcome("FAIL", 0, "output budget exceeded", b"PRIVATE_FIXTURE", 15)):
+            result = self.execute(p, a)
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIsNone(result["exit_code"])
+        self.assertNotIn("PRIVATE_FIXTURE", json.dumps(result))
+        self.assertIn("output budget exceeded", result["limitations"])
 
     def test_journal_stale_and_interrupted(self):
         a = self.root / "README.md"

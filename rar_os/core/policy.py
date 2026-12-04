@@ -5,6 +5,7 @@ from .contracts import check_approval_binding, canonical_plan_digest
 from .git import require_branch, repository
 from .paths import Stop, safe_path
 from .runner import run_trusted
+from .evidence import build_result
 
 
 def execute_reviewed(root, plan, approval, *, authorize, environment_id,
@@ -43,8 +44,11 @@ def execute_reviewed(root, plan, approval, *, authorize, environment_id,
         safe_path(root, rel, directory=p.is_dir())
     if require_branch(root, clean=True) != observed or canonical_plan_digest(plan) != fingerprint:
         raise Stop("Stale plan")
+    started = datetime.now(timezone.utc)
     result = run_trusted([str(exe), *plan["argv"][1:]], cwd,
                          plan["timeout_seconds"], plan["output_bytes"])
-    if require_branch(root, clean=True) != observed:
+    ended = datetime.now(timezone.utc)
+    after = require_branch(root, clean=True)
+    if after != observed:
         raise Stop("Worktree changed during execution; evidence invalid")
-    return result
+    return build_result(plan, result, after, started, ended)
