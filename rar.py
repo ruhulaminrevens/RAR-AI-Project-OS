@@ -53,7 +53,7 @@ from rar_os.core import journal, evidence
 from rar_os.core.runner import run_trusted
 from rar_os.services import discovery, scaffold, onboarding, routing, coordination, bridge
 from rar_os.services import context as secure_context
-from rar_os.services import quality, security, benchmark, pilots, visual
+from rar_os.services import quality, security, benchmark, pilots, visual, audit
 
 
 def utc():
@@ -1118,6 +1118,12 @@ def build_parser():
     x.add_argument("--digest")
     x.add_argument("--timeout", type=int, default=120)
     sub.add_parser("security", help="Read-only scoped security heuristic scan")
+    x = sub.add_parser("security-audit", help="Preview or run an optional reviewed scanner")
+    x.add_argument("--tool", choices=audit.TOOLS, required=True)
+    x.add_argument("--unit", default=".")
+    x.add_argument("--run", action="store_true")
+    x.add_argument("--digest")
+    x.add_argument("--allow-network", action="store_true")
     x = sub.add_parser("benchmark", help="Measure synthetic workload; compare approved baseline")
     x.add_argument("--run", action="store_true")
     x.add_argument("--size", type=int, default=10000)
@@ -1252,6 +1258,10 @@ def main(argv=None):
             quality_result = quality.execute(root, a.profile, a.unit, a.digest, a.timeout) if a.run else quality.plan(root, a.profile, a.unit)
             print(json.dumps(quality_result, indent=2))
             return 0 if quality_result["status"] in {"PASS", "PREVIEW"} else 1 if quality_result["status"] == "FAIL" else 2
+        if a.cmd == "security-audit":
+            audit_result = audit.execute(root, a.tool, a.unit, a.digest, a.allow_network) if a.run else audit.plan(root, a.tool, a.unit)
+            print(json.dumps(audit_result, indent=2))
+            return 0 if audit_result["status"] in {"PASS", "PREVIEW"} else 1 if audit_result["status"] == "FAIL" else 2
         if a.cmd == "security":
             security_result = security.scan(root)
             print(json.dumps(security_result, indent=2))
