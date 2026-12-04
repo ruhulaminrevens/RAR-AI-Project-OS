@@ -54,6 +54,7 @@ from rar_os.core.runner import run_trusted
 from rar_os.services import discovery, scaffold, onboarding, routing, coordination, bridge
 from rar_os.services import context as secure_context
 from rar_os.services import quality, security, benchmark, pilots, visual, audit
+from rar_os.services import artifacts, promotion, staging, migration
 
 
 def utc():
@@ -1111,6 +1112,29 @@ def build_parser():
         x = sub.add_parser(name, help=text)
         if name != "release":
             x.add_argument("--verify-remote", action="store_true", help="Explicit read-only GitHub remote check")
+    x = sub.add_parser("build-artifact", help="Preview/build explicit committed static fixture ZIP")
+    x.add_argument("--file", action="append", required=True)
+    x.add_argument("--version-label", required=True)
+    x.add_argument("--out", required=True)
+    x.add_argument("--apply", action="store_true")
+    x.add_argument("--digest")
+    x = sub.add_parser("verify-artifact", help="Verify local archive digest and inventory")
+    x.add_argument("--artifact", required=True)
+    x.add_argument("--artifact-sha", required=True)
+    x = sub.add_parser("release-plan", help="Read-only local static promotion gate")
+    x.add_argument("--artifact", required=True)
+    x.add_argument("--artifact-sha", required=True)
+    for name in ("stage-init", "stage", "stage-rollback"):
+        x = sub.add_parser(name, help="Dedicated local fixture staging only")
+        x.add_argument("--target", required=True)
+        x.add_argument("--apply", action="store_true")
+        x.add_argument("--digest")
+        if name == "stage":
+            x.add_argument("--artifact", required=True)
+            x.add_argument("--artifact-sha", required=True)
+    x = sub.add_parser("migration-rehearsal", help="Disposable SQLite backup and restore test")
+    x.add_argument("--run", action="store_true")
+    x.add_argument("--digest")
     x = sub.add_parser("quality", help="Preview or run limited stack-specific checks")
     x.add_argument("--profile", choices=PROFILES, required=True)
     x.add_argument("--unit", default=".")
@@ -1253,6 +1277,35 @@ def main(argv=None):
             r = scan(root)
             emit(r, render_scan)
             return 1 if r["high"] else 0
+        if a.cmd == "build-artifact":
+            result = artifacts.build(root, KIT, a.file, a.version_label, a.out, a.apply, a.digest, atomic)
+            print(json.dumps(result, indent=2))
+            return 0
+        if a.cmd in ("verify-artifact", "release-plan"):
+            raw = artifacts.read_archive(a.artifact)
+            if a.cmd == "verify-artifact":
+                meta, _ = artifacts.inspect(raw, a.artifact_sha)
+                result = {"status": "PASS", "manifest": meta, "artifact_sha256": a.artifact_sha}
+            else:
+                result = promotion.plan(root, raw, a.artifact_sha)
+            print(json.dumps(result, indent=2))
+            return 2 if result["status"] == "BLOCKED" else 0
+        if a.cmd == "stage-init":
+            result = staging.initialize(root, KIT, a.target, a.apply, a.digest, atomic)
+            print(json.dumps(result, indent=2))
+            return 0
+        if a.cmd in ("stage", "stage-rollback"):
+            rollback = a.cmd == "stage-rollback"
+            raw = None if rollback else artifacts.read_archive(a.artifact)
+            sha = None if rollback else a.artifact_sha
+            result = (staging.apply(root, KIT, a.target, raw, sha, rollback, a.digest, atomic)
+                      if a.apply else staging.plan(root, KIT, a.target, raw, sha, rollback)[0])
+            print(json.dumps(result, indent=2))
+            return 0
+        if a.cmd == "migration-rehearsal":
+            result = migration.run(a.digest) if a.run else migration.plan()
+            print(json.dumps(result, indent=2))
+            return 1 if result["status"] == "FAIL" else 0
         if a.cmd == "quality":
             if not 1 <= a.timeout <= 900:
                 raise Stop("Timeout must be 1..900 seconds")
