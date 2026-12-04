@@ -38,9 +38,9 @@ def plan(kit, profile):
     return files
 
 
-def fingerprint(writes):
+def fingerprint(root, profile, writes):
     import json
-    return journal.digest(json.dumps([(rel, journal.digest(data)) for rel, _, data in writes],
+    return journal.digest(json.dumps([str(root), profile, [(rel, journal.digest(data)) for rel, _, data in writes]],
                                      separators=(",", ":")).encode())
 
 
@@ -49,7 +49,7 @@ def scaffold(target, kit, profile, *, apply, expected_digest, writer):
     writes = plan(kit, profile)
     for rel, _, _ in writes:
         safe_path(root, rel)
-    digest = fingerprint(writes)
+    digest = fingerprint(root, profile, writes)
     report = {"status": "PREVIEW", "profile": profile, "target": str(root),
               "plan_digest": digest, "files": [{"path": r, "sha256": journal.digest(d)} for r, _, d in writes],
               "git_initialized": False, "dependencies_installed": False,

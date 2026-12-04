@@ -108,7 +108,6 @@ def inspect_project(root, *, max_depth=MAX_DEPTH, max_dirs=MAX_DIRS,
 
 def legacy_profiles(root):
     # Preserve v2.4 root-only API and Python test heuristic.
-    found = {k for k, names in MARKERS.items() if any(marker(root, m) for m in names)}
     # Previous API recognized only these exact markers; richer discovery is opt-in.
     old = {"python": ("pyproject.toml", "requirements.txt"),
            **{k: names for k, names in MARKERS.items() if k != "python"}}

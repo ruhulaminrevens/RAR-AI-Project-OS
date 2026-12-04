@@ -6,7 +6,7 @@ T311: original minimal Python, Node and static web starters. Use existing empty 
 ```powershell
 python rar.py scaffold --profile python --target C:/Projects/NewApp
 ```
-Copy plan_digest from JSON and apply:
+Copy plan_digest (bound to target, profile and starter bytes) from JSON and apply:
 ```powershell
 python rar.py scaffold --profile python --target C:/Projects/NewApp --apply --digest PREVIEW_DIGEST
 ```
