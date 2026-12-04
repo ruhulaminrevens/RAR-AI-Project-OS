@@ -142,7 +142,7 @@ def validate(kind, value):
         _unique(value["grants"], "approval.grants")
         issued = _time(value["issued_utc"], "approval.issued_utc")
         expires = _time(value["expires_utc"], "approval.expires_utc")
-        if not issued < expires <= issued + timedelta(hours=24):
+        if not timedelta(0) < expires - issued <= timedelta(hours=24):
             reject("approval.expires_utc", "invalid approval lifetime")
     else:
         started = _time(value["started_utc"], "result.started_utc")

@@ -108,6 +108,15 @@ class Contracts(unittest.TestCase):
         with self.assertRaises(ContractError):
             self.bind(p, a, now=NOW.replace(tzinfo=None))
 
+    def test_approval_lifetime_calendar_boundary(self):
+        _, a, _ = fixture()
+        a["issued_utc"] = "9999-12-31T23:00:00Z"
+        a["expires_utc"] = "9999-12-31T23:59:59Z"
+        self.assertIsNone(validate("approval", a))
+        a["expires_utc"] = a["issued_utc"]
+        with self.assertRaises(ContractError):
+            validate("approval", a)
+
     def test_minimum_production_grants_and_target(self):
         p, _, _ = fixture()
         p["action"] = "deploy"
