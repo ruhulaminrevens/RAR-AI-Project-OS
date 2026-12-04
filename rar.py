@@ -51,7 +51,8 @@ from rar_os.core.paths import Stop, safe_path, linked
 from rar_os.core.git import git, state, require_branch
 from rar_os.core import journal, evidence
 from rar_os.core.runner import run_trusted
-from rar_os.services import discovery, scaffold, onboarding
+from rar_os.services import discovery, scaffold, onboarding, routing, coordination, bridge
+from rar_os.services import context as secure_context
 
 
 def utc():
@@ -225,15 +226,29 @@ def task_start(root, a):
             raise Stop("Existing active task; checkpoint/close it before starting another")
     if p.exists():
         raise Stop("Task already exists")
-    if SECRET_TEXT.search(a.goal + a.acceptance + a.scope + a.owner):
+    if secure_context.sensitive(a.goal + " " + a.acceptance + " " + a.scope + " " + a.owner):
         raise Stop("Potential secret in task contract")
     now = utc()
     item = {"schema": 1, "id": a.id, "goal": a.goal, "acceptance": a.acceptance,
             "scope": a.scope, "owner": a.owner, "state": "ACTIVE",
             "base": s["head"], "branch": s["branch"], "updated": now,
             "history": [{"utc": now, "state": "ACTIVE", "summary": "Task started"}]}
-    save_json(root, p.relative_to(root).as_posix(), item, create=True)
-    save_json(root, META + "/active-task.json", {"id": a.id})
+    def write_task(scope):
+        # Legacy callers remain single-task per worktree; explicit structured
+        # scopes opt into owner-bound linked-worktree coordination.
+        if a.scope_path:
+            item["scope_paths"] = scope
+        save_json(root, p.relative_to(root).as_posix(), item, create=True)
+        save_json(root, META + "/active-task.json", {"id": a.id})
+    if a.scope_path:
+        coordination.claim(root, a.id, a.owner, a.scope_path, s, writer=atomic, write_task=write_task)
+    else:
+        with coordination.locked(root) as folder:
+            if coordination.records(folder):
+                raise Stop("Local claims exist; use explicit --scope-path")
+            if require_branch(root) != s:
+                raise Stop("Task baseline changed")
+            write_task([])
     print(json.dumps(item, indent=2))
     return 0
 
@@ -254,7 +269,7 @@ def checkpoint(root, a):
     p, item = active_task(root)
     if item.get("branch") != s["branch"]:
         raise Stop("Task belongs to another branch")
-    if SECRET_TEXT.search(a.next + a.summary):
+    if secure_context.sensitive(a.next + " " + a.summary):
         raise Stop("Potential secret in checkpoint")
     if a.state == "DONE":
         builtin, custom = validation_commands(root, manifest(root))
@@ -268,47 +283,27 @@ def checkpoint(root, a):
                  "observed_dirty": s["dirty"], "summary": a.summary, "next": a.next,
                  "handoff": "LOCAL_ONLY_UNTIL_COMMIT_PUSH_REMOTE_VERIFY",
                  "history": history})
-    save_json(root, p.relative_to(root).as_posix(), item)
+    coordination.checkpoint(root, item, s, a.state, owner=a.owner, writer=atomic,
+                            write_task=lambda: save_json(root, p.relative_to(root).as_posix(), item))
     print(json.dumps(item, indent=2))
     return 0
 
 
-def build_context(root, files, limit):
-    """Return a bounded, secret-filtered context bundle as text."""
-    s = state(root)
-    chosen = ["AGENTS.md", META + "/PROJECT_STATE.md", META + "/project.json"]
+def context_packet(root, files, limit):
     try:
-        p, _ = active_task(root)
-        chosen.append(p.relative_to(root).as_posix())
+        m = manifest(root)
     except Stop:
-        pass
-    chosen += files
-    remaining = limit
-    out = []
-    prefix = "Repository state: " + json.dumps(s) + "\nLocal context only; verify remote head before cross-device resume.\n"
-    out.append(prefix)
-    remaining -= len(prefix)
-    for rel in dict.fromkeys(chosen):
-        if SECRET_PATH.search(rel):
-            print("[Excluded sensitive path]", file=sys.stderr)
-            continue
-        p = safe_path(root, rel)
-        if not p.is_file() or p.stat().st_size > 256000:
-            continue
-        try:
-            body = p.read_text(encoding="utf-8")
-        except UnicodeError:
-            continue
-        if SECRET_TEXT.search(body):
-            print("[Excluded potential secret]", file=sys.stderr)
-            continue
-        header = "\n--- " + rel + " ---\n"
-        if remaining <= len(header):
-            break
-        part = body[:remaining-len(header)]
-        out.append(header + part)
-        remaining -= len(header) + len(part)
-    return "".join(out)
+        m = None
+    try:
+        _, item = active_task(root)
+    except Stop:
+        item = None
+    return secure_context.collect(root, files, limit, manifest=m, task=item)
+
+
+def build_context(root, files, limit):
+    """Bounded local review packet; no implicit external transfer."""
+    return secure_context.serialized(context_packet(root, files, limit))
 
 
 def context(root, a):
@@ -756,23 +751,24 @@ def prompt(root, a):
     except Stop:
         item = None
     goal, steps = (MODES_BN if a.lang == "bn" else MODES)[a.mode]
+    item = secure_context.projected_task(item)
     task_line = (f"{item['id']} — {item.get('goal')} (acceptance: {item.get('acceptance')}; scope: {item.get('scope')})"
                  if item else "No active task recorded.")
     if a.lang == "bn":
         rules = ["Chat history নয়, repository-র verified branch, commit ও task record-ই আসল record।",
-                 f"শুধু `{s['branch']}` branch-এ কাজ করুন; main-এ push, merge বা deploy করবেন না।",
+                 f"শুধু `{secure_context.safe_label(s['branch'])}` branch-এ কাজ করুন; main-এ push, merge বা deploy করবেন না।",
                  "AGENTS.md ও .rar-ai/PROTOCOL.md আগে পড়ুন; production বা secret স্পর্শ করবেন না।",
                  "অনুমান না করে যাচাই করুন; test/validation ফলাফল সৎভাবে জানান।",
                  ".rar-ai/ENGINEERING_FRAMEWORK.md থেকে প্রয়োজনীয় অংশ অনুসরণ করুন; শেষে Definition of Done মিলিয়ে Standard Completion Report দিন।"]
-        head = f"# RAR AI Project OS — {goal}\n\nProject: `{m['id']}` · profile `{m['profile']}` · risk `{m['risk']}`\nBranch: `{s['branch']}` @ `{s['head'][:12]}`\nTask: {task_line}\n\n## নিয়ম\n"
+        head = f"# RAR AI Project OS — {goal}\n\nProject: `{secure_context.safe_label(m.get('id', 'project'))}` · profile `{m['profile']}` · risk `{m['risk']}`\nBranch: `{secure_context.safe_label(s['branch'])}` @ `{s['head'][:12]}`\nTask: {task_line}\n\n## নিয়ম\n"
         tail = f"\n## এখন কী করবেন\n{steps}\n\n## AI নোট\n{AI_HINTS[a.ai]}\n\n## Context\n"
     else:
         rules = ["The repository's verified branch, commit and task record are the source of truth, not chat history.",
-                 f"Work only on branch `{s['branch']}`. Never push to main, merge or deploy.",
+                 f"Work only on branch `{secure_context.safe_label(s['branch'])}`. Never push to main, merge or deploy.",
                  "Read AGENTS.md and .rar-ai/PROTOCOL.md first. Do not touch production data or secrets.",
                  "Verify instead of guessing, and report test and validation results honestly.",
                  "Apply the relevant parts of .rar-ai/ENGINEERING_FRAMEWORK.md; finish against its Definition of Done with its Standard Completion Report."]
-        head = f"# RAR AI Project OS — {goal}\n\nProject: `{m['id']}` · profile `{m['profile']}` · risk `{m['risk']}`\nBranch: `{s['branch']}` @ `{s['head'][:12]}`\nTask: {task_line}\n\n## Rules\n"
+        head = f"# RAR AI Project OS — {goal}\n\nProject: `{secure_context.safe_label(m.get('id', 'project'))}` · profile `{m['profile']}` · risk `{m['risk']}`\nBranch: `{secure_context.safe_label(s['branch'])}` @ `{s['head'][:12]}`\nTask: {task_line}\n\n## Rules\n"
         tail = f"\n## What to do now\n{steps}\n\n## Note for {a.ai}\n{AI_HINTS[a.ai]}\n\n## Context\n"
     body = head + "".join(f"{i}. {r}\n" for i, r in enumerate(rules, 1)) + tail
     text = body + "~~~~text\n" + build_context(root, a.file, a.limit) + "\n~~~~\n"
@@ -1121,7 +1117,24 @@ def build_parser():
     sub.add_parser("scan", help="Read-only secret scan of tracked files (values never printed)")
     for name, text in (("resume", "Show the active task to resume"), ("handover", "Show the active task for handover"),
                        ("release", "Release-readiness preview (never deploys)")):
-        sub.add_parser(name, help=text)
+        x = sub.add_parser(name, help=text)
+        if name != "release":
+            x.add_argument("--verify-remote", action="store_true", help="Explicit read-only GitHub remote check")
+    x = sub.add_parser("route", help="Select existing roles and domains without executing agents")
+    x.add_argument("--task", required=True)
+    x.add_argument("--kind", choices=routing.KINDS)
+    x.add_argument("--profile", choices=PROFILES)
+    x.add_argument("--risk", choices=RISK, default="standard")
+    x = sub.add_parser("packet", help="Preview or export a provider-neutral local work packet")
+    x.add_argument("--ai", choices=bridge.PROVIDERS, default="generic")
+    x.add_argument("--task", required=True)
+    x.add_argument("--kind", choices=routing.KINDS)
+    x.add_argument("--profile", choices=PROFILES)
+    x.add_argument("--file", action="append", default=[])
+    x.add_argument("--limit", type=int, default=16000)
+    x.add_argument("--out")
+    x.add_argument("--apply", action="store_true")
+    x.add_argument("--digest")
     x = sub.add_parser("context", help="Bounded, secret-filtered context bundle for any AI")
     x.add_argument("--file", action="append", default=[])
     x.add_argument("--limit", type=int, metavar="1000..64000", default=24000)
@@ -1135,7 +1148,9 @@ def build_parser():
     x = sub.add_parser("task-start", help="Record a structured task contract")
     for name in ("id", "goal", "acceptance", "scope", "owner"):
         x.add_argument("--" + name, required=True)
+    x.add_argument("--scope-path", action="append", default=[], help="Explicit local worktree claim (repeatable)")
     x = sub.add_parser("checkpoint", help="Checkpoint the active task (adds a timeline entry)")
+    x.add_argument("--owner", help="Required for owner-bound claimed tasks")
     x.add_argument("--summary", required=True)
     x.add_argument("--next", required=True)
     x.add_argument("--state", choices=("ACTIVE", "BLOCKED", "REVIEW", "DONE", "CANCELLED"), default="REVIEW")
@@ -1217,6 +1232,28 @@ def main(argv=None):
             r = scan(root)
             emit(r, render_scan)
             return 1 if r["high"] else 0
+        if a.cmd in ("route", "packet"):
+            if secure_context.sensitive(a.task):
+                raise Stop("Potential sensitive task description")
+            risk = a.risk if a.cmd == "route" else manifest(root)["risk"]
+            _, domain_catalog = framework_index()
+            selected = routing.route(root, a.task, profile=a.profile, kind=a.kind, risk=risk,
+                                     roles={x["name"] for x in skills_catalog()},
+                                     domains={x["number"] for x in domain_catalog})
+            if a.cmd == "route":
+                print(json.dumps(selected, indent=2))
+                return 2 if selected["status"] == "PROFILE_REVIEW_REQUIRED" else 0
+            if selected["status"] != "PLANNED":
+                raise Stop("Explicit profile required for ambiguous workspace")
+            try:
+                _, item = active_task(root)
+            except Stop:
+                item = None
+            handoff = coordination.remote_status(root, item) if item else {"remote_verified": False, "remote_status": "NOT_RUN"}
+            value = bridge.packet(context_packet(root, a.file, a.limit), selected, handoff, a.ai)
+            print(json.dumps(bridge.export(value, output=a.out, apply=a.apply,
+                                          expected_digest=a.digest, writer=atomic), indent=2, ensure_ascii=True))
+            return 0
         if a.cmd == "context":
             if not 1000 <= a.limit <= 64000:
                 raise Stop("Context limit must be 1000..64000")
@@ -1234,8 +1271,7 @@ def main(argv=None):
             s = state(root)
             if item.get("branch") != s["branch"]:
                 raise Stop("Task branch mismatch")
-            print(json.dumps({"task": item, "local_git": s, "remote_verified": False,
-                              "note": "Verify remote branch/head and checkpoint separately."}, indent=2))
+            print(json.dumps({"task": item, **coordination.remote_status(root, item, verify=a.verify_remote)}, indent=2))
             return 0
         if a.cmd == "validate":
             if not 1 <= a.timeout <= 900:
