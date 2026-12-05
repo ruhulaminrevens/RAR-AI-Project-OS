@@ -26,9 +26,10 @@ Dependency DAG: deterministic topological ordering; reject duplicate, dangling a
 | RME-02 | RME-01 | dependencies.py | Deterministic DAG, cycle/dangling/duplicate/self-loop rejection, blocker propagation; unit and adversarial tests |
 | RME-03 | RME-01,02 | progress.py, evidence projection | Missing, stale, wrong-head, wrong-environment, skipped and failed checks never counted as verified; denominator change audit; release gates independent |
 | RME-04 | RME-03 | command_center extension, roadmap and task detail views | Keyboard, mobile drawer, sticky sidebar, ScrollSpy, active parent, reduced motion, dark/light, no overflow, CSP/XSS, accessible labels, offline export |
-| RME-05 | RME-04 | milestones/sprints/kanban/timeline; optional estimates | One source of truth; accessible filters; no fabricated date or hidden blockers |
+| RME-04A | RME-03 | Optional PulsoIcon semantic icon registry and motion policy | Pinned reviewed subset, license notices, offline/CSP, reduced motion, contrast, size and actual browser checks; see §4.1 |
+| RME-05 | RME-04,04A | milestones/sprints/kanban/timeline; optional estimates | One source of truth; accessible filters; no fabricated date or hidden blockers |
 | RME-06 | RME-03 | optional github_sync read-only adapter | Explicit repo allowlist and opt-in; least privilege; pagination/rate-limit/timeout, sanitized errors; no token persistence, exact head evidence; offline fallback and fixture tests |
-| RME-07 | RME-04,05,06 | unified portfolio and evidence refresh | Local registry reuse, per-project risk and evidence isolation, freshness timestamps, partial failure visible, no silent network |
+| RME-07 | RME-04,04A,05,06 | unified portfolio and evidence refresh | Local registry reuse, per-project risk and evidence isolation, freshness timestamps, partial failure visible, no silent network |
 | RME-08 | RME-07 | lifecycle gate dashboard and existing stage/recovery integration | Exact artifact binding, failed or unavailable checks block; no automatic external mutation; rollback requirements visible |
 | RME-09 | RME-08 | optional provider-neutral adapter experiment | Manual mode remains; no mandatory API or subscriptions; explicit scope, reviewed result; unsupported runtime NOT_RUN |
 | RME-10 | RME-08 | cross-platform and representative pilot acceptance | Existing CLI regression suite, Python/Node/static fixtures, scoped PHP/Flutter/WordPress/Supabase/Tally capabilities honestly classified; independent review and artifact integrity; no production data |
@@ -40,6 +41,28 @@ RME-09 is optional and is not evidence of autonomous orchestration unless actual
 Overview -> Roadmap (expandable DAG, node detail and blockers) -> Tasks (kanban and list) -> Milestones / timeline -> GitHub evidence -> Validation & security -> Artifacts / stage / release -> Reliability -> Handover. Desktop sticky independently scrollable sidebar, ScrollSpy, active parent; mobile drawer, keyboard focus, escape, reduced motion. Read-only default, local export; no automatic background daemon. Distinguish plan, observed evidence, assumptions and unsupported actions; no invented KPIs.
 
 New CLI command names are proposals only: roadmap plan/validate/show, progress, roadmap export, github evidence refresh. Match existing parser conventions and preview/apply policy after baseline review. Avoid multiple state stores.
+
+### 4.1 PulsoIcon — optional reviewed icon provider (owner-requested, 2026-12-05)
+
+Source: [CityPulso/PulsoIcon-Package](https://github.com/CityPulso/PulsoIcon-Package), reviewed main commit `b13f966ab49104e7be6d4392ec8f9c55cc6bc32d`, source package version 6.2.1. [Core README](https://github.com/CityPulso/PulsoIcon-Package/blob/b13f966ab49104e7be6d4392ec8f9c55cc6bc32d/packages/core/README.md), [package manifest](https://github.com/CityPulso/PulsoIcon-Package/blob/b13f966ab49104e7be6d4392ec8f9c55cc6bc32d/packages/core/package.json), [license](https://github.com/CityPulso/PulsoIcon-Package/blob/b13f966ab49104e7be6d4392ec8f9c55cc6bc32d/LICENSE). Upstream describes 9,955 icons and per-icon motion, 35 core recipes, framework-free data and a DOM animation player that requires optional Motion peer dependency when used. The source version is verified; npm publication, dependency integrity, and runtime compatibility are not yet tested. Full recursive upstream inventory was truncated; review limited to manifest, docs, license and selected source files.
+
+**RME-04A (depends on RME-03 and stable RME-00): Icon & Motion Design System.** Implement a semantic icon registry shared by Command Center, roadmap, task views, milestone/timeline, validation, security, release and portfolio UI. Prefer selected, verified upstream icon data (or generated static frames) as a small deterministic local SVG subset, with accessible text fallback. No blanket migration to React, CDN, entire icon catalog, remote scripts, npm install at app runtime or new mandatory dependency. The default Python CLI and exported offline HTML remain self-contained. An optional, separately reviewed dev-time generator may use exact pinned package versions and integrity lock; only audited generated assets enter the kit. Do not execute arbitrary upstream build scripts merely to fetch icons. Evaluate a small opt-in motion layer separately; native upstream DOM player requires Motion and cannot be represented as a zero-dependency import. Local CSS/JS adaptations may be used if licensed and tested; distinguish them from upstream motion parity.
+
+| Semantic slot | Verified upstream icon source key | Use |
+|---|---|---|
+| Overview | layout-dashboard | Command Center |
+| Roadmap | route | Dependency navigation |
+| Repository | git-branch | Branch/commit |
+| Security | shield-check | Security evidence |
+| Milestone | calendar | Schedule |
+| GitHub | brand-github | Provider identity, not endorsement |
+| Health | activity | Observability |
+
+Seven source files checked at the pinned commit. Keep semantic keys stable even if icon provider changes. Do not use icons or animation alone to represent pass/fail, blocked status, warnings or irreversible actions.
+
+**Acceptance (RME-04A):** review source hashes, package provenance/lock integrity and applicable third-party notices; distribute the complete upstream LICENSE and preserve source comments/attributions for copied or adapted assets; comply with trademark terms. Static export works offline with existing CSP and no external requests, no untrusted SVG markup/event attributes, no external references or runtime arbitrary SVG injection. Restrict imported SVG elements/attributes to a reviewed allowlist; unknown keys render a safe fallback. Verify currentColor, consistent sizing, readable contrast on both themes (including OS/explicit theme mismatch), keyboard focus, accessible control labels, no layout shift/overflow and mobile/touch behavior. Disable nonessential animation for reduced motion; no perpetual motion, no animation that falsely suggests verified completion, no hover-only controls. Establish and measure small subset byte budget and render/interaction regressions before merge; no fabricated performance benefit. Test deterministic local export, CSP/XSS, visual and keyboard regressions and actual browser motion if enabled. Native/React/Vue/other framework packages are optional guidance for individual application repositories; no auto-install in existing projects.
+
+Status: design inclusion only; no upstream runtime dependency, assets or license redistribution added yet. Integrate after T360 closure, with RME-04A acceptance before unified dashboard acceptance. Preserve all previously agreed gates.
 
 ## 5. Release and manual action queue
 
