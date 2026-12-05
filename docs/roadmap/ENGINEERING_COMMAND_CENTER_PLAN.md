@@ -64,6 +64,26 @@ Seven source files checked at the pinned commit. Keep semantic keys stable even 
 
 Status: design inclusion only; no upstream runtime dependency, assets or license redistribution added yet. Integrate after T360 closure, with RME-04A acceptance before unified dashboard acceptance. Preserve all previously agreed gates.
 
+### 4.2 RME-04A pinned asset intake checkpoint (2026-12-06)
+
+Read-only preflight: seven exact upstream icon definitions were fetched at the §4.1 pinned commit. Git blob IDs (under packages/core/src/icons/):
+
+| Source | Blob SHA |
+|---|---|
+| layout-dashboard.ts | 27a06bfeee1bd1eb0286961d86860886eabec31c |
+| route.ts | 49fc751fb3cbcdec3d458415f96a4d04778b23f2 |
+| git-branch.ts | 261ba46e73a84d7db3c2f444269c4830b0b9e60b |
+| shield-check.ts | 37c9312af758a7db1faec64bfd09952ed6f0062d |
+| calendar.ts | ba3b25f4ceb8fd2476a8cc0a6cffc2730c87387b |
+| brand-github.ts | b84729a4544d7660d2decf8a18299e05fb6b6f79 |
+| activity.ts | fd77033d9a3d1818cc657545ae5810d1ac2c4097 |
+
+Pinned LICENSE blob: 19c35a748caeda0ab5092ae08501e9ec008612a0. Includes ISC and third-party notices; preserve applicable attribution and trademark restrictions. Source definitions use path, rect and circle geometry. Proposed initial allowlist: path(d), rect(x,y,width,height,rx), circle(cx,cy,r); reject unknown elements/attributes, invalid geometry, executable markup, external references and event handlers. Construct from validated data, never evaluate upstream TypeScript or accept arbitrary user SVG. Static fallback first; optional local motion separately tested, not native motion parity.
+
+After RME-00 and RME-03: refresh exact stable baseline and UI/CSP contract; extract deterministic pinned subset with provenance and notices; bind accessible semantic registry and unknown-key fallback; add optional finite motion with reduced-motion support; execute offline/CSP/theme/mobile/keyboard/size/browser tests; record exact candidate and independent review. No runtime assets or dependencies added in this checkpoint.
+
+PRs #17, #18 and #21 rechecked open/unmerged. Issue #19 comment 7443516114 records Windows SAST repair locally validated, 26 LOW findings pending triage, patch not pushed, release_authorized=false. Runtime implementation remains blocked by existing acceptance gates. No new PC task, release, version bump, paid service or CI rerun authorized by this checkpoint.
+
 ## 5. Release and manual action queue
 
 Current P0: PR #17 exact head 8cfaec2bd85cb57bd734a0094e9dc2f43059ad55 and #18 exact head a2a31361f3409d162ca5e65e6d148927a2661d5f both failed 13/13 CI jobs. #17 run 47335179358 attempt 4; #18 run 47336029031 attempt 1. Sample job steps empty, log download 404 BlobNotFound. Root cause unconfirmed. Do not blindly rerun or alter gates. Independent review and artifact final verification remain unresolved.
