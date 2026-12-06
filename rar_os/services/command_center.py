@@ -1,6 +1,6 @@
 """Unified offline, CSP-safe Engineering Command Center with interactive Roadmap, Portfolio, GitHub, Security, Governance, Handover, and RME-04A PulsoIcon motion."""
 import html
-from . import artifacts, icons
+from . import artifacts, icons, ai_resource_ui
 
 CSS = """
 :root{color-scheme:light dark;--bg:#f4f6fb;--surface:#ffffff;--surface-2:#eef2f8;--ink:#111c2d;--muted:#4a5a71;--line:#d4deec;--accent:#1d4ed8;--accent-soft:#e8effd;--pass:#087a49;--fail:#b82525;--warn:#9a5b00;--info:#1d4ed8;--shadow:0 4px 18px rgba(17,28,45,.06)}
@@ -73,35 +73,6 @@ window.addEventListener('scroll',schedule,{passive:true});window.addEventListene
 document.getElementById('theme').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=dark?'light':'dark';});
 const motionBtn=document.getElementById('motion-toggle');
 if(motionBtn){motionBtn.addEventListener('click',()=>{const next=document.documentElement.dataset.reducedMotion!=='true';document.documentElement.dataset.reducedMotion=String(next);motionBtn.setAttribute('aria-pressed',String(next));window.dispatchEvent(new Event('rar:motion-change'));});}
-// Interactive Roadmap status filter & search
-const filterBtns=[...document.querySelectorAll('[data-rm-filter]')];
-const searchInput=document.getElementById('rm-search');
-const rmCards=[...document.querySelectorAll('.node-card[data-status]')];
-let activeFilter='ALL';
-function applyRoadmapFilter(){
-  const q=(searchInput?searchInput.value:'').trim().toLowerCase();
-  rmCards.forEach(card=>{
-    const st=card.dataset.status||'';
-    const hay=(card.dataset.search||'').toLowerCase();
-    const matchSt=activeFilter==='ALL'||st===activeFilter||(activeFilter==='STALE_UNKNOWN'&&(st==='STALE'||st==='UNKNOWN'));
-    const matchQ=!q||hay.includes(q);
-    card.hidden=!(matchSt&&matchQ);
-  });
-}
-filterBtns.forEach(btn=>btn.addEventListener('click',()=>{
-  activeFilter=btn.dataset.rmFilter||'ALL';
-  filterBtns.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-  applyRoadmapFilter();
-}));
-if(searchInput)searchInput.addEventListener('input',applyRoadmapFilter);
-// Interactive Tasks / Milestones / Kanban / Timeline tabs
-const tabBtns=[...document.querySelectorAll('[role="tab"][data-tab-target]')];
-tabBtns.forEach(btn=>btn.addEventListener('click',()=>{
-  const group=btn.closest('[data-tab-group]');
-  if(!group)return;
-  group.querySelectorAll('[role="tab"]').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
-  group.querySelectorAll('.tab-panel').forEach(p=>{p.hidden=(p.id!==btn.dataset.tabTarget);});
-}));
 """
 
 
@@ -199,6 +170,8 @@ def _render_roadmap_section(rm):
         f'<div class="pill-row"><strong style="font-size:.85rem">Ready frontier:</strong> {ready_pills}</div>'
         f'{overlap_html}'
         f'<div class="toolbar"><input id="rm-search" type="search" placeholder="Filter roadmap nodes by ID, title, milestone, owner..." aria-label="Filter roadmap nodes">{filter_html}</div>'
+        f'<p id="rm-count" role="status" aria-live="polite" class="muted"></p>'
+        f'<div id="rm-empty" hidden><p>No roadmap nodes match your search or filter.</p><button type="button" id="rm-clear">Clear filters</button></div>'
         f'<div class="dag-grid">{"".join(stages_html)}</div>'
         f'</section>'
     )
@@ -272,15 +245,15 @@ def _render_tasks_section(rm):
         f'<section id="tasks" tabindex="-1" data-tab-group="tasks">'
         f'<div class="sec-head"><div class="sec-title">{_icon("tasks", 22)}<h2>Milestones, Kanban &amp; Timeline</h2></div>'
         f'<div role="tablist" aria-label="Task views" class="toolbar">'
-        f'<button type="button" role="tab" class="tab-btn" aria-selected="true" data-tab-target="tab-milestones">Milestones &amp; Sprints</button>'
-        f'<button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab-target="tab-kanban">Kanban Board</button>'
-        f'<button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab-target="tab-timeline">Dependency Timeline</button>'
-        f'<button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab-target="tab-blockers">Blockers ({len(views["blockers"])})</button>'
+        f'<button type="button" role="tab" class="tab-btn" id="tab-button-milestones" aria-controls="tab-milestones" aria-selected="true" tabindex="0" data-tab-target="tab-milestones">Milestones &amp; Sprints</button>'
+        f'<button type="button" role="tab" class="tab-btn" id="tab-button-kanban" aria-controls="tab-kanban" aria-selected="false" tabindex="-1" data-tab-target="tab-kanban">Kanban Board</button>'
+        f'<button type="button" role="tab" class="tab-btn" id="tab-button-timeline" aria-controls="tab-timeline" aria-selected="false" tabindex="-1" data-tab-target="tab-timeline">Dependency Timeline</button>'
+        f'<button type="button" role="tab" class="tab-btn" id="tab-button-blockers" aria-controls="tab-blockers" aria-selected="false" tabindex="-1" data-tab-target="tab-blockers">Blockers ({len(views["blockers"])})</button>'
         f'</div></div>'
-        f'<div id="tab-milestones" class="tab-panel"><div class="cards">{"".join(ms_cards)}</div>{sprints_tbl}</div>'
-        f'<div id="tab-kanban" class="tab-panel" hidden><div class="kanban">{"".join(k_cols)}</div></div>'
-        f'<div id="tab-timeline" class="tab-panel" hidden><div class="table-wrap"><table><thead><tr><th>Stage</th><th>Nodes (Ordered by DAG Dependency)</th></tr></thead><tbody>{tl_rows}</tbody></table></div><p class="muted">Dependency-ordered projection only; no fabricated calendar dates.</p></div>'
-        f'<div id="tab-blockers" class="tab-panel" hidden><div class="table-wrap"><table><thead><tr><th>Node</th><th>Title</th><th>Status</th><th>Blocked By</th><th>Reason</th></tr></thead><tbody>{bl_rows}</tbody></table></div></div>'
+        f'<div id="tab-milestones" class="tab-panel" role="tabpanel" aria-labelledby="tab-button-milestones" tabindex="0"><div class="cards">{"".join(ms_cards)}</div>{sprints_tbl}</div>'
+        f'<div id="tab-kanban" class="tab-panel" role="tabpanel" aria-labelledby="tab-button-kanban" tabindex="0" hidden><div class="kanban">{"".join(k_cols)}</div></div>'
+        f'<div id="tab-timeline" class="tab-panel" role="tabpanel" aria-labelledby="tab-button-timeline" tabindex="0" hidden><div class="table-wrap"><table><thead><tr><th>Stage</th><th>Nodes (Ordered by DAG Dependency)</th></tr></thead><tbody>{tl_rows}</tbody></table></div><p class="muted">Dependency-ordered projection only; no fabricated calendar dates.</p></div>'
+        f'<div id="tab-blockers" class="tab-panel" role="tabpanel" aria-labelledby="tab-button-blockers" tabindex="0" hidden><div class="table-wrap"><table><thead><tr><th>Node</th><th>Title</th><th>Status</th><th>Blocked By</th><th>Reason</th></tr></thead><tbody>{bl_rows}</tbody></table></div></div>'
         f'</section>'
     )
 
@@ -384,6 +357,7 @@ def render(
     security_report=None,
     release_governance=None,
     handover=None,
+    ai_resource_report=None,
     demo_banner=None,
 ):
     checks = snapshot["checks"]
@@ -413,6 +387,7 @@ def render(
         ("checks", "Security & quality", "security", False),
         ("validation", "Validation evidence", "testing", True),
         ("reliability", "Release & reliability", "release", False),
+        ("ai-resources", "AI resources", "health", False),
         ("handover", "AI handover", "handover", False),
         ("limitations", "Limitations", "check", False),
     ]
@@ -461,8 +436,8 @@ def render(
     )
 
     prov = icons.load_subset()["provenance"]
-    combined_css = CSS + "\n" + icons.motion_css()
-    combined_js = JS + "\n" + icons.motion_player_js()
+    combined_css = CSS + "\n" + icons.motion_css() + "\n" + ai_resource_ui.CSS
+    combined_js = JS + "\n" + ai_resource_ui.INTERACTION_JS + "\n" + icons.motion_player_js()
 
     return (
         f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -501,6 +476,7 @@ def render(
         f'<section id="reliability" tabindex="-1">'
         f'<div class="sec-head"><div class="sec-title">{_icon("release", 22)}<h2>Release Governance &amp; Reliability</h2></div></div>'
         f'{gov_block}{rows(ops)}<p class="muted">Financial ambiguity: stop retry, reconcile, obtain authorized correction.</p></section>'
+        f'{ai_resource_ui.render_section(ai_resource_report)}'
         f'{_render_handover_section(handover)}'
         f'<section id="limitations" tabindex="-1">'
         f'<div class="sec-head"><div class="sec-title">{_icon("check", 22)}<h2>Limitations &amp; Provenance</h2></div></div>'

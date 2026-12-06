@@ -114,7 +114,7 @@ class UnifiedCommandCenterTests(unittest.TestCase):
         self.assertLess(elapsed, 1.0, "HTML render should complete well under 1 second")
         self.assertLess(len(doc.encode("utf-8")), 250 * 1024, "Unified HTML export should remain lightweight (<250 KB)")
         # All unified sections present
-        for sec_id in ("overview", "roadmap", "tasks", "portfolio", "github", "checks", "validation", "reliability", "handover", "limitations"):
+        for sec_id in ("overview", "roadmap", "tasks", "portfolio", "github", "checks", "validation", "reliability", "ai-resources", "handover", "limitations"):
             self.assertIn(f'id="{sec_id}"', doc)
         # Strict XSS and offline CSP guarantees
         self.assertNotIn("<img src=x", doc)
@@ -168,7 +168,12 @@ class UnifiedCommandCenterTests(unittest.TestCase):
                 page.locator('button[data-rm-filter="ALL"]').click()
                 page.locator("#rm-search").fill("DAG")
                 self.assertEqual(page.locator(".node-card:not([hidden])").count(), 1)
-                page.locator("#rm-search").fill("")
+                page.locator("#rm-search").fill("unmatched sentinel")
+                self.assertTrue(page.locator("#rm-empty").is_visible())
+                self.assertIn("0 of 3", page.locator("#rm-count").inner_text())
+                page.locator("#rm-clear").click()
+                self.assertTrue(page.locator("#rm-empty").is_hidden())
+                self.assertEqual(page.locator(".node-card:not([hidden])").count(), 3)
 
                 # Milestones / Kanban / Timeline / Blockers tabs
                 page.locator('button[data-tab-target="tab-kanban"]').click()
@@ -176,6 +181,13 @@ class UnifiedCommandCenterTests(unittest.TestCase):
                 self.assertTrue(page.locator("#tab-milestones").is_hidden())
                 page.locator('button[data-tab-target="tab-blockers"]').click()
                 self.assertFalse(page.locator("#tab-blockers").is_hidden())
+
+                page.locator("#tab-button-blockers").focus()
+                page.keyboard.press("Home")
+                self.assertEqual(page.locator("#tab-button-milestones").get_attribute("aria-selected"), "true")
+                page.keyboard.press("ArrowRight")
+                self.assertEqual(page.locator("#tab-button-kanban").get_attribute("tabindex"), "0")
+                self.assertTrue(page.locator("#tab-kanban").is_visible())
 
                 # PulsoIcon WAAPI animations fire on focus in normal motion, suppressed after Reduce motion toggle
                 page.locator('nav a[href="#roadmap"]').focus()

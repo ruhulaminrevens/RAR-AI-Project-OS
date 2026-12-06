@@ -1129,6 +1129,9 @@ def build_parser():
             x.add_argument("--github-repo")
             x.add_argument("--github-allow-repo", action="append", default=[])
             x.add_argument("--github-live", action="store_true")
+            x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON")
+            x.add_argument("--ai-task", help="Task description for quota recommendation")
+            x.add_argument("--ai-risk", choices=RISK, default="standard")
     x = sub.add_parser("recover", help="Explicit incident rollback or disposable restore rehearsal")
     x.add_argument("--kind", choices=recovery.INCIDENTS, required=True)
     x.add_argument("--incident", required=True)
@@ -1200,6 +1203,7 @@ def build_parser():
     x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
     x = sub.add_parser("packet", help="Preview or export a provider-neutral local work packet")
     x.add_argument("--ai", choices=bridge.PROVIDERS, default="generic")
+    x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
     x.add_argument("--task", required=True)
     x.add_argument("--kind", choices=routing.KINDS)
     x.add_argument("--profile", choices=PROFILES)
@@ -1350,6 +1354,21 @@ def main(argv=None):
                 "github_repo": a.github_repo,
                 "github_live": bool(a.github_live),
             }
+            resource_report = None
+            if a.ai_observations or a.ai_task:
+                if not a.ai_observations or not a.ai_task or secure_context.sensitive(a.ai_task):
+                    raise Stop("AI resources require a safe task description and explicit observation file")
+                raw = quality.read(root, a.ai_observations)
+                if raw is None:
+                    raise Stop("AI observations missing")
+                _, domain_catalog = framework_index()
+                selected = routing.route(root, a.ai_task, risk=a.ai_risk,
+                                         roles={x["name"] for x in skills_catalog()},
+                                         domains={x["number"] for x in domain_catalog})
+                resource_report = routing.resource_recommendation(root, selected, raw)
+                cc_options["ai_observations_sha256"] = digest(raw)
+                cc_options["ai_task_sha256"] = digest(a.ai_task.encode("utf-8"))
+                cc_options["ai_risk"] = a.ai_risk
             cc_context = None
             if a.apply:
                 rm_proj = None
@@ -1391,6 +1410,7 @@ def main(argv=None):
                     "security_report": sec_rep,
                     "release_governance": gov_rep,
                     "handover": handover_rep,
+                    "ai_resource_report": resource_report,
                 }
             center_result = command_center.export(root, KIT, snapshot, a.out, a.apply, a.digest, atomic,
                                                   options=cc_options, context=cc_context)
@@ -1486,12 +1506,12 @@ def main(argv=None):
             selected = routing.route(root, a.task, profile=a.profile, kind=a.kind, risk=risk,
                                      roles={x["name"] for x in skills_catalog()},
                                      domains={x["number"] for x in domain_catalog})
+            if a.ai_observations:
+                raw = quality.read(root, a.ai_observations)
+                if raw is None:
+                    raise Stop("AI observations missing")
+                selected["ai_resources"] = routing.resource_recommendation(root, selected, raw)
             if a.cmd == "route":
-                if a.ai_observations:
-                    raw = quality.read(root, a.ai_observations)
-                    if raw is None:
-                        raise Stop("AI observations missing")
-                    selected["ai_resources"] = routing.resource_recommendation(root, selected, raw)
                 print(json.dumps(selected, indent=2))
                 held = selected.get("ai_resources", {}).get("status") == "HOLD"
                 return 2 if selected["status"] == "PROFILE_REVIEW_REQUIRED" or held else 0

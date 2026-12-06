@@ -21,3 +21,13 @@ R1–RME-00 stacked development: exact trusted Python/Node starter native-stage 
 Isolated RME development (Phases 3–5, unmerged draft PRs): opt-in `schemas/roadmap.v1.json`, deterministic DAG & cycle detection (`dependencies.py`), evidence-based progress projection (`progress.py`), read-only allowlisted GitHub evidence adapter (`github_sync.py`), multi-project lifecycle governance (`lifecycle.py`), pinned licensed PulsoIcon semantic registry & zero-dependency WAAPI motion runtime (`icons.py`, `CityPulso/PulsoIcon-Package@b13f966ab491`, full `LICENSE` bundled), and Unified Engineering Command Center (`command_center.py`) verified on Linux Python 3.12 / Node 22 / PHP 8.3.6 / Chromium 159 / Bandit 1.9.4. Native Windows/macOS execution on final exact commits, genuine independent human review, and explicit owner release authorization remain required before any merge to `main` or release.
 
 
+
+### Multi-AI resource draft (PR #27, isolated from PR #26)
+| Capability | Current scope | Limitation |
+|---|---|---|
+| Manual model registry, shared pool, short/weekly quota | Local advisory routing | No provider API, live quota or allowance discovery |
+| Freshness, unknown, cost confirmation, fallback, HOLD | Focused deterministic Python tests | Owner-confirmed input; no guarantee of current account state |
+| Local claims and manual packet | Opt-in integration with existing roles and coordination | Point-in-time conflict check; no distributed ownership or automatic switch |
+| Resource panel and accessible roadmap | Isolated renderer/interaction tests | Full candidate integration and browser acceptance pending |
+| Subagent, turbo, usage history/outcomes | Disabled or not implemented in draft foundation | No execution or unverified evidence claims |
+All new gates remain pending on exact integrated candidate; no release authorization.

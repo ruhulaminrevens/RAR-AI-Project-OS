@@ -56,3 +56,20 @@ pending. Existing release gates remain unchanged and release_authorized=false.
 The model preference ranking, budget allocation, usage history and outcome
 evidence, resource dashboard and roadmap/packet integration require subsequent
 reviewed implementation. No release or version bump.
+
+## Command Center and handover integration
+
+The same optional observation input can be attached to a manual packet. HOLD is
+included as a warning in the packet, not an authorization to start or switch.
+Existing context filtering and packet target-bound digests are preserved.
+
+    python rar.py --root <project> packet --task "Review architecture" --ai generic --ai-observations .rar-ai/ai-observations.json
+    python rar.py --root <project> command-center --out <new-report.html> --ai-observations .rar-ai/ai-observations.json --ai-task "Review architecture"
+
+Use the existing export preview/apply procedure. Observation bytes and task
+description are digest-bound in the command-center preview; the snapshot is
+re-evaluated on apply. AI resources are NOT_CONFIGURED without explicit input.
+The panel is offline and read-only. Roadmap filter counts, clear/empty state,
+keyboard tabs, mobile width and reduced-scroll-motion improvements are isolated
+from the PulsoIcon assets/recipes. Full integration and browser gates are not
+certified by the isolated fixture tests.

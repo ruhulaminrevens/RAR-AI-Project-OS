@@ -192,6 +192,18 @@ class Orchestration(unittest.TestCase):
         self.assertEqual(self.cli(*args, "--apply", "--digest", a["plan_digest"])[0], 2)
         self.assertEqual(target.read_bytes(), data)
 
+    def test_opt_in_quota_hold_and_manual_packet(self):
+        self.write(".rar-ai/ai-observations.json", '{"observations":{}}')
+        args = ("--task", "fix UI", "--profile", "node",
+                "--ai-observations", ".rar-ai/ai-observations.json")
+        code, out, err = self.cli("route", *args)
+        self.assertEqual(code, 2, err)
+        self.assertEqual(json.loads(out)["ai_resources"]["status"], "HOLD")
+        packet = self.result("packet", *args)["packet"]
+        self.assertEqual(packet["routing"]["ai_resources"]["status"], "HOLD")
+        self.assertEqual(packet["execution"], "NOT_RUN")
+        self.assertTrue(any("If HOLD" in line for line in packet["instructions"]))
+
     def test_packet_sensitive_task_rejected(self):
         self.assertEqual(self.cli("packet", "--task", "password=fixture-secret-value",
                                   "--profile", "node")[0], 2)
