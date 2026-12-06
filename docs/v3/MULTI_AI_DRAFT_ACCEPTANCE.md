@@ -117,3 +117,35 @@ before expanding the candidate. Investigate the unavailable CI job logs
 without assuming the root cause. Run changed-scope SAST, full exact-candidate
 regression and the mandatory Windows/macOS, visual, artifact and independent
 human gates. Maintain zero additional cost and leave release on HOLD.
+
+
+## T360-R3 focused acceptance hardening — 2026-12-06
+
+Starting exact PR #27 HEAD: f98689e3b1fa990bdc72d0e6358d381b29f29c91.
+Direct Git checkout in the execution container failed with DNS resolution for
+github.com. Authenticated GitHub connector reads remain available. No full
+repository checkout, macOS/Windows execution, or Bandit scan was possible here.
+The existing candidate's 28 focused tests were re-run against matching Git
+blobs, all passed.
+
+Changed-scope review identified two concrete gate defects: browser CI omitted
+the PulsoIcon and unified Command Center dedicated tests; the Windows launcher
+counted discovery skips but did not reconcile individual skipped identities
+against passed dedicated tests. This patch adds both browser test files to the
+existing job (no new hosted job), adds bounded local log coverage reconciliation
+and five focused unit tests, and connects it to the existing Windows runner.
+A Windows preflight error now explicitly allows its error report before exit 2.
+No release gate is relaxed.
+
+Actual Linux Python 3.13.5 focused result: 33/33 tests passed; compileall passed.
+New tested Git blob identities:
+- rar_os/services/acceptance_coverage.py c49dea8a1826c40bc215d284c02abb408993b7d3
+- tests/test_acceptance_coverage.py ae4c2aed51949f4636f8741b2cd89a4e5496cb4c
+
+These tests cover exact identity normalization, unrelated pass rejection,
+truncated/ambiguous/failed log handling, actual unittest output, BOM/CRLF and
+CLI exit codes. PowerShell and hosted CI changes are source-reviewed only,
+not executed. Existing CI job metadata still reports failure with no steps;
+root cause remains unconfirmed. Draft skip-ci is retained as a cost precaution,
+not a gate waiver. Full exact-head acceptance and independent human approval
+remain mandatory. Release remains blocked, version unchanged.

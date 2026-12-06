@@ -51,6 +51,8 @@ jobs:
           python -m unittest discover -s tests -p test_phase1_browser.py -v
           python -m unittest discover -s tests -p test_phase3_browser.py -v
           python -m unittest discover -s tests -p test_phase5_browser.py -v
+          python -m unittest discover -s tests -p test_pulsoicon.py -v
+          python -m unittest discover -s tests -p test_command_center_unified.py -v
   php-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

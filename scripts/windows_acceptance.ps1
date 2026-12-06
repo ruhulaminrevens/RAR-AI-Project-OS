@@ -403,6 +403,27 @@ try {
     $ErrorActionPreference = $prevEap
     $cleanAfter = ($headAfter -eq $head) -and [string]::IsNullOrWhiteSpace($porcelainAfter)
 
+    # Every skipped discovery test must be observed passing in a dedicated lane.
+    # Counting skips alone cannot prove complete acceptance.
+    $coveragePrerequisites = @($lanes | Where-Object { $_.status -notin @("PASS", "REVIEW") })
+    if ($coveragePrerequisites.Count -eq 0) {
+        $coverageArgs = @("-m", "rar_os.services.acceptance_coverage", "--core", (Join-Path $bundleDir "02-unittest-core.log"))
+        foreach ($log in @("03-windows-batch-fixture.log", "04-node-targeted.log",
+                          "05-php-targeted.log", "06a-bandit-fixtures.log", "07-browser-chromium.log")) {
+            $coverageArgs += @("--dedicated", (Join-Path $bundleDir $log))
+        }
+        $coverageLane = Invoke-Lane -Name "core_skip_coverage" -Executable $pyExe `
+            -Arguments $coverageArgs -WorkingDirectory $root `
+            -LogFile (Join-Path $bundleDir "09-core-skip-coverage.json") -PassExitCodes @(0, 3)
+        if ($coverageLane["exit_code"] -eq 3) {
+            $coverageLane["status"] = "INCOMPLETE"
+            $coverageLane["reason"] = "Core skips not fully reconciled; see coverage log"
+        }
+        $lanes += $coverageLane
+    } else {
+        $lanes += [ordered]@{ lane = "core_skip_coverage"; status = "NOT_RUN"; reason = "Prerequisite acceptance lane not passed" }
+    }
+
     $failedLanes = @($lanes | Where-Object { $_.status -eq "FAIL" })
     $incompleteLanes = @($lanes | Where-Object { $_.status -in @("NOT_RUN", "INCOMPLETE") })
     $reviewLanes = @($lanes | Where-Object { $_.status -eq "REVIEW" })
@@ -491,7 +512,7 @@ try {
     Write-Host "Evidence bundle saved to: $bundleDir"
     Write-Host "Review summary.md and summary.json before sharing."
 } catch {
-    Write-Error $_
+    Write-Error $_ -ErrorAction Continue
     $overallExit = 2
 } finally {
     if (-not $NoPause) {

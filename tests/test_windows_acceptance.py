@@ -10,6 +10,13 @@ DOC = ROOT / "docs/v3/WINDOWS_ONE_CLICK_ACCEPTANCE.md"
 
 
 class WindowsAcceptanceSuiteTests(unittest.TestCase):
+    def test_ci_browser_lane_includes_unified_and_pulsoicon(self):
+        workflow = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        browser = workflow.split("  browser-smoke:", 1)[1].split("  php-smoke:", 1)[0]
+        self.assertIn("RAR_BROWSER_SMOKE: '1'", browser)
+        self.assertIn("test_pulsoicon.py", browser)
+        self.assertIn("test_command_center_unified.py", browser)
+
     def test_files_exist(self):
         for p in (PS1, CMD, DOC):
             self.assertTrue(p.is_file(), f"Missing {p}")
@@ -40,6 +47,9 @@ class WindowsAcceptanceSuiteTests(unittest.TestCase):
             "test_pulsoicon.py",
             "test_command_center_unified.py",
             "RAR_BROWSER_SMOKE",
+            "core_skip_coverage",
+            "rar_os.services.acceptance_coverage",
+            "09-core-skip-coverage.json",
             "release_authorized   = $false",
             "INCOMPLETE_EVIDENCE",
             "$overallExit = 3",

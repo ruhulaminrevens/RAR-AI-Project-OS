@@ -43,3 +43,14 @@ All outputs go to `%TEMP%\RAR-Windows-Acceptance\run-<UTC>-<shortsha>\` (or `-Ou
 1. Repository-তে কোনো unsaved change নেই তা নিশ্চিত করুন।
 2. `scripts\run_windows_acceptance.cmd` double-click করুন (অথবা offline portable tools থাকলে `-ToolsDir` ও `-ExpectedHead` দিয়ে PowerShell-এ চালান)।
 3. শেষে দেখানো output folder থেকে `summary.md` এবং `summary.json` review করে Issue #19-এ share করুন। কোনো paid service বা automatic push/release হয় না।
+
+
+## T360-R3 skip coverage reconciliation
+
+The eight acceptance lanes now include a separate final core-skip reconciliation
+check (`09-core-skip-coverage.json`). Each skipped unittest from discovery must
+match the exact module/class/test identity of a passing dedicated lane, including
+Windows batch, Node, PHP, Bandit and browser tests. Missing identities, ambiguous
+or truncated logs, or unmatched skips block completion. This is local evidence
+only and never authorizes release. The strict parser has focused unit tests;
+actual Windows PowerShell orchestration still needs platform acceptance.
