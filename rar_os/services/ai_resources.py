@@ -4,6 +4,7 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from . import ai_policy
 
 # Names are user-configurable aliases, not verified provider API identifiers.
 DEFAULT_MODELS = [
@@ -42,7 +43,8 @@ def _models(models):
     _require(type(models) is list and 0 < len(models) <= 64)
     seen = set()
     for m in models:
-        _require(type(m) is dict and set(m) == {"id", "pool", "tier", "included"})
+        _require(type(m) is dict and {"id", "pool", "tier", "included"} <= set(m) <= {"id", "pool", "tier", "included", "provider"})
+        _require("provider" not in m or _id(m["provider"]))
         _require(_id(m["id"]) and _id(m["pool"]) and m["id"] not in seen)
         _require(isinstance(m["tier"], str) and m["tier"] in TIERS and type(m["included"]) is bool)
         seen.add(m["id"])
@@ -60,14 +62,17 @@ def classify(categories, risk):
     return "standard"
 
 
-def recommend(categories, risk, observations, *, models=None, now=None, conflict=False):
+def recommend(categories, risk, observations, *, models=None, now=None, conflict=False, policy=None, readiness="NOT_CONFIGURED"):
     """Pure recommendation. Claims, task contracts and provider controls remain authoritative.
 
     A fresh manual observation and explicit included-cost confirmation are both required.
     Unknown/future/stale meters never qualify. No reset or consumption is predicted.
     """
     models = _models(DEFAULT_MODELS if models is None else models)
-    tier = classify(categories, risk)
+    policy = ai_policy.settings(policy)
+    tier = max((classify(categories, risk), policy["minimum_effort"]), key=TIERS.get)
+    _require(readiness in ("NOT_CONFIGURED", "READY_FOR_REVIEW", "NODE_REQUIRED", "NODE_UNAVAILABLE",
+                           "PROJECTION_UNVERIFIED", "EXISTING_WORK_OR_REVIEW", "DEPENDENCIES_UNVERIFIED"))
     _require(type(conflict) is bool and type(observations) is dict and len(observations) <= 64)
     now = datetime.now(timezone.utc) if now is None else now
     _require(isinstance(now, datetime) and now.tzinfo is not None and now.utcoffset().total_seconds() == 0)
@@ -94,6 +99,8 @@ def recommend(categories, risk, observations, *, models=None, now=None, conflict
         reasons = []
         if conflict:
             reasons.append("ACTIVE_WORK_CONFLICT")
+        if readiness not in ("NOT_CONFIGURED", "READY_FOR_REVIEW"):
+            reasons.append("ROADMAP_" + readiness)
         if not m["included"]:
             reasons.append("COST_NOT_CONFIRMED")
         if not fresh:
@@ -102,15 +109,18 @@ def recommend(categories, risk, observations, *, models=None, now=None, conflict
             reasons.append("QUOTA_BELOW_TASK_THRESHOLD")
         if TIERS[m["tier"]] < TIERS[tier]:
             reasons.append("INSUFFICIENT_TIER")
-        rows.append({"id": m["id"], "pool": m["pool"], "tier": m["tier"], "remaining": limiting,
+        rows.append({"id": m["id"], "pool": m["pool"], "tier": m["tier"], "provider": m.get("provider"), "remaining": limiting,
                      "eligible": not reasons, "reasons": reasons})
-    eligible = sorted((m for m in rows if m["eligible"]), key=lambda m: (TIERS[m["tier"]], -m["remaining"]))
+    eligible = ai_policy.rank_models(rows, categories, policy)
     checkpoint = conflict or not eligible or any(m["remaining"] is not None and m["remaining"] <= 15 for m in rows)
+    if eligible and eligible[0]["remaining"] <= MINIMUM[tier] + 10:
+        checkpoint = True
+    budget = ai_policy.resource_plan(eligible, tier, checkpoint, policy)
     return {"schema": 1, "status": "REVIEW_RECOMMENDATION" if eligible else "HOLD",
             "effort": tier, "pools": pools, "models": rows,
             "recommended": eligible[0]["id"] if eligible else None,
-            "fallbacks": [m["id"] for m in eligible[1:]], "checkpoint_required": checkpoint,
-            "subagent_budget": 0, "turbo_recommended": False,
+            "checkpoint_required": checkpoint, "roadmap_readiness": readiness,
+            **budget, "budget_kind": "utf8-bytes", "review_only": True,
             "execution": "NOT_RUN", "switch_authorized": False, "release_authorized": False,
             "next": "Preserve verified checkpoint; refresh quota or resolve conflicts" if not eligible else
                     "Review recommendation, verify task ownership and provider permission before manual resume"}
@@ -129,7 +139,7 @@ def parse_input(raw):
         _require(len(out) == len(pairs))
         return out
     data = json.loads(raw, object_pairs_hook=unique)
-    _require(type(data) is dict and set(data) <= {"observations", "models"} and "observations" in data)
+    _require(type(data) is dict and set(data) <= {"observations", "models", "policy"} and "observations" in data)
     return data
 
 

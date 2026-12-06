@@ -76,3 +76,42 @@ from the PulsoIcon assets/recipes. Full integration and browser gates are not
 certified by the isolated fixture tests.
 
 See `MULTI_AI_DRAFT_ACCEPTANCE.md` for the exact focused evidence, capability matrix, and continuation checkpoint.
+
+
+## Resource policy expansion
+
+Optional `policy` fields in the quota observation JSON: `minimum_effort`
+(light/standard/advanced, escalation only), `preferences` (category to ordered
+model alias list), `context_limit_bytes` (1000..64000), `review_slots` (0..2,
+default 0), and `allow_high_resource` (boolean, default false). Model entries
+may include a provider alias; this is metadata, not API access. Configure actual
+shared allowances correctly. A distinct pool name is a manual assertion, not
+proof of a separate allowance.
+
+Ranking selects the least capable sufficient tier, then task-category
+preferences, then remaining quota. Same-pool alternatives are separate from
+fallbacks, which contain at most one candidate per other pool. Checkpoint when
+the selected pool is within 10 percentage points of its effort threshold, or
+when the earlier low-pool or conflict rules apply. Context cap is 4000 bytes
+on HOLD, otherwise 8000/16000/32000 by tier, reduced for low quota, checkpoint
+or user cap. These are UTF-8 byte caps, not token forecasts. Manual packet
+exports apply the cap and omit extra requested files on HOLD; normal context
+filtering remains in force.
+
+Advanced review proposals require explicit slots, 80% or more fresh remaining
+in primary and separate reviewer pools, and no checkpoint condition.
+High-resource recommendation additionally requires explicit opt-in and 90%
+or more remaining for the selected advanced model. These are conservative RAR
+policies, not provider limits; no automatic parallel agent, write, or setting
+change. A read-only AI review is not independent human approval.
+
+For configured roadmaps add `--ai-node <node-id>` to route, packet or
+command-center with quota observations. New-work recommendations require
+the existing projection at matching clean HEAD, a NOT_STARTED node in the
+ready frontier and no unmet dependencies. Existing claims, legacy active task
+pointers and an existing referenced task contract block new-work advice.
+Missing or stale readiness does not become PASS. Project manifest risk, when
+present, is a floor. Keep observation files untracked and locally excluded
+from Git; an untracked file will otherwise make a roadmap worktree dirty.
+The standalone module has no project/roadmap access and is advisory only.
+This is not an atomic or cross-machine ownership guarantee.

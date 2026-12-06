@@ -72,3 +72,13 @@ large task or switch providers. A recommendation is not a claim, approval,
 execution or handover authorization. Continue using existing task-start,
 checkpoint, packet and resume protocols. Keep quota files local; never add
 credentials or customer data. No automated provider access is implemented.
+
+
+### Quota-aware policy (draft)
+With the optional `policy` object, select model preferences, escalation-only
+minimum effort, UTF-8 context cap and opt-in read-only review budget. Do not
+treat same-pool aliases as independent fallbacks. Use `--ai-node` on a project
+with a configured roadmap; existing work must be checkpointed and reviewed,
+not restarted. All recommendations remain manual and do not authorize a new
+provider, concurrent writer, paid usage, or release. See the central kit
+MULTI_AI_RESOURCE_ENGINE.md for details.

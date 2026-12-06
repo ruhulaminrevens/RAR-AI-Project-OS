@@ -1131,6 +1131,7 @@ def build_parser():
             x.add_argument("--github-live", action="store_true")
             x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON")
             x.add_argument("--ai-task", help="Task description for quota recommendation")
+            x.add_argument("--ai-node", help="Existing roadmap node ID for new-work readiness review")
             x.add_argument("--ai-risk", choices=RISK, default="standard")
     x = sub.add_parser("recover", help="Explicit incident rollback or disposable restore rehearsal")
     x.add_argument("--kind", choices=recovery.INCIDENTS, required=True)
@@ -1201,9 +1202,11 @@ def build_parser():
     x.add_argument("--profile", choices=PROFILES)
     x.add_argument("--risk", choices=RISK, default="standard")
     x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
+    x.add_argument("--ai-node", help="Existing roadmap node ID for new-work readiness review")
     x = sub.add_parser("packet", help="Preview or export a provider-neutral local work packet")
     x.add_argument("--ai", choices=bridge.PROVIDERS, default="generic")
     x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
+    x.add_argument("--ai-node", help="Existing roadmap node ID for new-work readiness review")
     x.add_argument("--task", required=True)
     x.add_argument("--kind", choices=routing.KINDS)
     x.add_argument("--profile", choices=PROFILES)
@@ -1355,20 +1358,23 @@ def main(argv=None):
                 "github_live": bool(a.github_live),
             }
             resource_report = None
-            if a.ai_observations or a.ai_task:
+            if a.ai_observations or a.ai_task or a.ai_node:
                 if not a.ai_observations or not a.ai_task or secure_context.sensitive(a.ai_task):
                     raise Stop("AI resources require a safe task description and explicit observation file")
                 raw = quality.read(root, a.ai_observations)
                 if raw is None:
                     raise Stop("AI observations missing")
                 _, domain_catalog = framework_index()
-                selected = routing.route(root, a.ai_task, risk=a.ai_risk,
+                project_risk = manifest(root)["risk"] if safe_path(root, META + "/project.json").exists() else a.ai_risk
+                effective_risk = max((a.ai_risk, project_risk), key=RISK.index)
+                selected = routing.route(root, a.ai_task, risk=effective_risk,
                                          roles={x["name"] for x in skills_catalog()},
                                          domains={x["number"] for x in domain_catalog})
-                resource_report = routing.resource_recommendation(root, selected, raw)
+                resource_report = routing.resource_recommendation(root, selected, raw, node_id=a.ai_node)
+                cc_options["ai_node"] = a.ai_node
                 cc_options["ai_observations_sha256"] = digest(raw)
                 cc_options["ai_task_sha256"] = digest(a.ai_task.encode("utf-8"))
-                cc_options["ai_risk"] = a.ai_risk
+                cc_options["ai_risk"] = effective_risk
             cc_context = None
             if a.apply:
                 rm_proj = None
@@ -1502,6 +1508,10 @@ def main(argv=None):
             if secure_context.sensitive(a.task):
                 raise Stop("Potential sensitive task description")
             risk = a.risk if a.cmd == "route" else manifest(root)["risk"]
+            if a.ai_node and not a.ai_observations:
+                raise Stop("AI node requires explicit quota observations")
+            if a.ai_observations and safe_path(root, META + "/project.json").exists():
+                risk = max((risk, manifest(root)["risk"]), key=RISK.index)
             _, domain_catalog = framework_index()
             selected = routing.route(root, a.task, profile=a.profile, kind=a.kind, risk=risk,
                                      roles={x["name"] for x in skills_catalog()},
@@ -1510,7 +1520,7 @@ def main(argv=None):
                 raw = quality.read(root, a.ai_observations)
                 if raw is None:
                     raise Stop("AI observations missing")
-                selected["ai_resources"] = routing.resource_recommendation(root, selected, raw)
+                selected["ai_resources"] = routing.resource_recommendation(root, selected, raw, node_id=a.ai_node)
             if a.cmd == "route":
                 print(json.dumps(selected, indent=2))
                 held = selected.get("ai_resources", {}).get("status") == "HOLD"
@@ -1522,7 +1532,12 @@ def main(argv=None):
             except Stop:
                 item = None
             handoff = coordination.remote_status(root, item) if item else {"remote_verified": False, "remote_status": "NOT_RUN"}
-            value = bridge.packet(context_packet(root, a.file, a.limit), selected, handoff, a.ai, a.task)
+            advice = selected.get("ai_resources")
+            if not 1000 <= a.limit <= 64000:
+                raise Stop("Context limit must be 1000..64000")
+            cap = min(a.limit, advice["context_budget_bytes"]) if advice else a.limit
+            files = [] if advice and advice["status"] == "HOLD" else a.file
+            value = bridge.packet(context_packet(root, files, cap), selected, handoff, a.ai, a.task)
             print(json.dumps(bridge.export(value, output=a.out, apply=a.apply,
                                           expected_digest=a.digest, writer=atomic), indent=2, ensure_ascii=True))
             return 0

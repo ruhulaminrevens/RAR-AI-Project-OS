@@ -96,7 +96,54 @@
           },
           "included": {
             "type": "boolean"
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
           }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minimum_effort": {
+          "enum": [
+            "light",
+            "standard",
+            "advanced"
+          ]
+        },
+        "preferences": {
+          "type": "object",
+          "maxProperties": 32,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 64,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          }
+        },
+        "context_limit_bytes": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 64000
+        },
+        "review_slots": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "allow_high_resource": {
+          "type": "boolean"
         }
       }
     }

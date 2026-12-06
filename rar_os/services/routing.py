@@ -63,18 +63,48 @@ def route(root, task, *, profile=None, kind=None, risk="standard", roles, domain
             "execution": "NOT_RUN", "note": "Deterministic recommendation only. No role/agent was executed; adapter support is limited to observed capabilities."}
 
 
-def resource_recommendation(root, selected, raw):
-    """Opt-in advisory layer; preserve existing roles and all execution gates."""
-    from . import ai_resources, coordination
+def resource_recommendation(root, selected, raw, *, node_id=None):
+    """Opt-in advisory layer. Neither a claim nor permission to start or switch."""
+    import json
+    from . import ai_resources, ai_policy, coordination, quality, roadmap, progress
+    from .context import sensitive
+    from ..core.git import state
     try:
         data = ai_resources.parse_input(raw)
+        if node_id is not None and (not roadmap.ID_RE.fullmatch(node_id) or sensitive(node_id)):
+            raise Stop("Invalid roadmap node ID")
+        observed = state(root)
         folder = coordination.common_dir(root)
-        # No claim is created here. A current claim or interrupted lock blocks
-        # recommendations; remote or concurrent ownership must still be checked.
-        conflict = ((folder / "rar-local-coordination.lock").exists()
-                    or bool(coordination.records(folder))
+        lock = folder / "rar-local-coordination.lock"
+        from ..core.paths import linked
+        conflict = (linked(lock) or lock.exists() or bool(coordination.records(folder))
                     or selected["status"] != "PLANNED")
-        return ai_resources.recommend(selected["categories"], selected["risk"],
-                                      conflict=conflict, **data)
+        # Include legacy active task pointers (which may not have a scoped claim).
+        pointer = quality.read(root, ".rar-ai/active-task.json")
+        if pointer is not None:
+            item = json.loads(pointer)
+            task_id = item.get("id") if isinstance(item, dict) else None
+            if not isinstance(task_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", task_id):
+                conflict = True
+            else:
+                body = quality.read(root, ".rar-ai/task-state/" + task_id + ".json")
+                task = json.loads(body) if body is not None else None
+                conflict = conflict or not isinstance(task, dict) or task.get("id") != task_id or task.get("state") not in ("DONE", "CANCELLED")
+        rm = roadmap.load(root)
+        projection = progress.project_progress(root, rm, max_age_seconds=3600) if rm is not None else None
+        readiness = ai_policy.roadmap_readiness(projection, node_id, observed["head"])
+        if rm is not None and node_id:
+            node = next((n for n in rm["nodes"] if n["id"] == node_id), None)
+            if node and node.get("task_ref"):
+                # Any pre-existing task identity requires explicit review/resume.
+                ref = node["task_ref"]
+                if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", ref):
+                    conflict = True
+                elif quality.read(root, ".rar-ai/task-state/" + ref + ".json") is not None:
+                    conflict = True
+        conflict = conflict or linked(lock) or lock.exists() or bool(coordination.records(folder)) or state(root) != observed
+        report = ai_resources.recommend(selected["categories"], selected["risk"],
+                                        conflict=conflict, readiness=readiness, **data)
+        return report
     except (ValueError, TypeError, OSError, RecursionError):
         raise Stop("Invalid or unavailable AI resource input") from None
