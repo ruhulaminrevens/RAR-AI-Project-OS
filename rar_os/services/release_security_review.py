@@ -26,6 +26,15 @@ def runtime_files(head):
     return files
 
 
+def _normalize_scanner_path(raw):
+    if not isinstance(raw,str) or not raw:
+        raise ValueError("Unexpected scanner path")
+    path=raw.replace("\\","/")
+    while path.startswith("./"):
+        path=path[2:]
+    return path
+
+
 def review():
     head=clean_head()
     files=runtime_files(head)
@@ -48,14 +57,14 @@ def review():
     for item in data["results"]:
         sev=item["issue_severity"]
         counts[sev]+=1
-        path=item["filename"].replace("\\","/").removeprefix("./")
+        path=_normalize_scanner_path(item["filename"])
         if path not in files:
             raise ValueError("Unexpected scanner path")
         rule=item["test_id"]
         if not re.fullmatch(r"B[0-9]{3}",rule):
             raise ValueError("Unexpected scanner rule")
         findings.append({"path":path,"line":item["line_number"],"rule":rule,"severity":sev})
-    metric_paths=[x.replace("\\","/").removeprefix("./") for x in data["metrics"] if x!="_totals"]
+    metric_paths=[_normalize_scanner_path(x) for x in data["metrics"] if x!="_totals"]
     scanned=len(metric_paths)
     if set(metric_paths)!=set(files) or scanned!=len(files) or bool(findings)!=(run.returncode==1):
         raise ValueError("Incomplete scanner result")
