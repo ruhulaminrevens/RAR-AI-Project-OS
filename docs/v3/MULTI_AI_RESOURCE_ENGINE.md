@@ -53,9 +53,10 @@ unknown/stale/future quotas, cost confirmation, conflicts, weekly restriction,
 risk, invalid values, and new aliases. Full candidate tests, cross-platform
 tests, browser accessibility, security review and human acceptance remain
 pending. Existing release gates remain unchanged and release_authorized=false.
-The model preference ranking, budget allocation, usage history and outcome
-evidence, resource dashboard and roadmap/packet integration require subsequent
-reviewed implementation. No release or version bump.
+Model preference ranking, budget allocation, usage history and outcome evidence,
+and direct roadmap readiness binding require subsequent implementation. Packet
+and dashboard integration code is described below; full integration tests remain
+pending. No release or version bump.
 
 ## Command Center and handover integration
 
@@ -73,3 +74,5 @@ The panel is offline and read-only. Roadmap filter counts, clear/empty state,
 keyboard tabs, mobile width and reduced-scroll-motion improvements are isolated
 from the PulsoIcon assets/recipes. Full integration and browser gates are not
 certified by the isolated fixture tests.
+
+See `MULTI_AI_DRAFT_ACCEPTANCE.md` for the exact focused evidence, capability matrix, and continuation checkpoint.
