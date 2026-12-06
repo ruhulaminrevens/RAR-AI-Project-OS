@@ -12,7 +12,7 @@ The aim is a portable, local-first, evidence-driven software engineering lifecyc
 | [02 — Master Architecture](02_MASTER_ARCHITECTURE.md) | Boundaries, modules, contracts, CLI, data, security, UI, adapters and deployment |
 | [03 — Implementation Roadmap](03_IMPLEMENTATION_ROADMAP.md) | Ordered executable work packages, dependencies, tests, release gates and first task |
 
-Current documents: [Final acceptance](T360_FINAL_ACCEPTANCE.md) · [Supported capability matrix](SUPPORTED_CAPABILITIES.md) · [Migration guide](MIGRATION_GUIDE.md) · [Release hold](RELEASE_GATE.json).
+Current documents: [Final acceptance](T360_FINAL_ACCEPTANCE.md) · [Bandit SAST triage](T360_SAST_TRIAGE.md) · [Supported capability matrix](SUPPORTED_CAPABILITIES.md) · [Migration guide](MIGRATION_GUIDE.md) · [Windows one-click acceptance](WINDOWS_ONE_CLICK_ACCEPTANCE.md) · [RME-00 ADR](ADRs/0003-rme-roadmap-baseline.md) · [Release hold](RELEASE_GATE.json).
 
 Operations: [Phase 0](PHASE0_OPERATIONS.md) · [Phase 1](PHASE1_OPERATIONS.md) · [Phase 2](PHASE2_OPERATIONS.md) · [Phase 3](PHASE3_OPERATIONS.md) · [Phase 4](PHASE4_OPERATIONS.md) · [Phase 5](PHASE5_OPERATIONS.md).
 

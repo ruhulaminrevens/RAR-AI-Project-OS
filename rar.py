@@ -1125,6 +1125,10 @@ def build_parser():
             x.add_argument("--out", required=True)
             x.add_argument("--apply", action="store_true")
             x.add_argument("--digest")
+            x.add_argument("--include-portfolio", action="store_true")
+            x.add_argument("--github-repo")
+            x.add_argument("--github-allow-repo", action="append", default=[])
+            x.add_argument("--github-live", action="store_true")
     x = sub.add_parser("recover", help="Explicit incident rollback or disposable restore rehearsal")
     x.add_argument("--kind", choices=recovery.INCIDENTS, required=True)
     x.add_argument("--incident", required=True)
@@ -1334,9 +1338,58 @@ def main(argv=None):
             if a.cmd == "observe":
                 print(json.dumps(snapshot, indent=2))
                 return 1 if any(c["status"] == "FAIL" for c in snapshot["checks"]) else 2 if any(c["status"] in {"STALE", "UNAVAILABLE", "REVIEW"} for c in snapshot["checks"]) else 0
+            cc_options = {
+                "stage": a.stage_target,
+                "port": a.port,
+                "timeout": a.timeout,
+                "max_age": a.max_age,
+                "include_portfolio": bool(a.include_portfolio),
+                "github_repo": a.github_repo,
+                "github_live": bool(a.github_live),
+            }
+            cc_context = None
+            if a.apply:
+                rm_proj = None
+                try:
+                    rm_data = roadmap_svc.load(root)
+                    if rm_data is not None:
+                        rm_proj = progress_svc.project_progress(root, rm_data, max_age_seconds=a.max_age)
+                except (Stop, OSError, ValueError):
+                    rm_proj = None
+                sec_rep = security.scan(root)
+                gov_rep = lifecycle.evaluate_release_governance(
+                    root,
+                    roadmap_projection=rm_proj,
+                    security_summary={
+                        "status": sec_rep.get("status"),
+                        "high": len(sec_rep.get("high", [])) if isinstance(sec_rep.get("high"), list) else sec_rep.get("high", 0),
+                        "review": len(sec_rep.get("review", [])) if isinstance(sec_rep.get("review"), list) else sec_rep.get("review", 0),
+                    },
+                    obs_snapshot=snapshot,
+                )
+                handover_rep = lifecycle._load_active_handover(root)
+                port_rep = None
+                if a.include_portfolio:
+                    roots = [str(root)] + [str(p) for p in lifecycle.load_registered_roots()]
+                    port_rep = lifecycle.portfolio_lifecycle(roots, KIT, max_age_seconds=a.max_age)
+                gh_rep = None
+                if a.github_repo:
+                    gh_rep = github_sync.fetch_evidence(
+                        a.github_repo,
+                        allowed_repos=a.github_allow_repo,
+                        expected_head=snapshot.get("head"),
+                        live=a.github_live,
+                    )
+                cc_context = {
+                    "roadmap_projection": rm_proj,
+                    "github_evidence": gh_rep,
+                    "portfolio": port_rep,
+                    "security_report": sec_rep,
+                    "release_governance": gov_rep,
+                    "handover": handover_rep,
+                }
             center_result = command_center.export(root, KIT, snapshot, a.out, a.apply, a.digest, atomic,
-                                                  options={"stage": a.stage_target, "port": a.port,
-                                                           "timeout": a.timeout, "max_age": a.max_age})
+                                                  options=cc_options, context=cc_context)
             print(json.dumps(center_result, indent=2))
             return 0
         if a.cmd == "recover":

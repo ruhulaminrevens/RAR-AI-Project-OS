@@ -80,9 +80,11 @@
 | Route / transfer work | `route --task "fix UI" --profile static-web`, `packet --ai claude --task "fix UI" --profile static-web` |
 | Test and review | `quality --profile static-web`, `security`, optional `security-audit` |
 | Local packaging / staging | `build-artifact`, `release-plan`, `stage-init`, `stage`, `stage-rollback` |
-| Recovery and health | `observe`, `recover`, `command-center` |
+| Recovery and health | `observe`, `recover`, `command-center` (`--include-portfolio`, `--github-repo`) |
+| Opt-in roadmap & lifecycle | `roadmap init/validate/show/views`, `progress`, `github-evidence`, `lifecycle` |
+| Windows offline acceptance | `scripts\run_windows_acceptance.cmd` (`scripts/windows_acceptance.ps1`) |
 
-All new write actions require their documented preview and explicit apply; native checks run only trusted reviewed code. No automatic external provider, production deployment or financial replay. Context filtering is heuristic, not DLP. Local claims are not distributed. [Operations guides](docs/v3/README.md) document supported scope and examples.
+All new write actions require their documented preview and explicit apply; native checks run only trusted reviewed code. No automatic external provider, production deployment or financial replay. Context filtering is heuristic, not DLP. Local claims are not distributed. Unified Command Center embeds a pinned local PulsoIcon subset (`CityPulso/PulsoIcon-Package@b13f966ab491`, ISC + third-party notices in `rar_os/assets/pulsoicon/LICENSE`) with zero-dependency WAAPI motion and reduced-motion support. [Operations guides](docs/v3/README.md) document supported scope and examples.
 
 <a id="quick-start"></a>
 ## ⚡ Quick Start

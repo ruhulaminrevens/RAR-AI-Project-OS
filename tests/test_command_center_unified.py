@@ -1,0 +1,216 @@
+"""Unified Engineering Command Center integration, XSS, contrast, accessibility, and Chromium interaction tests."""
+from datetime import datetime, timezone
+import os
+import re
+import time
+import unittest
+
+from rar_os.services import command_center, observability, progress
+from tests.test_roadmap_core import sample_roadmap, NOW, HEAD
+
+
+def rich_fixtures():
+    rm = sample_roadmap()
+    rm["nodes"][0]["title"] = 'Schema <img src=x onerror="alert(1)"> Core'
+    tasks = {
+        "T101": {"id": "T101", "state": "DONE"},
+        "T102": {"id": "T102", "state": "ACTIVE"},
+        "T103": {"id": "T103", "state": "BLOCKED"},
+    }
+    evidence = [
+        {"check_id": "validation", "repository": "example/demo-app", "head": HEAD, "observed_utc": "2026-12-06T11:30:00Z", "status": "PASS"},
+        {"check_id": "security", "repository": "example/demo-app", "head": HEAD, "observed_utc": "2026-12-06T11:35:00Z", "status": "PASS"},
+    ]
+    rm_proj = progress.project_progress(None, rm, observed_head=HEAD, evidence_records=evidence, task_records=tasks, now=NOW)
+    snap = {
+        "observed_utc": "2026-12-06T12:00:00Z",
+        "head": HEAD,
+        "max_age_seconds": 3600,
+        "checks": [
+            observability.row("git", "PASS", "Clean worktree"),
+            observability.row("validation", "FAIL", "Pending browser verification"),
+            observability.row("local_stage", "NOT_CONFIGURED", "No stage"),
+        ],
+        "note": "Point-in-time local snapshot",
+    }
+    gh = {
+        "status": "PARTIAL",
+        "repository": "example/demo-app",
+        "remote_head": HEAD,
+        "head_matches": True,
+        "checks_status": "RESTRICTED",
+        "issues": [{"number": 19, "title": "PC Action Queue <script>x</script>", "state": "open"}],
+        "pull_requests": [{"number": 20, "title": "Design Command Center", "head_ref": "ai/design", "base_ref": "main", "draft": True}],
+        "limitations": ["Read-only mode; statusCheckRollup restricted."],
+    }
+    portfolio = {
+        "project_count": 2,
+        "available_count": 1,
+        "projects": [
+            {
+                "name": "Demo App",
+                "root": "/tmp/demo",
+                "status": "OK",
+                "risk_tier": "high",
+                "git": {"branch": "ai/demo", "head": HEAD},
+                "roadmap": {"weights": rm_proj["weights"]},
+                "observability_summary": {"pass": 3, "fail": 0, "stale": 0},
+                "security": {"status": "PASS"},
+            },
+            {
+                "name": "Offline App",
+                "root": "/tmp/missing",
+                "status": "UNAVAILABLE",
+                "risk_tier": "standard",
+                "git": {},
+                "roadmap": {},
+                "observability_summary": {},
+                "security": {"status": "UNAVAILABLE"},
+            },
+        ],
+        "note": "Per-project isolated local snapshot.",
+    }
+    sec = {
+        "status": "REVIEW",
+        "findings": [{"path": "rar.py", "line": 420, "rule": "B105", "severity": "LOW"}],
+    }
+    gov = {
+        "status": "BLOCKED",
+        "release_authorized": False,
+        "gates": [
+            {"gate": "clean_exact_head", "status": "PASS", "detail": "Clean exact HEAD"},
+            {"gate": "independent_review_and_owner_signoff", "status": "BLOCKED", "detail": "Owner sign-off required"},
+        ],
+        "note": "Release held pending independent review.",
+    }
+    handover = {
+        "active_task_id": "T102",
+        "active_task_state": "ACTIVE",
+        "active_task_owner": "engineer-b",
+        "active_task_branch": "ai/demo",
+        "active_task_goal": "Complete DAG engine and verify evidence",
+        "checkpoint_count": 3,
+        "latest_checkpoint_summary": "DAG engine tested",
+        "latest_checkpoint_next": "Run Playwright acceptance",
+        "supported_ai_targets": ["ChatGPT", "Claude", "Gemini", "DeepSeek", "Codex"],
+    }
+    return snap, rm_proj, gh, portfolio, sec, gov, handover
+
+
+class UnifiedCommandCenterTests(unittest.TestCase):
+    def test_unified_render_sections_xss_escaping_and_byte_budget(self):
+        snap, rm_proj, gh, portfolio, sec, gov, handover = rich_fixtures()
+        t0 = time.perf_counter()
+        doc = command_center.render(
+            snap,
+            roadmap_projection=rm_proj,
+            github_evidence=gh,
+            portfolio=portfolio,
+            security_report=sec,
+            release_governance=gov,
+            handover=handover,
+        )
+        elapsed = time.perf_counter() - t0
+        self.assertLess(elapsed, 1.0, "HTML render should complete well under 1 second")
+        self.assertLess(len(doc.encode("utf-8")), 250 * 1024, "Unified HTML export should remain lightweight (<250 KB)")
+        # All unified sections present
+        for sec_id in ("overview", "roadmap", "tasks", "portfolio", "github", "checks", "validation", "reliability", "handover", "limitations"):
+            self.assertIn(f'id="{sec_id}"', doc)
+        # Strict XSS and offline CSP guarantees
+        self.assertNotIn("<img src=x", doc)
+        self.assertNotIn("<script>x</script>", doc)
+        self.assertNotIn("https://", doc)
+        self.assertIn("Content-Security-Policy", doc)
+        self.assertIn("pulsoicon-route", doc)
+        self.assertIn("b13f966ab491", doc)
+        self.assertIn("release_authorized=false", doc)
+
+    @unittest.skipUnless(os.environ.get("RAR_BROWSER_SMOKE") == "1", "optional Chromium fixture")
+    def test_chromium_unified_interactions_tabs_filters_motion_and_contrast(self):
+        from playwright.sync_api import sync_playwright
+
+        snap, rm_proj, gh, portfolio, sec, gov, handover = rich_fixtures()
+        doc = command_center.render(
+            snap,
+            roadmap_projection=rm_proj,
+            github_evidence=gh,
+            portfolio=portfolio,
+            security_report=sec,
+            release_governance=gov,
+            handover=handover,
+        )
+
+        def luminance(rgb):
+            channels = [int(v) / 255 for v in re.findall(r"\d+", rgb)[:3]]
+            linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+            return sum(v * w for v, w in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            try:
+                page = browser.new_page(viewport={"width": 1280, "height": 800}, color_scheme="light", reduced_motion="no-preference")
+                errors, requests = [], []
+                page.on("pageerror", lambda e: errors.append(str(e)))
+                page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+                page.on("request", lambda r: requests.append(r.url))
+                page.set_content(doc)
+
+                # Zero XSS imgs, zero network requests, sticky sidebar, no horizontal overflow
+                self.assertEqual(page.locator("img").count(), 0)
+                self.assertEqual(page.locator("#sidebar").evaluate("el=>getComputedStyle(el).position"), "sticky")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 1280)
+                self.assertFalse(any(u.startswith(("http:", "https:")) for u in requests))
+
+                # Roadmap interactive status filter & search
+                self.assertEqual(page.locator(".node-card:not([hidden])").count(), 3)
+                page.locator('button[data-rm-filter="BLOCKED"]').click()
+                self.assertEqual(page.locator(".node-card:not([hidden])").count(), 1)
+                page.locator('button[data-rm-filter="ALL"]').click()
+                page.locator("#rm-search").fill("DAG")
+                self.assertEqual(page.locator(".node-card:not([hidden])").count(), 1)
+                page.locator("#rm-search").fill("")
+
+                # Milestones / Kanban / Timeline / Blockers tabs
+                page.locator('button[data-tab-target="tab-kanban"]').click()
+                self.assertFalse(page.locator("#tab-kanban").is_hidden())
+                self.assertTrue(page.locator("#tab-milestones").is_hidden())
+                page.locator('button[data-tab-target="tab-blockers"]').click()
+                self.assertFalse(page.locator("#tab-blockers").is_hidden())
+
+                # PulsoIcon WAAPI animations fire on focus in normal motion, suppressed after Reduce motion toggle
+                page.locator('nav a[href="#roadmap"]').focus()
+                anim_count = page.evaluate(
+                    "() => [...document.querySelectorAll('nav a[href=\"#roadmap\"] svg [data-pulso-motion]')]"
+                    ".reduce((acc, el) => acc + el.getAnimations().length, 0)"
+                )
+                self.assertGreater(anim_count, 0)
+                page.locator("#motion-toggle").click()
+                self.assertEqual(page.locator("html").get_attribute("data-reduced-motion"), "true")
+
+                # WCAG AA contrast (>= 4.5:1) across both themes on PASS, FAIL, BLOCKED badges
+                for _ in range(2):
+                    for cls in ("PASS", "FAIL", "BLOCKED"):
+                        loc = page.locator(f".status.{cls}").first
+                        fg, bg = loc.evaluate('el=>[getComputedStyle(el).color,getComputedStyle(el.closest("section")).backgroundColor]')
+                        a, b = sorted((luminance(fg), luminance(bg)))
+                        self.assertGreaterEqual((b + 0.05) / (a + 0.05), 4.5, (cls, page.locator("html").get_attribute("data-theme")))
+                    page.get_by_role("button", name="Toggle theme").click()
+
+                self.assertEqual(errors, [])
+
+                # Mobile viewport check (390px)
+                mobile = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark", reduced_motion="reduce")
+                mobile.set_content(doc)
+                menu = mobile.get_by_role("button", name="Navigation")
+                menu.click()
+                self.assertEqual(menu.get_attribute("aria-expanded"), "true")
+                mobile.keyboard.press("Escape")
+                self.assertEqual(menu.get_attribute("aria-expanded"), "false")
+                self.assertLessEqual(mobile.evaluate("document.documentElement.scrollWidth"), 390)
+                mobile.close()
+            finally:
+                browser.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
