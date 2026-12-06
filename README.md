@@ -1231,6 +1231,18 @@ python rar.py --root "C:/Projects/PROJECT" doctor
 
 **Can `scan` find every secret?** No. It is pattern-based, reads tracked files under 1 MB and does not inspect Git history. Treat a clean scan as "nothing obvious", not "safe".
 
+## Draft engineering preview: Multi-AI resource intelligence (PR #27)
+
+The isolated development draft adds manual quota observations, role/category
+model preferences, shared-pool-aware recommendations, conservative context
+budgets, read-only review/high-resource suggestions, roadmap readiness and local
+usage receipts. It requires no API key or paid service. Existing released
+v2.4.0 functionality is unchanged; these draft capabilities are **not released**.
+
+See [Multi-AI resource guide](docs/v3/MULTI_AI_RESOURCE_ENGINE.md) and
+[focused acceptance evidence and limitations](docs/v3/MULTI_AI_DRAFT_ACCEPTANCE.md).
+All provider execution, release and independent human approval gates remain held.
+
 <a id="versions"></a>
 ## C10. Version history
 

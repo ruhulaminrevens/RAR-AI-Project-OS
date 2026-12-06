@@ -54,3 +54,66 @@ The release gate file is unchanged, status BLOCKED, release_authorized=false. Pr
 ## Next safe action
 
 Complete direct roadmap/task readiness binding, role-aware routing, context and resource budget policy, sanitized usage/history evidence and duplicate-work controls. Run focused integration tests against an authenticated checkout of PR #27; then perform changed-scope security review, full exact-head regression, platform/visual/artifact gates and independent human review. Preserve original PR #26 and all earlier heads until integration review. No merge or publication without owner authorization.
+
+
+## Phase 2 continuation — 2026-12-06 (supersedes earlier next-action status)
+
+Baseline: 09a30e17400d28bb66f81de77c82f50e6c7de333.
+Policy implementation: 9ac74155cf923ff38a0ec366cc570740f2d1f9a4.
+Usage/dashboard implementation: 9438c03d619676710eefb04e6e8c9a6f7d5fd5e0.
+Follow-up integration risk-floor, origin binding and malformed-task guard
+changes are included with this checkpoint; these integration changes and
+the full checkout tests are **not executed** in this environment.
+
+### Focused evidence
+
+Python 3.13.5 on Linux: **28/28 tests passed** (previous 14 plus 8 resource
+policy, 5 local receipt tests, and 1 renderer summary test). Compileall
+passed for focused modules/tests. Local Git blob hashes matched remote:
+- ai_policy.py e12b9e99d16055aef174c308b6ea7c6cd6dad78b
+- ai_resources.py 3faa30f113622da9c07e91126a37b14797c0baea
+- test_ai_policy.py a9e4572776568ccad7927db29c2579f1a98be65b
+- ai_usage.py a21ba22aedcbf8cf14bdad84b98acb64383f6f7b
+- test_ai_usage.py 4bbf128a47d1778d56f9fba7409884babbad761a
+- ai_resource_ui.py ed5ba6f396b8d136fbd01b7216c68d6abb0d7b91
+- test_ai_resource_ui.py cff7afa0e838839727c8e5286bab1774065b76ca
+- test_ai_resources.py eac31f8cff32739fc7f1aca7ec7761b0b4d136ec
+- existing core/paths.py d20c5d615fd8ee2f89b59dbe9259cc4735797be5
+
+Exact updated panel in isolated HTML fixture: Chromium 144.0.7559.96,
+1280/390/320px PASS (set_content; search clear/empty, keyboard tabs,
+sidebar/drawer, responsive widths, resource budgets and no history state;
+no page errors or HTTP(S) requests). No full candidate or PulsoIcon acceptance
+claim. Synthetic original quota scenario still HOLD, no independent fallback,
+checkpoint required, 4000-byte context cap, zero review slots, no high-resource
+suggestion, execution NOT_RUN and switch/release authorization false.
+
+### Updated capability state
+
+| Workstream | Scope delivered | Remaining validation/limitations |
+|---|---|---|
+| Task preferences and effort | Configurable category preferences, escalation-only effort and risk floor | Deterministic guidance; provider capability/alias mappings require owner confirmation |
+| Shared pools/fallbacks | At most one candidate per distinct alternative pool, same-pool options separate | Declared pool topology not independently verified |
+| Context optimization | Quota-aware byte cap, checkpoint-only HOLD packet strips extra files | No provider tokenizer; actual full packet path not run |
+| Subagent/high resource | Explicit opt-in read-only review slots, >=80% fresh separate pools, >=90% for advanced high-resource suggestion | No dispatch, cost inference or concurrent writes authorized |
+| Roadmap/task readiness | Existing clean HEAD projection, explicit node, dependency frontier, legacy active task and scoped claim checks, risk/repository binding | Source integrated, full local Git/CLI tests pending; advisory snapshot, not a distributed lock |
+| Usage history/outcome | Bounded manual receipts, duplicate and exact-head/task/digest checks, optional current validation hash, unknown counters | Focused ledger tests pass; full CLI receipt test pending; no actual provider usage fetch, outcome verification or signed evidence |
+| Resource dashboard | Budget/fallback/review/readiness and aggregate history panel | Isolated renderer/interaction tests pass; full command-center export/browser regression pending |
+| CLI/schema/templates | Integrated route, packet, command-center, ai-usage, schema, template instructions | Exact-head full checkout integration tests not run |
+
+No need to rerun completed unchanged audits solely for context continuity.
+Changed runtime source requires focused security review and final exact-head
+scan; existing release gates remain unchanged. No paid service activated.
+The [skip ci] choice remains a draft-only cost precaution, not a CI waiver.
+Full authenticated checkout, no-cost runner investigation, platform matrix,
+artifact/visual/native staging acceptance and independent human approval
+remain mandatory. No code merge, version change or release.
+
+### Next safe action
+
+Validate actual full integration on the exact PR #27 head, including new
+CLI tests, packet digest stability and roadmap binding; resolve failures
+before expanding the candidate. Investigate the unavailable CI job logs
+without assuming the root cause. Run changed-scope SAST, full exact-candidate
+regression and the mandatory Windows/macOS, visual, artifact and independent
+human gates. Maintain zero additional cost and leave release on HOLD.

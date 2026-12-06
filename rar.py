@@ -313,7 +313,7 @@ def ai_usage_command(root, a):
         journal.ensure_clear(root)
         observed = require_branch(root, clean=True)
         _, item = active_task(root)
-        if not ai_usage.SHA.fullmatch(item.get("base", "")):
+        if not isinstance(item.get("base"), str) or not ai_usage.SHA.fullmatch(item["base"]):
             raise Stop("Task baseline missing or invalid")
         git(root, "merge-base", "--is-ancestor", item["base"], observed["head"])
         validation_digest = None
@@ -1433,7 +1433,7 @@ def main(argv=None):
                     raise Stop("AI observations missing")
                 _, domain_catalog = framework_index()
                 project_risk = manifest(root)["risk"] if safe_path(root, META + "/project.json").exists() else a.ai_risk
-                effective_risk = max((a.ai_risk, project_risk), key=RISK.index)
+                effective_risk = routing.resource_risk(root, max((a.ai_risk, project_risk), key=RISK.index))
                 selected = routing.route(root, a.ai_task, risk=effective_risk,
                                          roles={x["name"] for x in skills_catalog()},
                                          domains={x["number"] for x in domain_catalog})
@@ -1580,6 +1580,8 @@ def main(argv=None):
                 raise Stop("AI node requires explicit quota observations")
             if a.ai_observations and safe_path(root, META + "/project.json").exists():
                 risk = max((risk, manifest(root)["risk"]), key=RISK.index)
+            if a.ai_observations:
+                risk = routing.resource_risk(root, risk)
             _, domain_catalog = framework_index()
             selected = routing.route(root, a.task, profile=a.profile, kind=a.kind, risk=risk,
                                      roles={x["name"] for x in skills_catalog()},

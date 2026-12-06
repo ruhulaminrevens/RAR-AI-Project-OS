@@ -29,5 +29,9 @@ Isolated RME development (Phases 3–5, unmerged draft PRs): opt-in `schemas/roa
 | Freshness, unknown, cost confirmation, fallback, HOLD | Focused deterministic Python tests | Owner-confirmed input; no guarantee of current account state |
 | Local claims and manual packet | Opt-in integration with existing roles and coordination | Point-in-time conflict check; no distributed ownership or automatic switch |
 | Resource panel and accessible roadmap | Isolated renderer/interaction tests | Full candidate integration and browser acceptance pending |
-| Subagent, turbo, usage history/outcomes | Disabled or not implemented in draft foundation | No execution or unverified evidence claims |
+| Subagent and high-resource advice | Explicit opt-in read-only budget; fresh distinct pools; focused tests | No automatic execution or provider setting changes |
+| Usage history/outcomes | Local bounded manual receipts tied to exact task/HEAD; focused tests | Full CLI integration pending; no provider telemetry or verified outcome |
+| Roadmap/task readiness and context policy | Advisory readiness/risk binding, distinct-pool fallback and byte caps | Full integration tests pending; not distributed locking |
 All new gates remain pending on exact integrated candidate; no release authorization.
+
+Phase 2 focused evidence: 28/28 Python tests, updated isolated Chromium fixture at 1280/390/320px. See `MULTI_AI_DRAFT_ACCEPTANCE.md` for exact blob identities and pending gates. Release remains held.

@@ -63,12 +63,20 @@ def route(root, task, *, profile=None, kind=None, risk="standard", roles, domain
             "execution": "NOT_RUN", "note": "Deterministic recommendation only. No role/agent was executed; adapter support is limited to observed capabilities."}
 
 
+def resource_risk(root, risk):
+    """Escalation-only risk floor for opt-in advice before selecting roles/gates."""
+    from . import roadmap
+    risks = ("standard", "high", "critical")
+    rm = roadmap.load(root)
+    return max((risk, rm["project"].get("risk_tier", "standard") if rm else "standard"), key=risks.index)
+
+
 def resource_recommendation(root, selected, raw, *, node_id=None):
     """Opt-in advisory layer. Neither a claim nor permission to start or switch."""
     import json
     from . import ai_resources, ai_policy, coordination, quality, roadmap, progress
     from .context import sensitive
-    from ..core.git import state
+    from ..core.git import state, repository
     try:
         data = ai_resources.parse_input(raw)
         if node_id is not None and (not roadmap.ID_RE.fullmatch(node_id) or sensitive(node_id)):
@@ -93,18 +101,27 @@ def resource_recommendation(root, selected, raw, *, node_id=None):
         rm = roadmap.load(root)
         projection = progress.project_progress(root, rm, max_age_seconds=3600) if rm is not None else None
         readiness = ai_policy.roadmap_readiness(projection, node_id, observed["head"])
+        if rm is not None and not rm["project"]["repository"].startswith("local/"):
+            try:
+                matches_repo = repository(root).casefold() == rm["project"]["repository"].casefold()
+            except Stop:
+                matches_repo = False
+            if not matches_repo:
+                readiness = "PROJECTION_UNVERIFIED"
         if rm is not None and node_id:
             node = next((n for n in rm["nodes"] if n["id"] == node_id), None)
-            if node and node.get("task_ref"):
-                # Any pre-existing task identity requires explicit review/resume.
-                ref = node["task_ref"]
+            if node:
+                # Any existing referenced task, or matching node/task ID, requires review/resume.
+                ref = node.get("task_ref") or node["id"]
                 if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", ref):
-                    conflict = True
+                    conflict = conflict or bool(node.get("task_ref"))
                 elif quality.read(root, ".rar-ai/task-state/" + ref + ".json") is not None:
                     conflict = True
         conflict = conflict or linked(lock) or lock.exists() or bool(coordination.records(folder)) or state(root) != observed
         risks = ("standard", "high", "critical")
         effective_risk = max((selected["risk"], rm["project"].get("risk_tier", "standard") if rm else "standard"), key=risks.index)
+        # A changed risk floor must not leave previously selected roles/gates weaker.
+        conflict = conflict or effective_risk != selected["risk"]
         report = ai_resources.recommend(selected["categories"], effective_risk,
                                         conflict=conflict, readiness=readiness, **data)
         report["risk"] = effective_risk
