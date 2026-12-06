@@ -76,7 +76,7 @@ def _safe_git_state(root_path):
         return {"is_git": False, "branch": None, "head": None, "dirty": False}
 
 
-def evaluate_release_governance(root, *, roadmap_projection=None, security_summary=None, obs_snapshot=None, artifact_sha=None):
+def evaluate_release_governance(root, *, roadmap_projection=None, security_summary=None, obs_snapshot=None, artifact_sha=None, stage_target=None):
     """Compute honest release gate posture; never authorizes release automatically."""
     root_path = Path(root).resolve()
     git_info = _safe_git_state(root_path)
@@ -107,22 +107,35 @@ def evaluate_release_governance(root, *, roadmap_projection=None, security_summa
     else:
         gates.append({"gate": "security_scan", "status": "NOT_RUN", "detail": "Security scan not run in this snapshot"})
 
-    # Check unresolved recovery receipts (Phase 5/T360 invariant)
-    pending_receipts = []
-    rec_dir = root_path / ".git" / "rar-recovery"
-    if rec_dir.is_dir():
-        for f in sorted(rec_dir.glob("*.json")):
-            try:
-                data = json.loads(f.read_text(encoding="utf-8"))
-                if isinstance(data, dict) and data.get("status") != "COMPLETED":
+    # Check unresolved recovery receipts in configured stage target (matches recovery.py/staging.py)
+    if stage_target is None:
+        gates.append({
+            "gate": "recovery_receipts",
+            "status": "NOT_CONFIGURED",
+            "detail": "No local stage directory configured; stage recovery receipts not inspected.",
+        })
+    else:
+        stage_dir = Path(stage_target).expanduser().resolve()
+        if not stage_dir.is_dir():
+            gates.append({
+                "gate": "recovery_receipts",
+                "status": "UNAVAILABLE",
+                "detail": "Configured stage directory does not exist.",
+            })
+        else:
+            pending_receipts = []
+            for f in sorted(stage_dir.glob("recovery-*.json")):
+                try:
+                    data = json.loads(f.read_text(encoding="utf-8"))
+                    if not isinstance(data, dict) or data.get("status") != "ROLLED_BACK":
+                        pending_receipts.append(f.name)
+                except (OSError, ValueError):
                     pending_receipts.append(f.name)
-            except (OSError, ValueError):
-                pending_receipts.append(f.name)
-    gates.append({
-        "gate": "recovery_receipts",
-        "status": "FAIL" if pending_receipts else "PASS",
-        "detail": f"Unresolved recovery receipt(s): {', '.join(pending_receipts)}" if pending_receipts else "No unresolved recovery receipts",
-    })
+            gates.append({
+                "gate": "recovery_receipts",
+                "status": "FAIL" if pending_receipts else "PASS",
+                "detail": f"Unresolved recovery receipt(s): {', '.join(pending_receipts)}" if pending_receipts else "All inspected stage recovery receipts resolved (or none present)",
+            })
 
     gates.append({
         "gate": "artifact_binding",
@@ -137,7 +150,7 @@ def evaluate_release_governance(root, *, roadmap_projection=None, security_summa
     })
 
     blocked = any(g["status"] in ("FAIL", "BLOCKED") for g in gates)
-    incomplete = any(g["status"] in ("NOT_RUN", "STALE", "UNAVAILABLE", "REVIEW", "MISSING", "UNKNOWN") for g in gates)
+    incomplete = any(g["status"] in ("NOT_RUN", "NOT_CONFIGURED", "STALE", "UNAVAILABLE", "REVIEW", "MISSING", "UNKNOWN") for g in gates)
     return {
         "status": "BLOCKED" if blocked else "REVIEW" if incomplete else "READY_FOR_OWNER_APPROVAL",
         "release_authorized": False,
@@ -152,7 +165,7 @@ def evaluate_release_governance(root, *, roadmap_projection=None, security_summa
     }
 
 
-def inspect_project_lifecycle(root, kit, *, max_age_seconds=86400):
+def inspect_project_lifecycle(root, kit, *, max_age_seconds=86400, stage_target=None):
     """Collect isolated lifecycle state for a single project without mutating files or running external network calls."""
     root_path = Path(root).expanduser().resolve()
     observed = _now_utc()
@@ -173,8 +186,13 @@ def inspect_project_lifecycle(root, kit, *, max_age_seconds=86400):
         manifest = None
 
     git_info = _safe_git_state(root_path)
-    obs = observability.snapshot(root_path, kit, max_age=max_age_seconds)
-    sec = security.scan(root_path)
+    obs = observability.snapshot(root_path, kit, max_age=max_age_seconds, stage=stage_target)
+    sec_error = None
+    try:
+        sec = security.scan(root_path)
+    except Exception as exc:
+        sec_error = str(exc)
+        sec = {"status": "UNAVAILABLE", "high": 0, "review": 0, "findings": []}
     handover = _load_active_handover(root_path)
 
     rm_data = None
@@ -196,6 +214,7 @@ def inspect_project_lifecycle(root, kit, *, max_age_seconds=86400):
             "review": len(sec.get("review", [])) if isinstance(sec.get("review"), list) else sec.get("review", 0),
         },
         obs_snapshot=obs,
+        stage_target=stage_target,
     )
 
     name = (
@@ -213,7 +232,7 @@ def inspect_project_lifecycle(root, kit, *, max_age_seconds=86400):
         "root": str(root_path),
         "name": name,
         "risk_tier": risk,
-        "status": "DEGRADED" if rm_error else "OK",
+        "status": "DEGRADED" if (rm_error or sec_error) else "OK",
         "observed_utc": observed,
         "git": {
             "is_git": git_info.get("is_git"),

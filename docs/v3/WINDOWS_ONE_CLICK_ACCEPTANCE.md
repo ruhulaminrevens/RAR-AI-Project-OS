@@ -22,12 +22,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows_acceptance.p
 | `-SkipBrowser` | Skip Playwright Chromium lane (marks it `NOT_RUN`, never `PASS`). |
 | `-NoPause` | Exit immediately without prompting (useful for automated Sandbox runs). |
 
+## Exit Codes & Anti-False-PASS Semantics
+
+| Exit Code | Overall Status | Meaning |
+|---:|---|---|
+| `0` | `COMPLETE_EVIDENCE_PENDING_HUMAN_REVIEW` / `..._INDEPENDENT_APPROVAL` | All 8 mandatory local Windows lanes ran cleanly with zero failures, zero skips in targeted lanes, and verified candidate SHA-256. Human/independent review and owner release authorization are still required (`release_authorized: false`). |
+| `3` | `INCOMPLETE_EVIDENCE` | One or more tools (`node`, `php`, `bandit`, `playwright`) were unavailable (`NOT_RUN`) or a mandatory lane skipped tests (`INCOMPLETE`). Never reported as `PASS`. |
+| `1` | `FAIL` | At least one test/lane failed, candidate SHA-256 mismatched, or repository cleanliness changed. |
+| `2` | Preflight error | Dirty worktree, `ExpectedHead` mismatch, missing Git/Python, or `OutputDir` inside repository. |
+
 ## What Gets Exported
 
 All outputs go to `%TEMP%\RAR-Windows-Acceptance\run-<UTC>-<shortsha>\` (or `-OutputDir`):
-- `summary.json` and `summary.md` — exact HEAD, clean-before/clean-after verification, tool versions, per-lane status, and explicit `release_authorized: false`.
-- `01-compileall.log` through `07-candidate.log` — raw sanitized lane logs (including skipped test inventory).
-- `candidate/` — verified canonical candidate ZIP, `.sha256` sidecar, and `candidate.json`.
+- `summary.json` and `summary.md` — exact HEAD, clean-before/clean-after verification, tool versions, per-lane status + `tests_ran/skipped_count`, and explicit `release_authorized: false`.
+- `01-compileall.log` through `08-candidate.log` — sanitized lane logs (including explicit Windows batch fixture, Node, PHP, Bandit, Chromium Playwright, and skipped test inventory).
+- `candidate/` — verified canonical candidate ZIP, `.sha256` sidecar, `candidate.json`, and independent PowerShell `Get-FileHash` SHA-256 verification.
 
 ## সহজ বাংলা নির্দেশিকা
 

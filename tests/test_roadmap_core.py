@@ -309,12 +309,127 @@ class GitHubSyncAndLifecycleTests(unittest.TestCase):
 
             # Multi-project lifecycle with one healthy + one missing project keeps partial failure visible
             missing = base / "missing-proj"
-            rep = lifecycle.portfolio_lifecycle([proj_a, missing], rar.KIT)
-            self.assertEqual(rep["project_count"], 2)
+            non_git = base / "non-git-proj"
+            non_git.mkdir()
+            rep = lifecycle.portfolio_lifecycle([proj_a, missing, non_git], rar.KIT)
+            self.assertEqual(rep["project_count"], 3)
             self.assertEqual(rep["available_count"], 1)
-            self.assertEqual(rep["degraded_or_unavailable_count"], 1)
+            self.assertEqual(rep["degraded_or_unavailable_count"], 2)
             self.assertFalse(rep["release_authorized"])
+
+    def test_github_pagination_truncation_stale_and_anti_false_pass(self):
+        # 1. Truncated workflow runs NEVER produce PASS
+        def trunc_transport(ep):
+            if ep == "repos/o/r":
+                return {"ok": True, "status": "OK", "data": {"default_branch": "main", "private": True}}
+            if ep == "repos/o/r/branches/main":
+                return {"ok": True, "status": "OK", "data": {"commit": {"sha": HEAD}}}
+            if ep.startswith("repos/o/r/issues"):
+                return {"ok": True, "status": "OK", "data": [{"number": 1, "title": "A", "state": "open", "labels": []}] if "page=1" in ep else []}
+            if ep.startswith("repos/o/r/pulls"):
+                return {"ok": True, "status": "OK", "data": []}
+            if ep.startswith("repos/o/r/actions/runs"):
+                return {
+                    "ok": True,
+                    "status": "OK",
+                    "data": {
+                        "total_count": 50,
+                        "workflow_runs": [{"id": 1, "name": "Validate", "head_sha": HEAD, "status": "completed", "conclusion": "success", "run_attempt": 1}],
+                    },
+                }
+            return {"ok": False, "status": "UNAVAILABLE", "error": "not found"}
+
+        res_trunc = github_sync.fetch_evidence(
+            "o/r", allowed_repos=["o/r"], expected_head=HEAD, live=True, limit=1, max_pages=1,
+            required_workflows=["Validate"], transport=trunc_transport,
+        )
+        self.assertTrue(res_trunc["pagination"]["runs_truncated"])
+        self.assertEqual(res_trunc["checks_status"], "INCOMPLETE")
+        self.assertEqual(res_trunc["status"], "PARTIAL")
+
+        # 2. Stale remote HEAD vs expected_head NEVER produces PASS
+        st_stale, _ = github_sync.evaluate_workflow_checks(
+            [{"id": 1, "name": "Validate", "head_sha": HEAD, "status": "completed", "conclusion": "success"}],
+            expected_head=HEAD, remote_head="b" * 40, runs_truncated=False, required_workflows=["Validate"],
+        )
+        self.assertEqual(st_stale, "STALE")
+
+        # 3. Skipped/neutral conclusion NEVER produces PASS
+        st_skip, _ = github_sync.evaluate_workflow_checks(
+            [{"id": 1, "name": "Validate", "head_sha": HEAD, "status": "completed", "conclusion": "skipped"}],
+            expected_head=HEAD, remote_head=HEAD, runs_truncated=False, required_workflows=["Validate"],
+        )
+        self.assertEqual(st_skip, "INCOMPLETE")
+
+        # 4. Missing required workflow -> INCOMPLETE
+        st_miss, _ = github_sync.evaluate_workflow_checks(
+            [{"id": 1, "name": "Validate", "head_sha": HEAD, "status": "completed", "conclusion": "success"}],
+            expected_head=HEAD, remote_head=HEAD, runs_truncated=False, required_workflows=["Validate", "Security"],
+        )
+        self.assertEqual(st_miss, "INCOMPLETE")
+
+        # 5. Unspecified required_workflows -> REVIEW (never false full PASS)
+        st_unspec, _ = github_sync.evaluate_workflow_checks(
+            [{"id": 1, "name": "Validate", "head_sha": HEAD, "status": "completed", "conclusion": "success"}],
+            expected_head=HEAD, remote_head=HEAD, runs_truncated=False, required_workflows=None,
+        )
+        self.assertEqual(st_unspec, "REVIEW")
+
+        # 6. Complete non-truncated exact-HEAD all required workflows success -> PASS
+        st_ok, _ = github_sync.evaluate_workflow_checks(
+            [
+                {"id": 1, "name": "Validate", "head_sha": HEAD, "status": "completed", "conclusion": "failure", "run_attempt": 1},
+                {"id": 2, "name": "Validate", "head_sha": HEAD, "status": "completed", "conclusion": "success", "run_attempt": 2},
+                {"id": 3, "name": "Security", "head_sha": HEAD, "status": "completed", "conclusion": "success", "run_attempt": 1},
+            ],
+            expected_head=HEAD, remote_head=HEAD, runs_truncated=False, required_workflows=["Validate", "Security"],
+        )
+        self.assertEqual(st_ok, "PASS")
+
+    def test_local_rar_validation_schema_and_stage_recovery_governance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            proj = base / "proj"
+            proj.mkdir()
+            init_git_repo(proj)
+            head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=proj, check=True, capture_output=True, text=True).stdout.strip()
+
+            # Write actual rar.py rar-validation.json schema (utc, passed, clean, branch, checks)
+            val_path = proj / ".git" / "rar-validation.json"
+            val_path.write_text(json.dumps({
+                "utc": NOW.isoformat(),
+                "head": head,
+                "branch": "ai/roadmap-test",
+                "clean": True,
+                "passed": True,
+                "checks": [{"command": ["python", "-m", "unittest"], "status": "PASS", "exit": 0}],
+            }), encoding="utf-8")
+
+            rm = sample_roadmap()
+            rm["nodes"][0]["required_gates"] = ["validation"]
+            proj_ok = progress.project_progress(proj, rm, task_records={"T101": {"id": "T101", "state": "DONE"}}, now=NOW)
+            self.assertEqual(proj_ok["nodes"][0]["status"], "VERIFIED_DONE")
+
+            # Unconfigured stage must report NOT_CONFIGURED (never false PASS)
+            gov_no_stage = lifecycle.evaluate_release_governance(proj)
+            rec_gate = next(g for g in gov_no_stage["gates"] if g["gate"] == "recovery_receipts")
+            self.assertEqual(rec_gate["status"], "NOT_CONFIGURED")
+
+            # Stage with PENDING receipt must FAIL
+            stage_dir = base / "stage"
+            stage_dir.mkdir()
+            (stage_dir / "recovery-i1.json").write_text(json.dumps({"status": "PENDING"}), encoding="utf-8")
+            gov_bad = lifecycle.evaluate_release_governance(proj, stage_target=stage_dir)
+            rec_bad = next(g for g in gov_bad["gates"] if g["gate"] == "recovery_receipts")
+            self.assertEqual(rec_bad["status"], "FAIL")
+
+            # Stage with ROLLED_BACK receipt passes recovery_receipts gate
+            (stage_dir / "recovery-i1.json").write_text(json.dumps({"status": "ROLLED_BACK"}), encoding="utf-8")
+            gov_ok = lifecycle.evaluate_release_governance(proj, stage_target=stage_dir)
+            rec_ok = next(g for g in gov_ok["gates"] if g["gate"] == "recovery_receipts")
+            self.assertEqual(rec_ok["status"], "PASS")
 
 
 if __name__ == "__main__":
     unittest.main()
+

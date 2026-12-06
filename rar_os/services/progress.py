@@ -45,7 +45,14 @@ def _load_task_records(root):
 
 
 def _load_local_validation_evidence(root):
-    path = Path(root) / ".git" / "rar-validation.json"
+    try:
+        raw_dir = git.git(root, "rev-parse", "--git-dir")
+        git_dir = Path(raw_dir)
+        if not git_dir.is_absolute():
+            git_dir = (Path(root) / git_dir).resolve()
+    except Exception:
+        git_dir = Path(root) / ".git"
+    path = git_dir / "rar-validation.json"
     if not path.is_file():
         return None
     try:
@@ -113,19 +120,32 @@ def project_progress(
     tasks = task_records if task_records is not None else (_load_task_records(root_path) if root_path is not None else {})
     ev_list = list(evidence_records) if evidence_records is not None else []
 
-    # Include local .git/rar-validation.json as a non-authoritative local validation probe if present and not overridden
+    # Include local rar-validation.json as a non-authoritative local validation probe if present and not overridden
     if evidence_records is None and root_path is not None:
         local_val = _load_local_validation_evidence(root_path)
         if local_val:
+            checks = local_val.get("checks")
+            checks_ok = isinstance(checks, list) and bool(checks) and all(
+                isinstance(c, dict) and c.get("status") == "PASS" for c in checks
+            )
+            passed_flag = bool(local_val.get("passed")) if "passed" in local_val else bool(local_val.get("ok"))
+            clean_flag = bool(local_val.get("clean", True)) and not git_info.get("dirty")
+            branch_ok = not local_val.get("branch") or local_val.get("branch") == git_info.get("branch")
+            if passed_flag and checks_ok and clean_flag and branch_ok:
+                local_status = "PASS"
+            elif not clean_flag or not branch_ok:
+                local_status = "STALE"
+            else:
+                local_status = "FAIL"
             ev_list.append({
                 "check_id": "validation",
                 "repository": repo,
                 "head": local_val.get("head"),
-                "observed_utc": local_val.get("timestamp") or local_val.get("observed_utc"),
-                "status": "PASS" if local_val.get("ok") and not git_info.get("dirty") else "FAIL",
+                "observed_utc": local_val.get("utc") or local_val.get("timestamp") or local_val.get("observed_utc"),
+                "status": local_status,
                 "source": "local_git_validation",
                 "environment": "local",
-                "detail": "Local validation evidence (.git/rar-validation.json); not remote CI.",
+                "detail": "Local validation evidence (rar-validation.json); not remote CI.",
             })
 
     # Index evidence by check_id and optional node_id

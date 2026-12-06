@@ -1260,6 +1260,8 @@ def build_parser():
     x.add_argument("--branch")
     x.add_argument("--live", action="store_true")
     x.add_argument("--limit", type=int, default=10)
+    x.add_argument("--max-pages", type=int, default=3)
+    x.add_argument("--required-workflow", action="append", default=[])
     x.add_argument("--timeout", type=int, default=15)
     x = sub.add_parser("lifecycle", help="Multi-project engineering lifecycle & release governance snapshot")
     x.add_argument("--project-root", action="append", default=[])
@@ -1366,6 +1368,7 @@ def main(argv=None):
                         "review": len(sec_rep.get("review", [])) if isinstance(sec_rep.get("review"), list) else sec_rep.get("review", 0),
                     },
                     obs_snapshot=snapshot,
+                    stage_target=a.stage_target,
                 )
                 handover_rep = lifecycle._load_active_handover(root)
                 port_rep = None
@@ -1564,6 +1567,8 @@ def main(argv=None):
                 expected_head=git_info.get("head"),
                 live=a.live,
                 limit=a.limit,
+                max_pages=a.max_pages,
+                required_workflows=a.required_workflow or None,
                 timeout=a.timeout,
             )
             print(json.dumps(ev, indent=2))

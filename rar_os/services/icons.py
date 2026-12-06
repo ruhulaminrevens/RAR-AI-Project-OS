@@ -222,11 +222,12 @@ def motion_css():
 
 
 def motion_player_js():
-    """Zero-dependency Web Animations API player faithful to PulsoIcon recipes.ts & dom.ts."""
+    """Zero-dependency Web Animations API player faithful to PulsoIcon recipes.ts, frame.ts & dom.ts."""
     return r"""
 (function(){
   const TRIGGER='button, a, label, summary, [role="button"], [role="menuitem"], [role="tab"], [role="link"], [data-icon-trigger]';
-  const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.reducedMotion==='true';
+  const mql=typeof window!=='undefined'&&window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+  const reduced=()=>Boolean((mql&&mql.matches)||document.documentElement.dataset.reducedMotion==='true');
   function tf(x,y,rot,sc,sx,sy,sk){
     const parts=[];
     if(x||y)parts.push(`translate(${x||0}px,${y||0}px)`);
@@ -237,138 +238,176 @@ def motion_player_js():
     if(sk)parts.push(`skewY(${sk}deg)`);
     return parts.length?parts.join(' '):'none';
   }
-  function recipeSpec(m){
+  function recipeTracks(m){
     const r=m.r,d=(m.d||0)*1000,x=m.x||0,y=m.y||0,a=m.a||0;
-    const base=(kf,dur,easing='ease-in-out')=>({kf,opts:{duration:dur,delay:d,easing,fill:'none'}});
+    const tr=(kf,dur,easing='ease-in-out',delay=d)=>({kf,opts:{duration:dur,delay,easing,fill:'both'}});
     switch(r){
       case 'draw':
-        return base([{strokeDasharray:'0 1',strokeDashoffset:0,opacity:0},{strokeDasharray:'0.25 1',strokeDashoffset:0,opacity:1,offset:0.18},{strokeDasharray:'1 1',strokeDashoffset:0,opacity:1}],550);
+        return [
+          tr([{strokeDasharray:'0 1',strokeDashoffset:0},{strokeDasharray:'1 1',strokeDashoffset:0}],550),
+          tr([{opacity:0},{opacity:1}],100,'ease-in-out',d)
+        ];
       case 'drawBack':
-        return base([{strokeDasharray:'0 1',strokeDashoffset:-1,opacity:0},{strokeDasharray:'0.25 1',strokeDashoffset:-0.75,opacity:1,offset:0.18},{strokeDasharray:'1 1',strokeDashoffset:0,opacity:1}],550);
+        return [
+          tr([{strokeDasharray:'0 1',strokeDashoffset:-1},{strokeDasharray:'1 1',strokeDashoffset:0}],550),
+          tr([{opacity:0},{opacity:1}],100,'ease-in-out',d)
+        ];
       case 'drawOut':
-        return base([{strokeDasharray:'0 1',strokeDashoffset:-0.5,opacity:0},{strokeDasharray:'0.25 1',strokeDashoffset:-0.375,opacity:1,offset:0.18},{strokeDasharray:'1 1',strokeDashoffset:0,opacity:1}],550);
+        return [
+          tr([{strokeDasharray:'0 1',strokeDashoffset:-0.5},{strokeDasharray:'1 1',strokeDashoffset:0}],550),
+          tr([{opacity:0},{opacity:1}],100,'ease-in-out',d)
+        ];
       case 'redraw':
-        return base([{strokeDasharray:'1 1',strokeDashoffset:0},{strokeDasharray:'0 1',strokeDashoffset:-1},{strokeDasharray:'1 1',strokeDashoffset:0}],700);
+        return [tr([{strokeDasharray:'1 1',strokeDashoffset:0},{strokeDasharray:'0 1',strokeDashoffset:-1},{strokeDasharray:'1 1',strokeDashoffset:0}],700)];
       case 'pop':
-        return base([{transform:tf(0,0,0,0),opacity:0},{transform:tf(0,0,0,1+(a||0.25)),opacity:1},{transform:tf(0,0,0,1),opacity:1}],450);
+        return [tr([{transform:tf(0,0,0,0),opacity:0},{transform:tf(0,0,0,1+(a||0.25)),opacity:1},{transform:tf(0,0,0,1),opacity:1}],450)];
       case 'press':
-        return base([{transform:tf(0,0,0,1)},{transform:tf(0,0,0,1-(a||0.15))},{transform:tf(0,0,0,1.05)},{transform:tf(0,0,0,1)}],400);
+        return [tr([{transform:tf(0,0,0,1)},{transform:tf(0,0,0,1-(a||0.15))},{transform:tf(0,0,0,1.05)},{transform:tf(0,0,0,1)}],400)];
       case 'spin':
-        return base([{transform:tf(0,0,0)},{transform:tf(0,0,a||360)}],800);
+        return [tr([{transform:tf(0,0,0)},{transform:tf(0,0,a||360)}],800)];
       case 'turn':
-        return base([{transform:tf(0,0,0)},{transform:tf(0,0,a||90)},{transform:tf(0,0,0)}],700);
+        return [tr([{transform:tf(0,0,0)},{transform:tf(0,0,a||90)},{transform:tf(0,0,0)}],700)];
       case 'ring':{
         const v=a||14;
-        return base([0,-v,v*0.85,-v*0.55,v*0.3,0].map(deg=>({transform:tf(0,0,deg)})),700);
+        return [tr([0,-v,v*0.85,-v*0.55,v*0.3,0].map(deg=>({transform:tf(0,0,deg)})),700)];
       }
       case 'beat':{
         const v=a||0.16;
-        return base([1,1+v,1-v*0.3,1+v*0.6,1].map(s=>({transform:tf(0,0,0,s)})),650);
+        return [tr([1,1+v,1-v*0.3,1+v*0.6,1].map(s=>({transform:tf(0,0,0,s)})),650)];
       }
       case 'pulse':
-        return base([{transform:tf(0,0,0,1)},{transform:tf(0,0,0,1+(a||0.08))},{transform:tf(0,0,0,1)}],600);
+        return [tr([{transform:tf(0,0,0,1)},{transform:tf(0,0,0,1+(a||0.08))},{transform:tf(0,0,0,1)}],600)];
       case 'slide':{
         const v=a||2.5;
-        return base([{transform:tf(0,0)},{transform:tf(x*v,y*v)},{transform:tf(0,0)}],500);
+        return [tr([{transform:tf(0,0)},{transform:tf(x*v,y*v)},{transform:tf(0,0)}],500)];
       }
       case 'shoot':{
         const v=a||7;
-        return base([{transform:tf(0,0),opacity:1,offset:0},{transform:tf(x*v,y*v),opacity:0,offset:0.4},{transform:tf(-x*v,-y*v),opacity:0,offset:0.41},{transform:tf(0,0),opacity:1,offset:1}],600);
+        return [tr([{transform:tf(0,0),opacity:1,offset:0},{transform:tf(x*v,y*v),opacity:0,offset:0.4},{transform:tf(-x*v,-y*v),opacity:0,offset:0.41},{transform:tf(0,0),opacity:1,offset:1}],600)];
       }
       case 'bounce':{
         const v=a||3;
-        return base([[0,0],[x*v,y*v],[0,0],[x*v*0.4,y*v*0.4],[0,0]].map(([dx,dy])=>({transform:tf(dx,dy)})),600);
+        return [tr([[0,0],[x*v,y*v],[0,0],[x*v*0.4,y*v*0.4],[0,0]].map(([dx,dy])=>({transform:tf(dx,dy)})),600)];
       }
       case 'shake':{
         const v=a||1.5;
-        return base([0,-v,v,-v*0.6,v*0.6,0].map(dx=>({transform:tf(dx,0)})),500);
+        return [tr([0,-v,v,-v*0.6,v*0.6,0].map(dx=>({transform:tf(dx,0)})),500)];
       }
       case 'tilt':{
         const v=a||12;
-        return base([0,-v,v*0.6,-v*0.3,0].map(deg=>({transform:tf(0,0,deg)})),700);
+        return [tr([0,-v,v*0.6,-v*0.3,0].map(deg=>({transform:tf(0,0,deg)})),700)];
       }
       case 'swing':{
         const v=a||10;
-        return base([0,v,-v*0.75,v*0.4,0].map(deg=>({transform:tf(0,0,deg)})),800);
+        return [tr([0,v,-v*0.75,v*0.4,0].map(deg=>({transform:tf(0,0,deg)})),800)];
       }
       case 'lift':
-        return base([{transform:tf(0,0,0)},{transform:tf(x*2.5,(y||-1)*2.5,a)},{transform:tf(0,0,0)}],550);
+        return [tr([{transform:tf(0,0,0)},{transform:tf(x*2.5,(y||-1)*2.5,a)},{transform:tf(0,0,0)}],550)];
       case 'blink':
-        return base([{transform:tf(0,0,0,1,1,1)},{transform:tf(0,0,0,1,1,0.1)},{transform:tf(0,0,0,1,1,1)}],350);
+        return [tr([{transform:tf(0,0,0,1,1,1)},{transform:tf(0,0,0,1,1,0.1)},{transform:tf(0,0,0,1,1,1)}],350)];
       case 'flip':
-        return base([{transform:tf(0,0,0,1,1,1)},{transform:tf(0,0,0,1,-1,1)},{transform:tf(0,0,0,1,1,1)}],600);
+        return [tr([{transform:tf(0,0,0,1,1,1)},{transform:tf(0,0,0,1,-1,1)},{transform:tf(0,0,0,1,1,1)}],600)];
       case 'open':
-        return base([{transform:tf(0,0,0,1,1,1,0)},{transform:tf(0,0,0,1,1-(a||0.35),1,-(y||6))},{transform:tf(0,0,0,1,1,1,0)}],600);
+        return [tr([{transform:tf(0,0,0,1,1,1,0)},{transform:tf(0,0,0,1,1-(a||0.35),1,-(y||6))},{transform:tf(0,0,0,1,1,1,0)}],600)];
       case 'fold':
-        return base([{transform:tf(0,0,0,1,1,1)},{transform:tf(0,0,0,1,1,-1)},{transform:tf(0,0,0,1,1,1)}],600);
+        return [tr([{transform:tf(0,0,0,1,1,1)},{transform:tf(0,0,0,1,1,-1)},{transform:tf(0,0,0,1,1,1)}],600)];
       case 'fade':
-        return base([{opacity:1},{opacity:0.15},{opacity:1}],500);
+        return [tr([{opacity:1},{opacity:0.15},{opacity:1}],500)];
       case 'twinkle':{
         const v=a||18;
-        return base([{transform:tf(0,0,0,1)},{transform:tf(0,0,-v,0.85)},{transform:tf(0,0,v,1.1)},{transform:tf(0,0,0,1)}],700);
+        return [tr([{transform:tf(0,0,0,1)},{transform:tf(0,0,-v,0.85)},{transform:tf(0,0,v,1.1)},{transform:tf(0,0,0,1)}],700)];
       }
       case 'float':
-        return base([{transform:tf(0,0)},{transform:tf(0,-(a||1.5))},{transform:tf(0,0)}],600);
+        return [tr([{transform:tf(0,0)},{transform:tf(0,-(a||1.5))},{transform:tf(0,0)}],600)];
       case 'grow':
-        return base([{transform:tf(0,0,0,1,1,0)},{transform:tf(0,0,0,1,1,1)}],450);
+        return [tr([{transform:tf(0,0,0,1,1,0)},{transform:tf(0,0,0,1,1,1)}],450)];
       case 'growX':
-        return base([{transform:tf(0,0,0,1,0,1)},{transform:tf(0,0,0,1,1,1)}],450);
+        return [tr([{transform:tf(0,0,0,1,0,1)},{transform:tf(0,0,0,1,1,1)}],450)];
       case 'drop':{
         const v=a||6;
-        return base([{transform:tf(x*v,(y||-1)*v),opacity:0},{transform:tf(0,0),opacity:1}],450,'cubic-bezier(0.34,1.56,0.64,1)');
+        return [tr([{transform:tf(x*v,(y||-1)*v),opacity:0},{transform:tf(0,0),opacity:1}],450,'cubic-bezier(0.34,1.56,0.64,1)')];
       }
       case 'rise':
-        return base([{transform:tf(0,a||3),opacity:0},{transform:tf(0,0),opacity:1}],500,'cubic-bezier(0.22,1,0.36,1)');
+        return [tr([{transform:tf(0,a||3),opacity:0},{transform:tf(0,0),opacity:1}],500,'cubic-bezier(0.22,1,0.36,1)')];
       case 'stamp':
-        return base([{transform:tf(0,0,0,1+(a||0.6)),opacity:0},{transform:tf(0,0,0,0.92),opacity:1},{transform:tf(0,0,0,1),opacity:1}],450);
+        return [tr([{transform:tf(0,0,0,1+(a||0.6)),opacity:0},{transform:tf(0,0,0,0.92),opacity:1},{transform:tf(0,0,0,1),opacity:1}],450)];
       case 'jelly':{
         const v=a||0.18;
-        return base([[1,1],[1+v,1-v],[1-v*0.6,1+v*0.6],[1+v*0.3,1-v*0.3],[1,1]].map(([sx,sy])=>({transform:tf(0,0,0,1,sx,sy)})),700);
+        return [tr([[1,1],[1+v,1-v],[1-v*0.6,1+v*0.6],[1+v*0.3,1-v*0.3],[1,1]].map(([sx,sy])=>({transform:tf(0,0,0,1,sx,sy)})),700)];
       }
       case 'roll':{
         const v=a||3,dir=x||1;
-        return base([{transform:tf(0,0,0)},{transform:tf(dir*v,0,dir*180)},{transform:tf(0,0,360*dir)}],800);
+        return [tr([{transform:tf(0,0,0)},{transform:tf(dir*v,0,dir*180)},{transform:tf(0,0,360*dir)}],800)];
       }
       case 'sway':{
         const v=a||6;
-        return base([0,v,-v,v*0.5,0].map(deg=>({transform:tf(0,0,deg)})),1000);
+        return [tr([0,v,-v,v*0.5,0].map(deg=>({transform:tf(0,0,deg)})),1000)];
       }
       case 'flicker':
-        return base([{opacity:1,offset:0},{opacity:0.3,offset:0.2},{opacity:1,offset:0.4},{opacity:0.5,offset:0.6},{opacity:1,offset:1}],600);
+        return [tr([{opacity:1,offset:0},{opacity:0.3,offset:0.2},{opacity:1,offset:0.4},{opacity:0.5,offset:0.6},{opacity:1,offset:1}],600)];
       case 'wobble':{
         const v=a||8;
-        return base([{transform:tf(0,0,0,1)},{transform:tf(0,0,-v,1.08)},{transform:tf(0,0,v,1.08)},{transform:tf(0,0,0,1)}],600);
+        return [tr([{transform:tf(0,0,0,1)},{transform:tf(0,0,-v,1.08)},{transform:tf(0,0,v,1.08)},{transform:tf(0,0,0,1)}],600)];
       }
       default:
-        return null;
+        return [];
     }
   }
+  const players=[];
   function bindPulsoIcons(){
     const svgs=document.querySelectorAll('svg.pulsoicon[data-pulso-animated="true"]');
     svgs.forEach(svg=>{
       if(svg.dataset.pulsoBound==='1')return;
       svg.dataset.pulsoBound='1';
-      const nodes=[...svg.querySelectorAll('[data-pulso-motion]')];
+      const nodes=[...svg.querySelectorAll('[data-pulso-motion]')].map(el=>{
+        try{return {el,m:JSON.parse(el.getAttribute('data-pulso-motion'))};}catch(_){return null;}
+      }).filter(Boolean);
       if(!nodes.length)return;
       const trigger=svg.closest(TRIGGER)||svg;
       let active=[];
-      const stop=()=>{active.forEach(an=>{try{an.cancel();}catch(_){}});active=[];};
-      const start=()=>{
-        if(reduced()||typeof Element.prototype.animate!=='function')return;
-        stop();
-        nodes.forEach(el=>{
-          try{
-            const spec=recipeSpec(JSON.parse(el.getAttribute('data-pulso-motion')));
-            if(spec)active.push(el.animate(spec.kf,spec.opts));
-          }catch(_){}
+      const cancelAll=()=>{active.forEach(an=>{try{an.cancel();}catch(_){}});active=[];};
+      const reset=(immediate)=>{
+        if(immediate||reduced()||typeof Element.prototype.animate!=='function'){cancelAll();return;}
+        const prev=active;active=[];
+        nodes.forEach(({el,m})=>{
+          if(m.r==='spin'){return;}
+          const cs=getComputedStyle(el);
+          const curTf=cs.transform&&cs.transform!=='none'?cs.transform:'none';
+          const curOp=cs.opacity||'1';
+          const isDraw=m.r==='draw'||m.r==='drawBack'||m.r==='drawOut'||m.r==='redraw';
+          const from=isDraw?{strokeDasharray:cs.strokeDasharray||'1 1',strokeDashoffset:cs.strokeDashoffset||'0',opacity:curOp}:{transform:curTf,opacity:curOp};
+          const to=isDraw?{strokeDasharray:'1 1',strokeDashoffset:0,opacity:1}:{transform:'none',opacity:1};
+          try{active.push(el.animate([from,to],{duration:250,easing:'ease-out',fill:'none'}));}catch(_){}
         });
+        prev.forEach(an=>{try{an.cancel();}catch(_){}});
       };
-      trigger.addEventListener('pointerenter',start);
-      trigger.addEventListener('focusin',start);
-      trigger.addEventListener('pointerleave',stop);
-      trigger.addEventListener('focusout',stop);
+      const start=(autoReset)=>{
+        if(reduced()||typeof Element.prototype.animate!=='function')return;
+        cancelAll();
+        const spawned=[];
+        nodes.forEach(({el,m})=>{
+          recipeTracks(m).forEach(spec=>{
+            try{spawned.push(el.animate(spec.kf,spec.opts));}catch(_){}
+          });
+        });
+        active=spawned;
+        if(autoReset&&spawned.length){
+          Promise.allSettled(spawned.map(a=>a.finished)).then(()=>{
+            if(active===spawned)reset(true);
+          });
+        }
+      };
+      trigger.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')start(false);});
+      trigger.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')reset(false);});
+      trigger.addEventListener('focusin',()=>start(false));
+      trigger.addEventListener('focusout',()=>reset(false));
+      trigger.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')start(true);});
+      players.push({cancelAll,start,reset});
     });
   }
+  function stopAllIfReduced(){if(reduced())players.forEach(p=>p.cancelAll());}
+  if(mql&&mql.addEventListener)mql.addEventListener('change',stopAllIfReduced);
+  window.addEventListener('rar:motion-change',stopAllIfReduced);
   window.__rarBindPulsoIcons=bindPulsoIcons;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindPulsoIcons);
   else bindPulsoIcons();

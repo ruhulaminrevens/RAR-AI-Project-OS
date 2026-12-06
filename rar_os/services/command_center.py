@@ -38,7 +38,7 @@ h1{font-size:clamp(1.45rem,2.6vw,2.15rem)}h2{font-size:1.25rem}h3{font-size:1.02
 .card{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px}
 .check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.check:last-child{border-bottom:0}.check p{grid-column:1/-1;margin:0;overflow-wrap:anywhere}
 .status{font-size:.76rem;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 9px;align-self:start;white-space:nowrap}
-.PASS,.VERIFIED_DONE,.OK{color:var(--pass)}.FAIL,.BLOCKED{color:var(--fail)}.STALE,.REVIEW,.UNAVAILABLE,.ACTIVE,.PARTIAL,.DEGRADED,.RESTRICTED{color:var(--info)}.NOT_RUN,.NOT_CONFIGURED,.NOT_STARTED,.OFFLINE_FALLBACK,.NOT_APPLICABLE,.UNKNOWN{color:var(--muted)}
+.PASS,.VERIFIED_DONE,.OK{color:var(--pass)}.FAIL,.BLOCKED{color:var(--fail)}.STALE,.REVIEW,.UNAVAILABLE,.ACTIVE,.PARTIAL,.DEGRADED,.RESTRICTED,.INCOMPLETE{color:var(--info)}.NOT_RUN,.NOT_CONFIGURED,.NOT_STARTED,.OFFLINE_FALLBACK,.NOT_APPLICABLE,.UNKNOWN{color:var(--muted)}
 .PASS{color:#087a49}.FAIL,.BLOCKED{color:#b82525}
 @media(prefers-color-scheme:dark){.PASS,.VERIFIED_DONE,.OK{color:#77e6ad}.FAIL,.BLOCKED{color:#ff9b9b}}
 :root[data-theme=dark] .PASS,:root[data-theme=dark] .VERIFIED_DONE,:root[data-theme=dark] .OK{color:#77e6ad}
@@ -48,6 +48,7 @@ h1{font-size:clamp(1.45rem,2.6vw,2.15rem)}h2{font-size:1.25rem}h3{font-size:1.02
 .pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pill{font-size:.78rem;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
 .tab-panel[hidden]{display:none}.node-card[hidden]{display:none}
 .banner{border:1px solid var(--line);border-left:4px solid var(--fail);background:var(--surface-2);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.9rem}
+.demo-banner{border:2px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:.92rem;font-weight:600}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
 a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .mobile{display:none}.skip{position:absolute;left:-10000px}.skip:focus{left:10px;top:10px;z-index:10;background:var(--surface);padding:10px 14px;border-radius:8px;border:2px solid var(--accent)}
@@ -71,7 +72,7 @@ let scheduled=false;function schedule(){if(!scheduled){scheduled=true;requestAni
 window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);spy();
 document.getElementById('theme').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=dark?'light':'dark';});
 const motionBtn=document.getElementById('motion-toggle');
-if(motionBtn){motionBtn.addEventListener('click',()=>{const next=document.documentElement.dataset.reducedMotion!=='true';document.documentElement.dataset.reducedMotion=String(next);motionBtn.setAttribute('aria-pressed',String(next));});}
+if(motionBtn){motionBtn.addEventListener('click',()=>{const next=document.documentElement.dataset.reducedMotion!=='true';document.documentElement.dataset.reducedMotion=String(next);motionBtn.setAttribute('aria-pressed',String(next));window.dispatchEvent(new Event('rar:motion-change'));});}
 // Interactive Roadmap status filter & search
 const filterBtns=[...document.querySelectorAll('[data-rm-filter]')];
 const searchInput=document.getElementById('rm-search');
@@ -383,6 +384,7 @@ def render(
     security_report=None,
     release_governance=None,
     handover=None,
+    demo_banner=None,
 ):
     checks = snapshot["checks"]
     counts = {
@@ -453,6 +455,11 @@ def render(
             f'{gov_rows}'
         )
 
+    demo_html = (
+        f'<div class="demo-banner" role="note">{_icon("blocker", 18)} {_esc(demo_banner)}</div>'
+        if demo_banner else ""
+    )
+
     prov = icons.load_subset()["provenance"]
     combined_css = CSS + "\n" + icons.motion_css()
     combined_js = JS + "\n" + icons.motion_player_js()
@@ -460,7 +467,7 @@ def render(
     return (
         f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; connect-src \'none\'">'
-        f'<title>RAR OS · Engineering Command Center</title><style>{combined_css}</style></head><body>'
+        f'<title>RAR OS · Engineering Command Center{" (DEMO)" if demo_banner else ""}</title><style>{combined_css}</style></head><body>'
         f'<a class="skip" href="#main">Skip to content</a>'
         f'<div class="layout">'
         f'<div class="mobile"><button id="menu" type="button" aria-controls="sidebar" aria-expanded="false">{_icon("menu", 18)}<span>Navigation</span></button><strong>RAR OS</strong></div>'
@@ -473,6 +480,7 @@ def render(
         f'<button id="motion-toggle" type="button" aria-pressed="false">{_icon("health", 16)}<span>Reduce motion</span></button>'
         f'</div></aside>'
         f'<main id="main" tabindex="-1">'
+        f'{demo_html}'
         f'<section id="overview" tabindex="-1">'
         f'<div class="sec-head"><div class="sec-title">{_icon("overview", 24)}<h1>Engineering Command Center</h1></div>'
         f'<span class="pill">{_icon("repository", 14)} <code>{_esc(snapshot["head"] or "UNAVAILABLE")}</code></span></div>'

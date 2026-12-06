@@ -45,52 +45,96 @@ class PulsoIconRegistryTests(unittest.TestCase):
         rep = icons.byte_budget_report()
         self.assertGreaterEqual(rep["icon_count"], 20)
         self.assertLessEqual(rep["subset_json_bytes"], 32 * 1024)
-        self.assertLessEqual(rep["inline_runtime_total_bytes"], 10 * 1024)
+        self.assertLessEqual(rep["inline_runtime_total_bytes"], 12 * 1024)
         self.assertLessEqual(rep["rendered_all_svg_bytes"], 24 * 1024)
 
     @unittest.skipUnless(os.environ.get("RAR_BROWSER_SMOKE") == "1", "optional Chromium fixture")
     def test_chromium_csp_motion_and_reduced_motion(self):
         from playwright.sync_api import sync_playwright
 
+        subset = icons.load_subset()
+        all_slots = sorted(subset["semantic_map"])
+        buttons = "".join(
+            f'<button id="btn-{slot}" data-slot="{slot}" type="button">{icons.render_svg(slot)}<span>{slot}</span></button>'
+            for slot in all_slots
+        )
         page_html = (
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; connect-src \'none\'">'
-            f'<style>{icons.motion_css()}</style></head><body>'
-            f'<button id="btn-overview" type="button">{icons.render_svg("overview")}<span>Overview</span></button>'
-            f'<button id="btn-roadmap" type="button">{icons.render_svg("roadmap")}<span>Roadmap</span></button>'
-            f'<button id="btn-security" type="button">{icons.render_svg("security")}<span>Security</span></button>'
+            f'<style>{icons.motion_css()}</style></head><body>{buttons}'
             f'<script>{icons.motion_player_js()}</script></body></html>'
         )
         with sync_playwright() as p:
             browser = p.chromium.launch()
             try:
-                # 1. Normal motion preference: focus/hover triggers genuine WAAPI animations on SVG children
-                page = browser.new_page(viewport={"width": 800, "height": 600}, reduced_motion="no-preference")
+                # 1. Normal motion preference: verify ALL 20 icons animate on focus, dual-track draw timing, reset on blur, and touch playback
+                page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="no-preference")
                 errors = []
                 requests = []
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
                 page.on("request", lambda r: requests.append(r.url))
                 page.set_content(page_html)
-                page.locator("#btn-roadmap").focus()
-                anim_count = page.evaluate(
+
+                for slot in all_slots:
+                    page.locator(f"#btn-{slot}").focus()
+                    anim_count = page.evaluate(
+                        f"() => [...document.querySelectorAll('#btn-{slot} svg [data-pulso-motion]')]"
+                        ".reduce((acc, el) => acc + el.getAnimations().length, 0)"
+                    )
+                    self.assertGreater(anim_count, 0, f"Expected WAAPI animations on focus for slot '{slot}'")
+
+                # Verify dual-track draw+opacity timing on 'check' (1 draw node -> 2 WAAPI animations: 550ms + 100ms)
+                page.locator("#btn-check").focus()
+                check_durations = page.evaluate(
+                    "() => [...document.querySelectorAll('#btn-check svg [data-pulso-motion]')]"
+                    ".flatMap(el => el.getAnimations().map(a => a.effect.getTiming().duration))"
+                )
+                self.assertEqual(sorted(check_durations), [100, 550], f"Unexpected draw track durations: {check_durations}")
+
+                # Verify blur triggers smooth reset and spin resets immediately without lingering animations
+                page.locator("#btn-refresh").focus()
+                page.evaluate("() => document.activeElement.blur()")
+                spin_after_blur = page.evaluate(
+                    "() => [...document.querySelectorAll('#btn-refresh svg [data-pulso-motion]')]"
+                    ".reduce((acc, el) => acc + el.getAnimations().length, 0)"
+                )
+                self.assertEqual(spin_after_blur, 0, "Spin icon must reset cleanly with 0ms transition on blur")
+
+                # Verify touch pointerdown triggers motion
+                page.evaluate(
+                    "() => document.querySelector('#btn-roadmap').dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, pointerType:'touch'}))"
+                )
+                touch_anims = page.evaluate(
                     "() => [...document.querySelectorAll('#btn-roadmap svg [data-pulso-motion]')]"
                     ".reduce((acc, el) => acc + el.getAnimations().length, 0)"
                 )
-                self.assertGreater(anim_count, 0, "Expected PulsoIcon per-element WAAPI animations to run on focus")
+                self.assertGreater(touch_anims, 0, "Touch pointerdown must trigger finite icon motion")
+
+                # Verify live reduced-motion event immediately cancels running animations
+                page.evaluate("() => { document.documentElement.dataset.reducedMotion='true'; window.dispatchEvent(new Event('rar:motion-change')); }")
+                after_toggle = page.evaluate(
+                    "() => [...document.querySelectorAll('svg [data-pulso-motion]')]"
+                    ".reduce((acc, el) => acc + el.getAnimations().length, 0)"
+                )
+                self.assertEqual(after_toggle, 0, "Live reduced-motion toggle must cancel running animations immediately")
+
                 self.assertEqual(errors, [])
                 self.assertFalse(any(u.startswith(("http:", "https:")) for u in requests))
                 page.close()
 
-                # 2. Reduced motion preference: zero animations triggered
-                page_red = browser.new_page(viewport={"width": 800, "height": 600}, reduced_motion="reduce")
+                # 2. System prefers-reduced-motion: reduce -> zero animations triggered across all 20 icons
+                page_red = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
                 page_red.set_content(page_html)
                 page_red.locator("#btn-roadmap").focus()
+                page_red.evaluate(
+                    "() => document.querySelector('#btn-check').dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, pointerType:'touch'}))"
+                )
                 red_count = page_red.evaluate(
-                    "() => [...document.querySelectorAll('#btn-roadmap svg [data-pulso-motion]')]"
+                    "() => [...document.querySelectorAll('svg [data-pulso-motion]')]"
                     ".reduce((acc, el) => acc + el.getAnimations().length, 0)"
                 )
-                self.assertEqual(red_count, 0, "Reduced motion must suppress nonessential icon animations")
+                self.assertEqual(red_count, 0, "Reduced motion must suppress all icon animations")
                 page_red.close()
             finally:
                 browser.close()
@@ -98,3 +142,4 @@ class PulsoIconRegistryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

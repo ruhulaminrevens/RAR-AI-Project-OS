@@ -1,4 +1,4 @@
-"""Contract and safety tests for the consolidated one-click Windows acceptance runner."""
+"""Contract and safety tests for the hardened consolidated one-click Windows acceptance runner."""
 from pathlib import Path
 import re
 import unittest
@@ -21,22 +21,30 @@ class WindowsAcceptanceSuiteTests(unittest.TestCase):
         self.assertIn("exit /b %ERRORLEVEL%", text)
         self.assertNotIn("git push", text.lower())
 
-    def test_ps1_enforces_exact_head_clean_worktree_and_external_output(self):
+    def test_ps1_enforces_fail_closed_incomplete_evidence_and_no_false_pass(self):
         text = PS1.read_text(encoding="utf-8")
-        # Required safety invariants
         for token in (
             "ExpectedHead",
             "rev-parse",
             "status --porcelain --untracked-files=all",
             "OutputDir must be outside the repository root",
+            "Parse-UnittestLog",
+            "ForbidSkips",
+            "windows_batch_fixture",
+            "test_fixed_flutter_batch_only",
             "release_security_review",
             "release_candidate",
+            "Get-FileHash -LiteralPath $candZipPath -Algorithm SHA256",
             "test_phase5_browser.py",
             "test_visual_qa.py",
+            "test_pulsoicon.py",
+            "test_command_center_unified.py",
             "RAR_BROWSER_SMOKE",
-            "release_authorized = $false",
-            "PARTIAL_PASS",
-            "NOT_RUN",
+            "release_authorized   = $false",
+            "INCOMPLETE_EVIDENCE",
+            "$overallExit = 3",
+            "Sanitize-Text",
+            'ErrorActionPreference = "Continue"',
             "summary.json",
             "summary.md",
         ):
@@ -44,7 +52,6 @@ class WindowsAcceptanceSuiteTests(unittest.TestCase):
         # Must remain strictly offline and read-only on repo/GitHub
         for forbidden in ("Invoke-WebRequest", "Invoke-RestMethod", "curl ", "wget ", "pip install", "npm install", "git push", "git commit"):
             self.assertNotIn(forbidden, text, f"Forbidden network/mutation token found: {forbidden}")
-        # Balanced braces sanity check
         self.assertEqual(text.count("{"), text.count("}"))
         self.assertIsNotNone(re.search(r"exit\s+\$overallExit", text))
 
