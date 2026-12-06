@@ -61,3 +61,20 @@ def route(root, task, *, profile=None, kind=None, risk="standard", roles, domain
             "required_gates": ["scope-review", "project-specific-tests", "checkpoint"] +
                               (["security-review", "data-integrity-review"] if risk != "standard" else []),
             "execution": "NOT_RUN", "note": "Deterministic recommendation only. No role/agent was executed; adapter support is limited to observed capabilities."}
+
+
+def resource_recommendation(root, selected, raw):
+    """Opt-in advisory layer; preserve existing roles and all execution gates."""
+    from . import ai_resources, coordination
+    try:
+        data = ai_resources.parse_input(raw)
+        folder = coordination.common_dir(root)
+        # No claim is created here. A current claim or interrupted lock blocks
+        # recommendations; remote or concurrent ownership must still be checked.
+        conflict = ((folder / "rar-local-coordination.lock").exists()
+                    or bool(coordination.records(folder))
+                    or selected["status"] != "PLANNED")
+        return ai_resources.recommend(selected["categories"], selected["risk"],
+                                      conflict=conflict, **data)
+    except (ValueError, TypeError, OSError, RecursionError):
+        raise Stop("Invalid or unavailable AI resource input") from None

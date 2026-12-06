@@ -51,3 +51,24 @@ Follow RAR AI Project OS and its Usage Optimization Protocol. Work on the curren
 
 ## 7. Existing installations
 The central template is not a live update service. Pull the central repo, preview install.py against the application repo, then review and merge instruction differences on an authorized task branch. Preserve PROJECT_STATE, DECISIONS, task history and project-specific rules. The installer never overwrites existing files; a conflict is not permission to replace them.
+
+
+## 8. Opt-in AI resource recommendation (draft)
+On the isolated Multi-AI feature branch, use the existing route command with an
+explicit project-relative manual observation file:
+
+    python rar.py --root <project> route --task "Review architecture" --ai-observations .rar-ai/ai-observations.json
+
+The standalone module also accepts an explicit local JSON file and categories.
+See docs/v3/MULTI_AI_RESOURCE_ENGINE.md in the central kit for the input example,
+thresholds, test scope and limitations. Both windows use percentages REMAINING,
+unlike the USED percentages in section 3. Missing, stale or future observations
+and unconfirmed included cost are ineligible. The model names are configurable
+aliases; do not infer provider capabilities or shared account allowances from
+the alias. Confirm pool mapping from actual account evidence.
+
+A HOLD means preserve the existing verified checkpoint; do not start a new
+large task or switch providers. A recommendation is not a claim, approval,
+execution or handover authorization. Continue using existing task-start,
+checkpoint, packet and resume protocols. Keep quota files local; never add
+credentials or customer data. No automated provider access is implemented.

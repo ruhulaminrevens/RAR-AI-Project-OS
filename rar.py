@@ -1197,6 +1197,7 @@ def build_parser():
     x.add_argument("--kind", choices=routing.KINDS)
     x.add_argument("--profile", choices=PROFILES)
     x.add_argument("--risk", choices=RISK, default="standard")
+    x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
     x = sub.add_parser("packet", help="Preview or export a provider-neutral local work packet")
     x.add_argument("--ai", choices=bridge.PROVIDERS, default="generic")
     x.add_argument("--task", required=True)
@@ -1486,8 +1487,14 @@ def main(argv=None):
                                      roles={x["name"] for x in skills_catalog()},
                                      domains={x["number"] for x in domain_catalog})
             if a.cmd == "route":
+                if a.ai_observations:
+                    raw = quality.read(root, a.ai_observations)
+                    if raw is None:
+                        raise Stop("AI observations missing")
+                    selected["ai_resources"] = routing.resource_recommendation(root, selected, raw)
                 print(json.dumps(selected, indent=2))
-                return 2 if selected["status"] == "PROFILE_REVIEW_REQUIRED" else 0
+                held = selected.get("ai_resources", {}).get("status") == "HOLD"
+                return 2 if selected["status"] == "PROFILE_REVIEW_REQUIRED" or held else 0
             if selected["status"] != "PLANNED":
                 raise Stop("Explicit profile required for ambiguous workspace")
             try:
