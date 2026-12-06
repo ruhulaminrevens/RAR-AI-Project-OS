@@ -56,6 +56,8 @@ from rar_os.services import context as secure_context
 from rar_os.services import quality, security, benchmark, pilots, visual, audit
 from rar_os.services import artifacts, promotion, staging, migration
 from rar_os.services import observability, recovery, command_center, native_stage
+from rar_os.services import roadmap as roadmap_svc, progress as progress_svc, github_sync, lifecycle
+
 
 
 def utc():
@@ -1239,6 +1241,26 @@ def build_parser():
     pick = x.add_mutually_exclusive_group()
     pick.add_argument("--section", type=int, metavar="N", help="Print section N (1-15)")
     pick.add_argument("--domain", type=int, metavar="N", help="Print engineering domain N (1-20)")
+    x = sub.add_parser("roadmap", help="Opt-in versioned roadmap (.rar-ai/roadmap.json): init, validate, show, views")
+    x.add_argument("action", choices=("init", "validate", "show", "views"))
+    x.add_argument("--repository", help="Canonical owner/repo for roadmap init")
+    x.add_argument("--name", help="Project display name for roadmap init")
+    x.add_argument("--risk", choices=RISK, default="standard")
+    x.add_argument("--apply", action="store_true")
+    x.add_argument("--digest")
+    x = sub.add_parser("progress", help="Evidence-based roadmap progress projection on current HEAD")
+    x.add_argument("--max-age", type=int, default=86400)
+    x = sub.add_parser("github-evidence", help="Optional read-only GitHub evidence refresh (offline by default)")
+    x.add_argument("--repo", required=True)
+    x.add_argument("--allow-repo", action="append", default=[])
+    x.add_argument("--branch")
+    x.add_argument("--live", action="store_true")
+    x.add_argument("--limit", type=int, default=10)
+    x.add_argument("--timeout", type=int, default=15)
+    x = sub.add_parser("lifecycle", help="Multi-project engineering lifecycle & release governance snapshot")
+    x.add_argument("--project-root", action="append", default=[])
+    x.add_argument("--use-registry", action="store_true")
+    x.add_argument("--max-age", type=int, default=86400)
     return parser
 
 
@@ -1447,6 +1469,59 @@ def main(argv=None):
             return validate(root, a)
         if a.cmd == "release":
             return release(root)
+        if a.cmd == "roadmap":
+            if a.action == "init":
+                existing = roadmap_svc.load(root)
+                if existing is not None:
+                    raise Stop("Roadmap already exists; do not overwrite silently")
+                candidate = roadmap_svc.build_default_roadmap(
+                    root, name=a.name, repository=a.repository, risk_tier=a.risk
+                )
+                result = (
+                    roadmap_svc.apply_write(root, candidate, expected_digest=a.digest, writer=atomic, operation="roadmap-init", summary="Initial opt-in roadmap v1")
+                    if a.apply else roadmap_svc.plan_write(root, candidate, operation="roadmap-init", summary="Initial opt-in roadmap v1")[0]
+                )
+                print(json.dumps(result, indent=2))
+                return 0
+            data = roadmap_svc.load(root)
+            if data is None:
+                raise Stop("No .rar-ai/roadmap.json found; run 'roadmap init' first")
+            if a.action == "validate":
+                print(json.dumps(roadmap_svc.validate_roadmap(data), indent=2))
+                return 0
+            if a.action == "show":
+                print(json.dumps(data, indent=2))
+                return 0
+            proj = progress_svc.project_progress(root, data)
+            print(json.dumps(proj["views"], indent=2))
+            return 0
+        if a.cmd == "progress":
+            data = roadmap_svc.load(root)
+            if data is None:
+                raise Stop("No .rar-ai/roadmap.json found; run 'roadmap init' first")
+            proj = progress_svc.project_progress(root, data, max_age_seconds=a.max_age)
+            print(json.dumps(proj, indent=2))
+            return 0
+        if a.cmd == "github-evidence":
+            git_info = state(root)
+            ev = github_sync.fetch_evidence(
+                a.repo,
+                allowed_repos=a.allow_repo,
+                branch=a.branch,
+                expected_head=git_info.get("head"),
+                live=a.live,
+                limit=a.limit,
+                timeout=a.timeout,
+            )
+            print(json.dumps(ev, indent=2))
+            return 0 if ev["status"] in ("OK", "OFFLINE_FALLBACK") else 2
+        if a.cmd == "lifecycle":
+            roots = list(a.project_root) if a.project_root else [str(root)]
+            if a.use_registry:
+                roots.extend(str(p) for p in lifecycle.load_registered_roots())
+            rep = lifecycle.portfolio_lifecycle(roots, KIT, max_age_seconds=a.max_age)
+            print(json.dumps(rep, indent=2))
+            return 0
         if a.cmd == "portfolio":
             return portfolio(a, root)
         if a.cmd == "report":
