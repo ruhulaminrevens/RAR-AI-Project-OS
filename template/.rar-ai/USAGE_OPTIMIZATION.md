@@ -82,3 +82,11 @@ with a configured roadmap; existing work must be checkpointed and reviewed,
 not restarted. All recommendations remain manual and do not authorize a new
 provider, concurrent writer, paid usage, or release. See the central kit
 MULTI_AI_RESOURCE_ENGINE.md for details.
+
+### Usage history (draft)
+Use the explicit local `ai-usage` preview/apply workflow for a manual usage
+receipt tied to the current clean task HEAD. Record only observed counts or
+null; use reported outcomes rather than claiming verified task completion.
+Keep the input Git-excluded; no secret, session token or prompt belongs in the
+ledger. See the central kit guide for the schema. Local records do not replace
+checkpoint evidence or independent approval.

@@ -115,3 +115,28 @@ present, is a floor. Keep observation files untracked and locally excluded
 from Git; an untracked file will otherwise make a roadmap worktree dirty.
 The standalone module has no project/roadmap access and is advisory only.
 This is not an atomic or cross-machine ownership guarantee.
+
+## Local usage receipts
+
+`ai-usage` is an explicit local manual evidence ledger, not provider telemetry
+or billing reconciliation. Use `python rar.py --root <project> ai-usage` to
+list receipts. An event JSON follows `schemas/ai-usage.v1.json`; fill the
+actual current full HEAD, active task ID, manually observed model/pool alias,
+UTC timestamp, actual input/output token counts (or null when unknown), and
+reported outcome. Do not store prompts, credentials, session tokens or raw
+output. Keep the observation file locally Git-excluded. Example workflow:
+
+    python rar.py --root <project> ai-usage --event .rar-ai/usage-event.json
+    python rar.py --root <project> ai-usage --event .rar-ai/usage-event.json --apply --digest <exact-preview-digest>
+
+Receipt writes require an existing task branch, clean exact HEAD, matching
+active task/branch, ancestor baseline, existing common-Git lock and exact
+preview digest. The local file rar-ai-usage-v1.json in the common Git metadata
+directory is limited to 256 receipts and 512 KiB; a full ledger stops rather
+than discarding evidence. It records checkpoint state and, only when the
+existing validation gate considers it current, a SHA-256 of its actual
+validation bytes. No validation digest certifies the reported task outcome.
+Local receipt hashes detect accidental changes, not authenticated tampering.
+The Command Center shows only aggregate known counts and explicit unknowns,
+not raw receipts. No automatic upload or provider query. No quota is inferred
+from token totals, and manual observations never change release gates.

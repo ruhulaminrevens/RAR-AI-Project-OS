@@ -103,8 +103,13 @@ def resource_recommendation(root, selected, raw, *, node_id=None):
                 elif quality.read(root, ".rar-ai/task-state/" + ref + ".json") is not None:
                     conflict = True
         conflict = conflict or linked(lock) or lock.exists() or bool(coordination.records(folder)) or state(root) != observed
-        report = ai_resources.recommend(selected["categories"], selected["risk"],
+        risks = ("standard", "high", "critical")
+        effective_risk = max((selected["risk"], rm["project"].get("risk_tier", "standard") if rm else "standard"), key=risks.index)
+        report = ai_resources.recommend(selected["categories"], effective_risk,
                                         conflict=conflict, readiness=readiness, **data)
+        report["risk"] = effective_risk
+        report["roadmap_binding"] = {"node_id": node_id, "revision": rm["revision"] if rm else None,
+                                     "observed_head": observed["head"], "review_required": True}
         return report
     except (ValueError, TypeError, OSError, RecursionError):
         raise Stop("Invalid or unavailable AI resource input") from None

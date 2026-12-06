@@ -84,10 +84,25 @@ def _e(value):
     return escape(str(value), quote=True)
 
 
-def render_section(report=None):
+def _usage_summary(usage):
+    if not usage:
+        return ''
+    if usage.get("status") != "MANUAL_OBSERVATIONS":
+        return f'<p class="muted">Usage history: {_e(usage.get("status", "UNAVAILABLE"))}</p>'
+    rows = []
+    for field, label in (("input_tokens", "Input"), ("output_tokens", "Output")):
+        value = usage[field]
+        total = "Unknown" if value["known_total"] is None else str(value["known_total"])
+        rows.append(f'<li>{label} tokens observed: {_e(total)} ({_e(value["known_records"])} known, {_e(value["unknown_records"])} unknown)</li>')
+    outcomes = ", ".join(f'{k}: {v}' for k, v in usage["outcomes"].items() if v) or "None"
+    return (f'<div class="card"><h3>Local manual usage history</h3><p>{_e(usage["records"])} receipts · {_e(outcomes)}</p>'
+            f'<ul>{"".join(rows)}</ul><p class="muted">Reported outcomes only; not provider telemetry or verified task completion.</p></div>')
+
+
+def render_section(report=None, usage=None):
     head = '<section id="ai-resources" tabindex="-1"><div class="sec-head"><h2>AI Resource Command Center</h2></div>'
     if not report:
-        return head + '<p class="muted">NOT_CONFIGURED — no explicit manual quota observation provided. No availability assumed.</p></section>'
+        return head + '<p class="muted">NOT_CONFIGURED — no explicit manual quota observation provided. No availability assumed.</p>' + _usage_summary(usage) + '</section>'
     held = report["status"] == "HOLD"
     pools = []
     for pool, windows in sorted(report["pools"].items()):
@@ -105,8 +120,18 @@ def render_section(report=None):
         f'<td>{"ELIGIBLE" if m["eligible"] else "HOLD"}</td><td>{_e(", ".join(m["reasons"]) or "Manual review required")}</td></tr>'
         for m in report["models"]
     )
+    policy = ""
+    if "context_budget_bytes" in report:
+        policy = (
+            f'<div class="card"><h3>Engineering resource policy</h3>'
+            f'<p>Roadmap: {_e(report["roadmap_readiness"])} · Context cap: {_e(report["context_budget_bytes"])} UTF-8 bytes</p>'
+            f'<p>Distinct-pool fallback: {_e(", ".join(report["fallbacks"]) or "None")}</p>'
+            f'<p>Same-pool alternatives: {_e(", ".join(report["same_pool_alternatives"]) or "None")}</p>'
+            f'<p>Read-only review slots: {_e(report["subagent_budget"])} · High-resource suggestion: {"Yes" if report["turbo_recommended"] else "No"}</p>'
+            '<p class="muted">Manual recommendation only; no automatic agent dispatch or provider switching.</p></div>'
+        )
     return (head + f'<p class="resource-{"hold" if held else "review"}"><strong>{_e(report["status"])}</strong> · Effort: {_e(report["effort"])}</p>'
             f'<p>Recommended: <strong>{_e(report["recommended"] or "None")}</strong> · Checkpoint required: <strong>{"Yes" if report["checkpoint_required"] else "No"}</strong></p>'
-            f'<p>{_e(report["next"])}</p><div class="resource-pools">{"".join(pools)}</div>'
+            f'<p>{_e(report["next"])}</p>{policy}{_usage_summary(usage)}<div class="resource-pools">{"".join(pools)}</div>'
             f'<div class="table-wrap"><table><thead><tr><th>Model alias</th><th>Shared pool</th><th>Tier</th><th>State</th><th>Reason</th></tr></thead><tbody>{models}</tbody></table></div>'
             '<p class="muted">Manual observations, not live account telemetry. No provider execution, switching, release permission or automatic quota reset.</p></section>')

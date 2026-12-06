@@ -204,6 +204,33 @@ class Orchestration(unittest.TestCase):
         self.assertEqual(packet["execution"], "NOT_RUN")
         self.assertTrue(any("If HOLD" in line for line in packet["instructions"]))
 
+    def test_opt_in_usage_receipt_preview_and_apply(self):
+        from datetime import datetime, timezone
+        args = ("task-start", "--id", "USAGE1", "--goal", "Review", "--acceptance", "Evidence",
+                "--scope", "Read only", "--owner", "fixture")
+        self.assertEqual(self.cli(*args)[0], 0)
+        self.commit(self.root)
+        head = self.git(self.root, "rev-parse", "HEAD")
+        event = {"task_id": "USAGE1", "head": head, "model": "gemini-carbon", "pool": "gemini",
+                 "observed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 "input_tokens": 17, "output_tokens": None, "outcome": "PARTIAL"}
+        exclude = self.root / ".git" / "info" / "exclude"
+        with exclude.open("a", encoding="utf-8") as stream:
+            stream.write("\n/.rar-ai/usage-event.json\n")
+        self.write(".rar-ai/usage-event.json", json.dumps(event))
+        args = ("ai-usage", "--event", ".rar-ai/usage-event.json")
+        preview = self.result(*args)
+        self.assertEqual(preview["status"], "PREVIEW")
+        self.assertEqual(self.result("ai-usage")["summary"]["records"], 0)
+        recorded = self.result(*args, "--apply", "--digest", preview["plan_digest"])
+        self.assertEqual(recorded["status"], "RECORDED")
+        self.assertFalse(recorded["outcome_verified"])
+        summary = self.result("ai-usage")["summary"]
+        self.assertEqual(summary["records"], 1)
+        self.assertEqual(summary["input_tokens"]["known_total"], 17)
+        self.assertIsNone(summary["output_tokens"]["known_total"])
+        self.assertNotEqual(self.cli(*args)[0], 0)
+
     def test_packet_sensitive_task_rejected(self):
         self.assertEqual(self.cli("packet", "--task", "password=fixture-secret-value",
                                   "--profile", "node")[0], 2)

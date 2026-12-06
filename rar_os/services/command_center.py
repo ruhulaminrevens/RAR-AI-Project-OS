@@ -358,6 +358,7 @@ def render(
     release_governance=None,
     handover=None,
     ai_resource_report=None,
+    ai_usage_summary=None,
     demo_banner=None,
 ):
     checks = snapshot["checks"]
@@ -476,7 +477,7 @@ def render(
         f'<section id="reliability" tabindex="-1">'
         f'<div class="sec-head"><div class="sec-title">{_icon("release", 22)}<h2>Release Governance &amp; Reliability</h2></div></div>'
         f'{gov_block}{rows(ops)}<p class="muted">Financial ambiguity: stop retry, reconcile, obtain authorized correction.</p></section>'
-        f'{ai_resource_ui.render_section(ai_resource_report)}'
+        f'{ai_resource_ui.render_section(ai_resource_report, ai_usage_summary)}'
         f'{_render_handover_section(handover)}'
         f'<section id="limitations" tabindex="-1">'
         f'<div class="sec-head"><div class="sec-title">{_icon("check", 22)}<h2>Limitations &amp; Provenance</h2></div></div>'

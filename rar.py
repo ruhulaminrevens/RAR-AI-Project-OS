@@ -284,6 +284,69 @@ def checkpoint(root, a):
     return 0
 
 
+def ai_usage_dashboard(root):
+    from rar_os.services import ai_usage
+    try:
+        rows, _ = ai_usage.read(coordination.common_dir(root))
+        return ai_usage.summary(rows)
+    except (Stop, OSError, ValueError):
+        return {"status": "UNAVAILABLE"}
+
+
+def ai_usage_command(root, a):
+    from rar_os.services import ai_usage
+    folder = coordination.common_dir(root)
+    if not a.event:
+        if a.apply or a.digest:
+            raise Stop("Usage write requires an explicit event")
+        rows, _ = ai_usage.read(folder)
+        print(json.dumps({"summary": ai_usage.summary(rows), "receipts": rows}, indent=2))
+        return 0
+    raw = quality.read(root, a.event)
+    if raw is None:
+        raise Stop("AI usage event missing")
+    event = ai_usage.parse_event(raw)
+    if any(secure_context.sensitive(event[k]) for k in ("task_id", "model", "pool")):
+        raise Stop("Potential sensitive usage identifier")
+
+    def current():
+        journal.ensure_clear(root)
+        observed = require_branch(root, clean=True)
+        _, item = active_task(root)
+        if not ai_usage.SHA.fullmatch(item.get("base", "")):
+            raise Stop("Task baseline missing or invalid")
+        git(root, "merge-base", "--is-ancestor", item["base"], observed["head"])
+        validation_digest = None
+        # Link only the existing current validation bytes, never assert outcome.
+        builtin, custom = validation_commands(root, manifest(root))
+        validation_path = evidence_path(root)
+        if not linked(validation_path) and validation_path.is_file():
+            with validation_path.open("rb") as f:
+                validation_raw = f.read(262145)
+            if len(validation_raw) <= 262144:
+                try:
+                    validation_data = json.loads(validation_raw)
+                except (ValueError, RecursionError):
+                    validation_data = None
+                if evidence.current(validation_data, observed, builtin + custom):
+                    validation_digest = digest(validation_raw)
+        if state(root) != observed:
+            raise Stop("Usage observation baseline changed")
+        return observed, item, validation_digest
+
+    if a.apply:
+        with coordination.locked(root) as locked_folder:
+            observed, item, validation_digest = current()
+            report = ai_usage.apply(locked_folder, event, observed, item, a.digest, atomic, validation_digest)
+    else:
+        if a.digest:
+            raise Stop("Usage digest is only for apply")
+        observed, item, validation_digest = current()
+        report, _, _ = ai_usage.prepare(folder, event, observed, item, validation_digest)
+    print(json.dumps(report, indent=2))
+    return 0
+
+
 def context_packet(root, files, limit):
     try:
         m = manifest(root)
@@ -1215,6 +1278,10 @@ def build_parser():
     x.add_argument("--out")
     x.add_argument("--apply", action="store_true")
     x.add_argument("--digest")
+    x = sub.add_parser("ai-usage", help="Preview or record local manual AI usage receipts")
+    x.add_argument("--event", help="Project-relative JSON usage observation; omit to list local receipts")
+    x.add_argument("--apply", action="store_true")
+    x.add_argument("--digest")
     x = sub.add_parser("context", help="Bounded, secret-filtered context bundle for any AI")
     x.add_argument("--file", action="append", default=[])
     x.add_argument("--limit", type=int, metavar="1000..64000", default=24000)
@@ -1417,6 +1484,7 @@ def main(argv=None):
                     "release_governance": gov_rep,
                     "handover": handover_rep,
                     "ai_resource_report": resource_report,
+                    "ai_usage_summary": ai_usage_dashboard(root),
                 }
             center_result = command_center.export(root, KIT, snapshot, a.out, a.apply, a.digest, atomic,
                                                   options=cc_options, context=cc_context)
@@ -1541,6 +1609,8 @@ def main(argv=None):
             print(json.dumps(bridge.export(value, output=a.out, apply=a.apply,
                                           expected_digest=a.digest, writer=atomic), indent=2, ensure_ascii=True))
             return 0
+        if a.cmd == "ai-usage":
+            return ai_usage_command(root, a)
         if a.cmd == "context":
             if not 1000 <= a.limit <= 64000:
                 raise Stop("Context limit must be 1000..64000")
