@@ -1,0 +1,53 @@
+"""Contract and safety tests for the consolidated one-click Windows acceptance runner."""
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PS1 = ROOT / "scripts/windows_acceptance.ps1"
+CMD = ROOT / "scripts/run_windows_acceptance.cmd"
+DOC = ROOT / "docs/v3/WINDOWS_ONE_CLICK_ACCEPTANCE.md"
+
+
+class WindowsAcceptanceSuiteTests(unittest.TestCase):
+    def test_files_exist(self):
+        for p in (PS1, CMD, DOC):
+            self.assertTrue(p.is_file(), f"Missing {p}")
+
+    def test_cmd_invokes_ps1_safely(self):
+        text = CMD.read_text(encoding="utf-8")
+        self.assertIn("windows_acceptance.ps1", text)
+        self.assertIn("-NoProfile", text)
+        self.assertIn("exit /b %ERRORLEVEL%", text)
+        self.assertNotIn("git push", text.lower())
+
+    def test_ps1_enforces_exact_head_clean_worktree_and_external_output(self):
+        text = PS1.read_text(encoding="utf-8")
+        # Required safety invariants
+        for token in (
+            "ExpectedHead",
+            "rev-parse",
+            "status --porcelain --untracked-files=all",
+            "OutputDir must be outside the repository root",
+            "release_security_review",
+            "release_candidate",
+            "test_phase5_browser.py",
+            "test_visual_qa.py",
+            "RAR_BROWSER_SMOKE",
+            "release_authorized = $false",
+            "PARTIAL_PASS",
+            "NOT_RUN",
+            "summary.json",
+            "summary.md",
+        ):
+            self.assertIn(token, text, f"Missing contract token: {token}")
+        # Must remain strictly offline and read-only on repo/GitHub
+        for forbidden in ("Invoke-WebRequest", "Invoke-RestMethod", "curl ", "wget ", "pip install", "npm install", "git push", "git commit"):
+            self.assertNotIn(forbidden, text, f"Forbidden network/mutation token found: {forbidden}")
+        # Balanced braces sanity check
+        self.assertEqual(text.count("{"), text.count("}"))
+        self.assertIsNotNone(re.search(r"exit\s+\$overallExit", text))
+
+
+if __name__ == "__main__":
+    unittest.main()
