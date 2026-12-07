@@ -11,3 +11,5 @@ Use DESIGN_GUIDE.md section 6: map page grammar, state transitions, focus, scrol
 
 ## Output
 Record relevant findings, evidence, changed files (if any), risks, validation and next action. Follow repository instructions and approval boundaries. Update the project checkpoint when the task changes project state.
+
+Use .rar-ai/DESIGN_GUIDE.md section 7 (RAR Design Craft Quality) to audit actual user flows, responsive hierarchy and state completeness. For authorized polish, correct evidenced defects only; preserve business behavior.

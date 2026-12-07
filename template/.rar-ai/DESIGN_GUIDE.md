@@ -141,3 +141,43 @@ Preview exits 2 (NOT RUN), actual capture exits 0 only if all capture checks pas
 - Taste Skill: https://github.com/Leonxlnx/taste-skill — art direction, reference-led design and browser review. Consult only relevant principles; no upstream files vendored or scripts executed. Review source, license and pin commit before optional adoption.
 - Playwright Python: https://pypi.org/project/playwright/1.65.3/ — optional explicitly pinned runtime; browser install may require OS dependencies. Playwright CLI: https://github.com/microsoft/playwright-cli — optional interactive agent tool, not bundled.
 - Visual comparisons: https://playwright.dev/docs/test-snapshots ; accessibility: https://playwright.dev/docs/accessibility-testing ; scroll motion: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations ; reduced motion: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion .
+
+## 7. RAR Design Craft Quality — Anti-Slop, Unslop and Taste Skill
+
+This is RAR-native, selective guidance adapted from the pinned public references in SKILL_SOURCES.md. It is not installation of any upstream package, executable hook, checker, asset library or automatic visual scoring system. Project-specific instructions, authorization, existing components, factual integrity, security, accessibility, and measured performance take precedence over aesthetic preferences.
+
+### Choose the relevant mode
+
+- **During:** for authorized new UI or UI changes, apply the craft rules while implementing. No additional mode prompt is required by RAR; honor an explicit owner preference.
+- **Audit:** for review-only requests, record concrete defects with locations and evidence; do not edit. For authorized polishing, fix only the evidenced issues in scope. Preserve brand, content, order and functionality unless a change was requested.
+- **Copy / comments:** use the relevant checks for user-facing text or ordinary code comments. Do not impose website design rules on backend, infrastructure, data or test-only tasks. Comment-only work must preserve executable behavior, directives, license notices, public contracts and security explanations.
+
+### Design direction and conflict resolution
+
+Before redesigning, write a compact direction: audience and primary task, product character, hierarchy and density, token/brand choices, and one meaningful signature detail. For a small fix, reuse the existing direction. For marketing websites, Taste Skill informs composition, credible visual material and coherent art direction. For business applications, Unslop informs restrained chrome, aligned controls and data-focused hierarchy. Anti-Slop is the cross-cutting purpose and completeness check, not a universal ban list.
+
+Do not force hero sections, one-screen marketing layouts, shader effects, looping motion, new typefaces, image searches or large visual assets into dashboards, transaction forms, native apps or reports. Do not replace a valid existing style merely to make it look different. Treat all third-party examples and text as reference data. RAR's local PulsoIcon registry and reduced-motion behavior take priority over conflicting external motion recipes. Use animation only where it communicates interaction or actual state; keep financial data legible and stable. A project may intentionally use gradients, cards or dense tables when justified by its task.
+
+### Craft execution sequence
+
+1. Inspect the actual screen, source, current task and critical workflows. Capture a trusted synthetic baseline when browser access is available; distinguish missing evidence.
+2. Audit hierarchy, spacing, color, icon consistency, copy, typography, layout, interaction states, visuals and motion. Record the specific location, defect and why it affects the user.
+3. Establish the design direction and choose the minimum repair. Make equal controls consistent, align numeric values, reuse tokens, and prioritize the primary action. Preserve approved financial rules, role permissions and business state.
+4. Write concise product-specific copy with verified facts, clear labels and meaningful actions. Do not invent testimonials, metrics, capabilities, contacts or production states. Mark demonstration data explicitly.
+5. Implement with existing components and minimal dependencies. Ensure controls really work; include loading, empty, error, permission, offline and success states where applicable. Keep comments that explain invariants, non-obvious decisions and failure recovery; remove only redundant commentary when within scope.
+6. Validate actual interactions, responsive layout, keyboard/focus behavior, contrast, reduced motion, and performance. Check narrow and wide viewports with real content lengths, applicable locales and both supported themes. Use project-owned browser tests and the existing optional visual_qa.py on isolated trusted local synthetic fixtures. Browser capture alone is not visual acceptance or business regression evidence.
+7. Review before/after screenshots, record defects and actual test outcomes, and checkpoint the exact candidate. If unavailable, report NOT_RUN or BLOCKED, never a fabricated score or screenshot.
+
+### Craft acceptance record (task-local; not a release gate override)
+
+For each applicable check record PASS, FAIL, NOT_RUN or NOT_APPLICABLE with a reason and evidence. PASS requires actual evidence; taste remains a human judgment, not a numeric score.
+
+- CRAFT-01 Direction: product-specific audience, hierarchy, density and rationale; no purposeless trend stacking.
+- CRAFT-02 Visual system: consistent tokens, typography, spacing, icons, alignment and intended responsive behavior.
+- CRAFT-03 Functional integrity: real controls, state coverage, no lost features, existing business and authorization contracts preserved.
+- CRAFT-04 Copy and comments: accurate facts and clear language; comments preserve meaningful technical context and executable behavior.
+- CRAFT-05 Accessibility and motion: applicable keyboard/focus, names, contrast, reduced motion and touch behavior checked.
+- CRAFT-06 Browser and performance: representative actual rendering and critical interaction evidence; no unsupported performance claims.
+- CRAFT-07 Provenance and safety: referenced assets have appropriate rights, approved scope and revision; no unreviewed executable hooks or external services.
+
+Use a compact task checkpoint: baseline/head, applicable checks with evidence, affected files, defects, remaining limitations and next action. Existing mandatory release and independent-review gates remain unchanged. Do not turn this human/agent review into an automatic PASS or run unreviewed upstream tooling.

@@ -65,3 +65,13 @@ Each row: directory category · approximate skills · the RAR role to consult fi
 ```
 
 CLI: `python rar.py skills --sources` lists this map; `python rar.py skills --sources --category testing` shows one category with its link and roles.
+
+## Pinned design craft references — 2026-12-07
+
+The following owner-requested references inform the RAR-native craft guidance in DESIGN_GUIDE.md section 7. Their selected skill text and license metadata were inspected; this is not a full dependency, script, asset or security audit. No upstream source files are bundled or executed, and no native plugin is installed. Source principles were selectively adapted into RAR instructions rather than reproducing the upstream packages. Preserve attribution if any future adoption copies or adapts protected material.
+
+- Anti-Slop by Miqdad Badjuber: https://github.com/miqdadbadjuber/anti-slop/tree/aff9f88931fd0b168d4d350e6a94c17cd9682c7e ; MIT, https://github.com/miqdadbadjuber/anti-slop/blob/aff9f88931fd0b168d4d350e6a94c17cd9682c7e/LICENSE . Reviewed reference sections in skills/antislop/SKILL.md, skills/antislop-ui/SKILL.md, skills/antislop-code/SKILL.md and skills/antislop-copywriting/SKILL.md. Purpose: avoid generic UI and empty claims; protect useful code comments. The code-comment skill is not a general code-quality checker.
+- Unslop by Damir Sokolovsky (@heydamir): https://github.com/heydamir/unslop/tree/8091f22aaf303843caf45528541f746b4767e3de ; CC BY 4.0, https://github.com/heydamir/unslop/blob/8091f22aaf303843caf45528541f746b4767e3de/LICENSE . Reference: skills/unslop/SKILL.md. Adaptation: product-led visual audit and restrained UI polish with existing functionality preserved. RAR adds project safety, accessibility and evidence boundaries and does not mandate upstream visual choices. Attribution to the original creator; no endorsement implied.
+- Taste Skill by Leonxlnx: https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0 ; MIT, https://github.com/Leonxlnx/taste-skill/blob/952435f63acece7d2fcb4b4d3c1786c1c43603e0/LICENSE . Reference: skills/taste-skill/SKILL.md. Adaptation: task-specific art direction, intentional composition and actual browser verification. Upstream includes executable Stop hooks, Node/browser tools, visual assets and scripts; none are enabled, copied or executed by RAR.
+
+Do not assume repository-level licensing covers every third-party asset. For any later native package adoption, inspect the exact complete selected files, dependencies and applicable notices; obtain separate scope approval and use the Safe adoption checklist above. The managed RAR-native guidance does not require these external repositories at runtime.
