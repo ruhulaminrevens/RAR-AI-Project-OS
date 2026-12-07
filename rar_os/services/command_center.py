@@ -21,7 +21,7 @@ section{background:var(--surface);border:1px solid var(--line);border-radius:16p
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .sec-title{display:flex;align-items:center;gap:10px}.sec-title h1,.sec-title h2{margin:0;line-height:1.2}
 h1{font-size:clamp(1.45rem,2.6vw,2.15rem)}h2{font-size:1.25rem}h3{font-size:1.02rem;margin:0 0 8px}p{margin:.45rem 0 .9rem}.muted{color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0}.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px}.stat span{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.stat b{display:block;font-size:1.55rem;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px;margin:12px 0}.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px}.stat span{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.stat b{display:block;font-size:1.55rem;margin-top:2px}
 .meter{height:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0}.meter>span{display:block;height:100%;background:var(--accent);border-radius:999px}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.toolbar input[type=search]{flex:1 1 200px;min-width:160px;padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .chip,.tab-btn,button{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:.88rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer}
@@ -38,13 +38,13 @@ h1{font-size:clamp(1.45rem,2.6vw,2.15rem)}h2{font-size:1.25rem}h3{font-size:1.02
 .card{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px}
 .check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.check:last-child{border-bottom:0}.check p{grid-column:1/-1;margin:0;overflow-wrap:anywhere}
 .status{font-size:.76rem;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 9px;align-self:start;white-space:nowrap}
-.PASS,.VERIFIED_DONE,.OK{color:var(--pass)}.FAIL,.BLOCKED{color:var(--fail)}.STALE,.REVIEW,.UNAVAILABLE,.ACTIVE,.PARTIAL,.DEGRADED,.RESTRICTED,.INCOMPLETE{color:var(--info)}.NOT_RUN,.NOT_CONFIGURED,.NOT_STARTED,.OFFLINE_FALLBACK,.NOT_APPLICABLE,.UNKNOWN{color:var(--muted)}
-.PASS{color:#087a49}.FAIL,.BLOCKED{color:#b82525}
-@media(prefers-color-scheme:dark){.PASS,.VERIFIED_DONE,.OK{color:#77e6ad}.FAIL,.BLOCKED{color:#ff9b9b}}
-:root[data-theme=dark] .PASS,:root[data-theme=dark] .VERIFIED_DONE,:root[data-theme=dark] .OK{color:#77e6ad}
-:root[data-theme=dark] .FAIL,:root[data-theme=dark] .BLOCKED{color:#ff9b9b}
-:root[data-theme=light] .PASS,:root[data-theme=light] .VERIFIED_DONE,:root[data-theme=light] .OK{color:#087a49}
-:root[data-theme=light] .FAIL,:root[data-theme=light] .BLOCKED{color:#b82525}
+.PASS,.VERIFIED_DONE,.OK,.ELIGIBLE{color:var(--pass)}.FAIL,.BLOCKED,.HOLD{color:var(--fail)}.STALE,.REVIEW,.REVIEW_RECOMMENDATION,.UNAVAILABLE,.ACTIVE,.PARTIAL,.DEGRADED,.RESTRICTED,.INCOMPLETE{color:var(--info)}.NOT_RUN,.NOT_CONFIGURED,.NOT_STARTED,.OFFLINE_FALLBACK,.NOT_APPLICABLE,.UNKNOWN{color:var(--muted)}
+.PASS,.ELIGIBLE{color:#087a49}.FAIL,.BLOCKED,.HOLD{color:#b82525}
+@media(prefers-color-scheme:dark){.PASS,.VERIFIED_DONE,.OK,.ELIGIBLE{color:#77e6ad}.FAIL,.BLOCKED,.HOLD{color:#ff9b9b}}
+:root[data-theme=dark] .PASS,:root[data-theme=dark] .VERIFIED_DONE,:root[data-theme=dark] .OK,:root[data-theme=dark] .ELIGIBLE{color:#77e6ad}
+:root[data-theme=dark] .FAIL,:root[data-theme=dark] .BLOCKED,:root[data-theme=dark] .HOLD{color:#ff9b9b}
+:root[data-theme=light] .PASS,:root[data-theme=light] .VERIFIED_DONE,:root[data-theme=light] .OK,:root[data-theme=light] .ELIGIBLE{color:#087a49}
+:root[data-theme=light] .FAIL,:root[data-theme=light] .BLOCKED,:root[data-theme=light] .HOLD{color:#b82525}
 .pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pill{font-size:.78rem;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
 .tab-panel[hidden]{display:none}.node-card[hidden]{display:none}
 .banner{border:1px solid var(--line);border-left:4px solid var(--fail);background:var(--surface-2);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.9rem}
@@ -194,10 +194,11 @@ def _render_tasks_section(rm):
     for ms in views["milestones"]:
         mpct = f'{ms["verified_percent"]:.1f}%' if ms["verified_percent"] is not None else "UNKNOWN"
         bw = int(round(ms["verified_percent"])) if ms["verified_percent"] is not None else 0
+        ms_aria_vt = ' aria-valuetext="UNKNOWN"' if ms["verified_percent"] is None else ""
         ms_cards.append(
             f'<div class="card"><h3>{_icon("milestone", 16)} {_esc(ms["id"])} — {_esc(ms["title"])}</h3>'
             f'<p class="muted">{_esc(ms.get("description", ""))}</p>'
-            f'<div class="meter"><span style="width:{bw}%"></span></div>'
+            f'<div class="meter" role="progressbar" aria-label="{_esc(ms["id"])} verified completion" aria-valuenow="{bw}" aria-valuemin="0" aria-valuemax="100"{ms_aria_vt}><span style="width:{bw}%"></span></div>'
             f'<p>Verified: <b>{mpct}</b> ({_esc(ms["verified_count"])}/{_esc(ms["node_count"])} nodes · Blocked: {_esc(ms["blocked_count"])})</p></div>'
         )
     sp_rows = "".join(
@@ -477,7 +478,7 @@ def render(
         f'<section id="reliability" tabindex="-1">'
         f'<div class="sec-head"><div class="sec-title">{_icon("release", 22)}<h2>Release Governance &amp; Reliability</h2></div></div>'
         f'{gov_block}{rows(ops)}<p class="muted">Financial ambiguity: stop retry, reconcile, obtain authorized correction.</p></section>'
-        f'{ai_resource_ui.render_section(ai_resource_report, ai_usage_summary)}'
+        f'{ai_resource_ui.render_section(ai_resource_report, ai_usage_summary, icon_html=_icon("health", 22))}'
         f'{_render_handover_section(handover)}'
         f'<section id="limitations" tabindex="-1">'
         f'<div class="sec-head"><div class="sec-title">{_icon("check", 22)}<h2>Limitations &amp; Provenance</h2></div></div>'

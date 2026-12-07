@@ -5,6 +5,7 @@ CSS = """
 [hidden]{display:none!important}
 :root[data-reduced-motion=true]{scroll-behavior:auto}
 .resource-pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:12px 0}
+.resource-summary{margin:12px 0}
 .resource-pool{min-width:0;overflow-wrap:anywhere}
 .resource-pool progress{width:100%;height:10px;accent-color:var(--accent)}
 .resource-hold{color:var(--fail)}.resource-review{color:var(--info)}
@@ -35,7 +36,7 @@ function applyRoadmapFilter(){
     col.hidden=!(col.querySelector('.node-card:not([hidden])'));
   });
   if(rmCount)rmCount.textContent=count+' of '+rmCards.length+' nodes shown';
-  if(rmEmpty)rmEmpty.hidden=count!==0;
+  if(rmEmpty)rmEmpty.hidden=!(rmCards.length>0&&count===0);
 }
 function selectFilter(value){
   activeFilter=value;
@@ -99,10 +100,18 @@ def _usage_summary(usage):
             f'<ul>{"".join(rows)}</ul><p class="muted">Reported outcomes only; not provider telemetry or verified task completion.</p></div>')
 
 
-def render_section(report=None, usage=None):
-    head = '<section id="ai-resources" tabindex="-1"><div class="sec-head"><h2>AI Resource Command Center</h2></div>'
+def render_section(report=None, usage=None, *, icon_html=""):
+    sec_status = "NOT_CONFIGURED" if not report else report["status"]
+    head = (
+        '<section id="ai-resources" tabindex="-1"><div class="sec-head">'
+        f'<div class="sec-title">{icon_html}<h2>AI Resource Command Center</h2></div>'
+        f'<span class="status {_e(sec_status)}">{_e(sec_status)}</span></div>'
+    )
+    usage_block = _usage_summary(usage)
     if not report:
-        return head + '<p class="muted">NOT_CONFIGURED — no explicit manual quota observation provided. No availability assumed.</p>' + _usage_summary(usage) + '</section>'
+        if usage_block.startswith('<div class="card">'):
+            usage_block = f'<div class="cards resource-summary">{usage_block}</div>'
+        return head + '<p class="muted">NOT_CONFIGURED — no explicit manual quota observation provided. No availability assumed.</p>' + usage_block + '</section>'
     held = report["status"] == "HOLD"
     pools = []
     for pool, windows in sorted(report["pools"].items()):
@@ -117,7 +126,8 @@ def render_section(report=None, usage=None):
         pools.append(f'<div class="card resource-pool"><h3>{_e(pool)}</h3>{"".join(meters)}</div>')
     models = ''.join(
         f'<tr><td>{_e(m["id"])}</td><td>{_e(m["pool"])}</td><td>{_e(m["tier"])}</td>'
-        f'<td>{"ELIGIBLE" if m["eligible"] else "HOLD"}</td><td>{_e(", ".join(m["reasons"]) or "Manual review required")}</td></tr>'
+        f'<td><span class="status {"ELIGIBLE" if m["eligible"] else "HOLD"}">{"ELIGIBLE" if m["eligible"] else "HOLD"}</span></td>'
+        f'<td>{_e(", ".join(m["reasons"]) or "Manual review required")}</td></tr>'
         for m in report["models"]
     )
     policy = ""
@@ -130,8 +140,11 @@ def render_section(report=None, usage=None):
             f'<p>Read-only review slots: {_e(report["subagent_budget"])} · High-resource suggestion: {"Yes" if report["turbo_recommended"] else "No"}</p>'
             '<p class="muted">Manual recommendation only; no automatic agent dispatch or provider switching.</p></div>'
         )
+    cards = [part for part in (policy, usage_block if usage_block.startswith('<div class="card">') else "") if part]
+    summary_html = f'<div class="cards resource-summary">{"".join(cards)}</div>' if cards else ""
+    usage_note = "" if usage_block.startswith('<div class="card">') else usage_block
     return (head + f'<p class="resource-{"hold" if held else "review"}"><strong>{_e(report["status"])}</strong> · Effort: {_e(report["effort"])}</p>'
             f'<p>Recommended: <strong>{_e(report["recommended"] or "None")}</strong> · Checkpoint required: <strong>{"Yes" if report["checkpoint_required"] else "No"}</strong></p>'
-            f'<p>{_e(report["next"])}</p>{policy}{_usage_summary(usage)}<div class="resource-pools">{"".join(pools)}</div>'
+            f'<p>{_e(report["next"])}</p>{summary_html}{usage_note}<div class="resource-pools">{"".join(pools)}</div>'
             f'<div class="table-wrap"><table><thead><tr><th>Model alias</th><th>Shared pool</th><th>Tier</th><th>State</th><th>Reason</th></tr></thead><tbody>{models}</tbody></table></div>'
             '<p class="muted">Manual observations, not live account telemetry. No provider execution, switching, release permission or automatic quota reset.</p></section>')

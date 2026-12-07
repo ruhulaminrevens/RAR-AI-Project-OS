@@ -210,6 +210,24 @@ class UnifiedCommandCenterTests(unittest.TestCase):
 
                 self.assertEqual(errors, [])
 
+                # Milestone progress meters expose accessible progressbar semantics
+                ms_meter = page.locator("#tasks .meter").first
+                self.assertEqual(ms_meter.get_attribute("role"), "progressbar")
+                self.assertTrue(ms_meter.get_attribute("aria-label"))
+                self.assertIsNotNone(ms_meter.get_attribute("aria-valuenow"))
+
+                # AI Resource section header includes PulsoIcon, .sec-title, and .status badge
+                self.assertGreater(page.locator("#ai-resources .sec-head .sec-title svg").count(), 0)
+                self.assertEqual(page.locator("#ai-resources .sec-head .status").count(), 1)
+
+                # Zero-node roadmap does not display misleading filter-empty banner
+                empty_rm = dict(rm_proj, nodes=[], views=dict(rm_proj["views"], timeline=[]))
+                empty_doc = command_center.render(snap, roadmap_projection=empty_rm)
+                empty_page = browser.new_page(viewport={"width": 1280, "height": 800})
+                empty_page.set_content(empty_doc)
+                self.assertTrue(empty_page.locator("#rm-empty").is_hidden())
+                empty_page.close()
+
                 # Mobile viewport check (390px)
                 mobile = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark", reduced_motion="reduce")
                 mobile.set_content(doc)
