@@ -4,8 +4,8 @@
 
 | Version / Channel | Security Updates |
 |---|---|
-| `main` (`v2.4.x` stable) | Supported |
-| Candidate `v3.0` stack (`PR #17`–`#32`) | Actively hardened; release hold active until all T360 gates close |
+| `v3.0.x` (`main`, current stable) | Supported |
+| `v2.4.x` | Security fixes only on request; upgrade recommended |
 | `< 2.4.0` | Unsupported |
 
 ## Trust Boundary & Security Guarantees
