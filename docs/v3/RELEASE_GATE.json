@@ -17,7 +17,7 @@
     "T360-P0-02-python-node-scratch-to-stage": "DESCOPED_FROM_3.0",
     "T360-P0-03-manual-visual-review": "WAIVED_BY_OWNER",
     "T360-P0-04-final-release-authorization": "GRANTED_BY_OWNER",
-    "T360-P0-05-runtime-scan-triage": "WAIVED_BY_OWNER (implementing-agent triage of 31 LOW findings recorded)"
+    "T360-P0-05-runtime-scan-triage": "WAIVED_BY_OWNER (implementing-agent triage of 30 LOW findings — 27 runtime + 3 template — recorded)"
   },
   "automated_publication": "held: release.yml has no write token; future releases also need an explicit owner action"
 }

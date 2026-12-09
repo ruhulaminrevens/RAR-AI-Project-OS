@@ -2,12 +2,6 @@
 
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
-## [Unreleased] — v3.0 candidate (release held)
-- Integrated Phase 0–5: contracts, bounded trusted runner, journal, discovery, create-only scaffolds, additive onboarding, routing, context, local claims and manual AI packets.
-- Added limited native quality/security/visual/benchmark adapters, static artifact/staging/rollback, disposable SQLite restore, local health/recovery and offline Command Center.
-- T360 hardening: common recovery guard and exact source-bound rollback; candidate archive reproducibility and extracted-kit smoke; release workflow held with no write permission pending independent review and mandatory gates.
-- No new stable version or release published; see [acceptance and blockers](docs/v3/T360_FINAL_ACCEPTANCE.md).
-
 ## [3.0.0] — 2026-12-09 · Engineering Command Center, Roadmap & Design Craft
 Released by owner authorization; see `docs/releases/v3.0.0.md` and `docs/v3/RELEASE_GATE.json`.
 ### Added
@@ -17,11 +11,11 @@ Released by owner authorization; see `docs/releases/v3.0.0.md` and `docs/v3/RELE
 - Multi-AI resource engine: manual quota observations, role/model preferences, context budgets, usage receipts.
 - Design Craft quality: CRAFT-01–07 guidance (adapted from Taste Skill, Anti-Slop, Unslop) and optional pinned Impeccable detector adapter (checksum-verified, explicit `--run`).
 - Windows one-click acceptance runner, Bandit runtime SAST review lane, reproducible canonical candidate archive.
-- MIT `LICENSE`, root `AGENTS.md` for any AI agent, `.gitattributes` for byte-exact vendored assets.
+- MIT `LICENSE`, root `AGENTS.md` for any AI agent, `SECURITY.md`, `CONTRIBUTING.md`, `.gitattributes` for byte-exact vendored assets, and publisher root-allowlist drift test.
 ### Fixed
 - Windows: vendored PulsoIcon license no longer rewritten to CRLF (provenance check).
 - Roadmap: preview digest no longer goes stale when the clock ticks between preview and apply.
-- `adopt` no longer copies stale `__pycache__`/`.pyc` from the template.
+- `adopt` and `install.py` no longer copy stale `__pycache__`/`.pyc` or follow symlinks; removed unused imports across core/services (retiring `rar.py:16 B404`).
 ### Scope and limits
 - Python/Node scratch-to-isolated-stage is not included (static staging only).
 - Independent human review was waived by the owner; CI evidence: 13/13 jobs on Windows, macOS, Linux.
