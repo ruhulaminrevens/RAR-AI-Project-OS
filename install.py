@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 from rar_os.core import journal
-from rar_os.core.paths import safe_path, Stop
+from rar_os.core.paths import safe_path, Stop, linked
 from rar_os.core.git import require_branch, state
 from rar import atomic
 
@@ -41,7 +41,20 @@ def main():
     except Stop as exc:
         print("STOP:", exc)
         return 2
-    plan = [classify(root, s) for s in sorted(TEMPLATE.rglob('*')) if s.is_file()]
+    try:
+        sources = []
+        for source in sorted(TEMPLATE.rglob('*')):
+            rel = source.relative_to(TEMPLATE)
+            if "__pycache__" in rel.parts or source.suffix == ".pyc":
+                continue
+            if linked(source):
+                raise Stop("Linked template source: " + rel.as_posix())
+            if source.is_file():
+                sources.append(source)
+        plan = [classify(root, source) for source in sources]
+    except (Stop, OSError) as exc:
+        print("STOP:", exc)
+        return 2
     for status, rel, _ in plan:
         if status != 'SAME':
             print(f'{status:9} {rel.as_posix()}')

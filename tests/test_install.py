@@ -27,6 +27,49 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(len(list((dest/'.agents/skills').glob('*/SKILL.md'))),13)
             self.assertEqual(len(list((dest/'.claude/skills').glob('*/SKILL.md'))),13)
             self.assertEqual(self.run_install(dest,'--apply').returncode,0)
+    def test_installer_ignores_stale_template_bytecode(self):
+        # Mirror the adopt regression: compileall/imports must not distribute
+        # generated Python bytecode into downstream repositories.
+        with tempfile.TemporaryDirectory() as d:
+            cache = ROOT/'template/.rar-ai/__pycache__'
+            existed = cache.exists()
+            cache.mkdir(parents=True, exist_ok=True)
+            stale = cache/'installer_stale_fixture.cpython-0.pyc'
+            self.assertFalse(stale.exists())
+            try:
+                stale.write_bytes(b'stale')
+                dest = Path(d)
+                preview = self.run_install(dest)
+                self.assertEqual(preview.returncode, 0, preview.stdout)
+                self.assertNotIn(stale.name, preview.stdout)
+                result = self.run_install(dest, '--apply')
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertFalse(list(dest.rglob('*.pyc')))
+                self.assertFalse(list(dest.rglob('__pycache__')))
+            finally:
+                stale.unlink(missing_ok=True)
+                if not existed and not any(cache.iterdir()):
+                    cache.rmdir()
+
+    def test_installer_refuses_linked_template_source(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as ext:
+            dest = Path(d)
+            outside = Path(ext)/'outside.txt'
+            outside.write_text('synthetic external file')
+            link = ROOT/'template/.rar-ai/installer_link_fixture.txt'
+            self.assertFalse(link.exists())
+            try:
+                link.symlink_to(outside)
+            except OSError:
+                self.skipTest('symlinks unavailable')
+            try:
+                result = self.run_install(dest, '--apply')
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertIn('Linked template source', result.stdout)
+                self.assertFalse(list(dest.iterdir()))
+            finally:
+                link.unlink()
+
     def test_conflict_no_changes(self):
         with tempfile.TemporaryDirectory() as d:
             dest=Path(d); (dest/'AGENTS.md').write_text('existing instructions')
@@ -57,6 +100,43 @@ class InstallTests(unittest.TestCase):
             except OSError: self.skipTest('symlinks unavailable')
             self.assertEqual(self.run_install(dest,'--apply','--skip-conflicts').returncode,2)
             self.assertFalse(list(outside.iterdir()))
+    def test_publisher_current_kit_allowlist(self):
+        # Stub Git/GitHub calls: exercise preflight without creating a repo.
+        import contextlib
+        import io
+        import publish
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for name in ("README.md", ".gitignore", "install.py", "publish.py",
+                         "rar.py", "VERSION", "CHANGELOG.md", "AGENTS.md",
+                         "LICENSE", ".gitattributes"):
+                (root/name).write_text("fixture", encoding="utf-8")
+            for name in ("template", "tests", "docs", ".github", "rar_os",
+                         "schemas", "scaffolds", "scripts"):
+                (root/name).mkdir()
+            calls = []
+            def fake_run(*args, **kwargs):
+                calls.append(args)
+                if args[:3] == ("gh", "api", "user"):
+                    return subprocess.CompletedProcess(args, 0, stdout=publish.OWNER+"\n")
+                if args[:2] == ("git", "rev-parse"):
+                    return subprocess.CompletedProcess(args, 0, stdout="a"*40+"\n")
+                if args[:2] == ("git", "ls-remote"):
+                    return subprocess.CompletedProcess(args, 0, stdout="a"*40+" refs/heads/main\n")
+                if args[:3] == ("gh", "repo", "view"):
+                    return subprocess.CompletedProcess(args, 0, stdout="PRIVATE\n")
+                return subprocess.CompletedProcess(args, 0, stdout="")
+            with patch.object(publish, "ROOT", root), patch.object(sys, "argv", ["publish.py", "--apply"]), patch.object(publish, "run", side_effect=fake_run), patch.object(publish.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(publish.main(), 0)
+                stage = next(args for args in calls if args[:2] == ("git", "add"))
+                for name in ("scripts", "AGENTS.md", "LICENSE", ".gitattributes"):
+                    self.assertIn(name, stage)
+                (root/"unexpected.txt").touch()
+                calls.clear()
+                self.assertEqual(publish.main(), 2)
+                self.assertFalse(any(args[:2] == ("git", "init") for args in calls))
+
     def test_publisher_preview(self):
         had_git = (ROOT/'.git').exists()
         result=subprocess.run([sys.executable,str(ROOT/'publish.py')],capture_output=True,text=True)
