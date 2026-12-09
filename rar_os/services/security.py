@@ -2,7 +2,6 @@
 import ast
 import hashlib
 import re
-from pathlib import Path
 import shutil
 from ..core.git import git, state
 from ..core.paths import Stop, safe_path

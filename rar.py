@@ -13,7 +13,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -38,7 +37,7 @@ MANAGED = {"AGENTS.md", "CLAUDE.md", "GEMINI.md",
            ".rar-ai/DESIGN_GUIDE.md", ".rar-ai/PROMPTS.md",
            ".rar-ai/ROLE_PLAYBOOK.md", ".rar-ai/TASK_TEMPLATE.md",
            ".rar-ai/ENGINEERING_FRAMEWORK.md", ".rar-ai/SKILL_SOURCES.md",
-           ".rar-ai/visual_qa.py"}
+           ".rar-ai/visual_qa.py", ".rar-ai/impeccable_qa.py"}
 RISK = ("standard", "high", "critical")
 HISTORY_LIMIT = 50
 VERSION = (KIT / "VERSION").read_text(encoding="utf-8").strip()
@@ -55,7 +54,9 @@ from rar_os.services import discovery, scaffold, onboarding, routing, coordinati
 from rar_os.services import context as secure_context
 from rar_os.services import quality, security, benchmark, pilots, visual, audit
 from rar_os.services import artifacts, promotion, staging, migration
-from rar_os.services import observability, recovery, command_center
+from rar_os.services import observability, recovery, command_center, native_stage
+from rar_os.services import roadmap as roadmap_svc, progress as progress_svc, github_sync, lifecycle
+
 
 
 def utc():
@@ -185,7 +186,9 @@ def adopt(root, a):
     plan, _ = sync_plan(root)
     conflicts = [r for r, action, *_ in plan if action == "CONFLICT"]
     missing = [p.relative_to(TEMPLATE).as_posix() for p in TEMPLATE.rglob("*")
-               if p.is_file() and not p.is_symlink() and not safe_path(root, p.relative_to(TEMPLATE)).exists()]
+               if p.is_file() and not p.is_symlink()
+               and "__pycache__" not in p.parts and p.suffix != ".pyc"
+               and not safe_path(root, p.relative_to(TEMPLATE)).exists()]
     print(json.dumps({"root": str(root), "detected": found, "profile": profile,
                       "risk": a.risk, "missing": missing, "managed_conflicts": conflicts}, indent=2))
     if not a.apply:
@@ -279,6 +282,69 @@ def checkpoint(root, a):
     coordination.checkpoint(root, item, s, a.state, owner=a.owner, writer=atomic,
                             write_task=lambda: save_json(root, p.relative_to(root).as_posix(), item))
     print(json.dumps(item, indent=2))
+    return 0
+
+
+def ai_usage_dashboard(root):
+    from rar_os.services import ai_usage
+    try:
+        rows, _ = ai_usage.read(coordination.common_dir(root))
+        return ai_usage.summary(rows)
+    except (Stop, OSError, ValueError):
+        return {"status": "UNAVAILABLE"}
+
+
+def ai_usage_command(root, a):
+    from rar_os.services import ai_usage
+    folder = coordination.common_dir(root)
+    if not a.event:
+        if a.apply or a.digest:
+            raise Stop("Usage write requires an explicit event")
+        rows, _ = ai_usage.read(folder)
+        print(json.dumps({"summary": ai_usage.summary(rows), "receipts": rows}, indent=2))
+        return 0
+    raw = quality.read(root, a.event)
+    if raw is None:
+        raise Stop("AI usage event missing")
+    event = ai_usage.parse_event(raw)
+    if any(secure_context.sensitive(event[k]) for k in ("task_id", "model", "pool")):
+        raise Stop("Potential sensitive usage identifier")
+
+    def current():
+        journal.ensure_clear(root)
+        observed = require_branch(root, clean=True)
+        _, item = active_task(root)
+        if not isinstance(item.get("base"), str) or not ai_usage.SHA.fullmatch(item["base"]):
+            raise Stop("Task baseline missing or invalid")
+        git(root, "merge-base", "--is-ancestor", item["base"], observed["head"])
+        validation_digest = None
+        # Link only the existing current validation bytes, never assert outcome.
+        builtin, custom = validation_commands(root, manifest(root))
+        validation_path = evidence_path(root)
+        if not linked(validation_path) and validation_path.is_file():
+            with validation_path.open("rb") as f:
+                validation_raw = f.read(262145)
+            if len(validation_raw) <= 262144:
+                try:
+                    validation_data = json.loads(validation_raw)
+                except (ValueError, RecursionError):
+                    validation_data = None
+                if evidence.current(validation_data, observed, builtin + custom):
+                    validation_digest = digest(validation_raw)
+        if state(root) != observed:
+            raise Stop("Usage observation baseline changed")
+        return observed, item, validation_digest
+
+    if a.apply:
+        with coordination.locked(root) as locked_folder:
+            observed, item, validation_digest = current()
+            report = ai_usage.apply(locked_folder, event, observed, item, a.digest, atomic, validation_digest)
+    else:
+        if a.digest:
+            raise Stop("Usage digest is only for apply")
+        observed, item, validation_digest = current()
+        report, _, _ = ai_usage.prepare(folder, event, observed, item, validation_digest)
+    print(json.dumps(report, indent=2))
     return 0
 
 
@@ -1123,11 +1189,23 @@ def build_parser():
             x.add_argument("--out", required=True)
             x.add_argument("--apply", action="store_true")
             x.add_argument("--digest")
+            x.add_argument("--include-portfolio", action="store_true")
+            x.add_argument("--github-repo")
+            x.add_argument("--github-allow-repo", action="append", default=[])
+            x.add_argument("--github-live", action="store_true")
+            x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON")
+            x.add_argument("--ai-task", help="Task description for quota recommendation")
+            x.add_argument("--ai-node", help="Existing roadmap node ID for new-work readiness review")
+            x.add_argument("--ai-risk", choices=RISK, default="standard")
     x = sub.add_parser("recover", help="Explicit incident rollback or disposable restore rehearsal")
     x.add_argument("--kind", choices=recovery.INCIDENTS, required=True)
     x.add_argument("--incident", required=True)
     x.add_argument("--target")
     x.add_argument("--apply", action="store_true")
+    x.add_argument("--digest")
+    x = sub.add_parser("native-stage", help="Preview/run exact trusted Python or Node starter in disposable stage")
+    x.add_argument("--profile", choices=native_stage.PROFILES, required=True)
+    x.add_argument("--run", action="store_true")
     x.add_argument("--digest")
     x = sub.add_parser("build-artifact", help="Preview/build explicit committed static fixture ZIP")
     x.add_argument("--file", action="append", required=True)
@@ -1187,14 +1265,22 @@ def build_parser():
     x.add_argument("--kind", choices=routing.KINDS)
     x.add_argument("--profile", choices=PROFILES)
     x.add_argument("--risk", choices=RISK, default="standard")
+    x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
+    x.add_argument("--ai-node", help="Existing roadmap node ID for new-work readiness review")
     x = sub.add_parser("packet", help="Preview or export a provider-neutral local work packet")
     x.add_argument("--ai", choices=bridge.PROVIDERS, default="generic")
+    x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
+    x.add_argument("--ai-node", help="Existing roadmap node ID for new-work readiness review")
     x.add_argument("--task", required=True)
     x.add_argument("--kind", choices=routing.KINDS)
     x.add_argument("--profile", choices=PROFILES)
     x.add_argument("--file", action="append", default=[])
     x.add_argument("--limit", type=int, default=16000)
     x.add_argument("--out")
+    x.add_argument("--apply", action="store_true")
+    x.add_argument("--digest")
+    x = sub.add_parser("ai-usage", help="Preview or record local manual AI usage receipts")
+    x.add_argument("--event", help="Project-relative JSON usage observation; omit to list local receipts")
     x.add_argument("--apply", action="store_true")
     x.add_argument("--digest")
     x = sub.add_parser("context", help="Bounded, secret-filtered context bundle for any AI")
@@ -1235,6 +1321,28 @@ def build_parser():
     pick = x.add_mutually_exclusive_group()
     pick.add_argument("--section", type=int, metavar="N", help="Print section N (1-15)")
     pick.add_argument("--domain", type=int, metavar="N", help="Print engineering domain N (1-20)")
+    x = sub.add_parser("roadmap", help="Opt-in versioned roadmap (.rar-ai/roadmap.json): init, validate, show, views")
+    x.add_argument("action", choices=("init", "validate", "show", "views"))
+    x.add_argument("--repository", help="Canonical owner/repo for roadmap init")
+    x.add_argument("--name", help="Project display name for roadmap init")
+    x.add_argument("--risk", choices=RISK, default="standard")
+    x.add_argument("--apply", action="store_true")
+    x.add_argument("--digest")
+    x = sub.add_parser("progress", help="Evidence-based roadmap progress projection on current HEAD")
+    x.add_argument("--max-age", type=int, default=86400)
+    x = sub.add_parser("github-evidence", help="Optional read-only GitHub evidence refresh (offline by default)")
+    x.add_argument("--repo", required=True)
+    x.add_argument("--allow-repo", action="append", default=[])
+    x.add_argument("--branch")
+    x.add_argument("--live", action="store_true")
+    x.add_argument("--limit", type=int, default=10)
+    x.add_argument("--max-pages", type=int, default=3)
+    x.add_argument("--required-workflow", action="append", default=[])
+    x.add_argument("--timeout", type=int, default=15)
+    x = sub.add_parser("lifecycle", help="Multi-project engineering lifecycle & release governance snapshot")
+    x.add_argument("--project-root", action="append", default=[])
+    x.add_argument("--use-registry", action="store_true")
+    x.add_argument("--max-age", type=int, default=86400)
     return parser
 
 
@@ -1308,9 +1416,79 @@ def main(argv=None):
             if a.cmd == "observe":
                 print(json.dumps(snapshot, indent=2))
                 return 1 if any(c["status"] == "FAIL" for c in snapshot["checks"]) else 2 if any(c["status"] in {"STALE", "UNAVAILABLE", "REVIEW"} for c in snapshot["checks"]) else 0
+            cc_options = {
+                "stage": a.stage_target,
+                "port": a.port,
+                "timeout": a.timeout,
+                "max_age": a.max_age,
+                "include_portfolio": bool(a.include_portfolio),
+                "github_repo": a.github_repo,
+                "github_live": bool(a.github_live),
+            }
+            resource_report = None
+            if a.ai_observations or a.ai_task or a.ai_node:
+                if not a.ai_observations or not a.ai_task or secure_context.sensitive(a.ai_task):
+                    raise Stop("AI resources require a safe task description and explicit observation file")
+                raw = quality.read(root, a.ai_observations)
+                if raw is None:
+                    raise Stop("AI observations missing")
+                _, domain_catalog = framework_index()
+                project_risk = manifest(root)["risk"] if safe_path(root, META + "/project.json").exists() else a.ai_risk
+                effective_risk = routing.resource_risk(root, max((a.ai_risk, project_risk), key=RISK.index))
+                selected = routing.route(root, a.ai_task, risk=effective_risk,
+                                         roles={x["name"] for x in skills_catalog()},
+                                         domains={x["number"] for x in domain_catalog})
+                resource_report = routing.resource_recommendation(root, selected, raw, node_id=a.ai_node)
+                cc_options["ai_node"] = a.ai_node
+                cc_options["ai_observations_sha256"] = digest(raw)
+                cc_options["ai_task_sha256"] = digest(a.ai_task.encode("utf-8"))
+                cc_options["ai_risk"] = effective_risk
+            cc_context = None
+            if a.apply:
+                rm_proj = None
+                try:
+                    rm_data = roadmap_svc.load(root)
+                    if rm_data is not None:
+                        rm_proj = progress_svc.project_progress(root, rm_data, max_age_seconds=a.max_age)
+                except (Stop, OSError, ValueError):
+                    rm_proj = None
+                sec_rep = security.scan(root)
+                gov_rep = lifecycle.evaluate_release_governance(
+                    root,
+                    roadmap_projection=rm_proj,
+                    security_summary={
+                        "status": sec_rep.get("status"),
+                        "high": len(sec_rep.get("high", [])) if isinstance(sec_rep.get("high"), list) else sec_rep.get("high", 0),
+                        "review": len(sec_rep.get("review", [])) if isinstance(sec_rep.get("review"), list) else sec_rep.get("review", 0),
+                    },
+                    obs_snapshot=snapshot,
+                    stage_target=a.stage_target,
+                )
+                handover_rep = lifecycle._load_active_handover(root)
+                port_rep = None
+                if a.include_portfolio:
+                    roots = [str(root)] + [str(p) for p in lifecycle.load_registered_roots()]
+                    port_rep = lifecycle.portfolio_lifecycle(roots, KIT, max_age_seconds=a.max_age)
+                gh_rep = None
+                if a.github_repo:
+                    gh_rep = github_sync.fetch_evidence(
+                        a.github_repo,
+                        allowed_repos=a.github_allow_repo,
+                        expected_head=snapshot.get("head"),
+                        live=a.github_live,
+                    )
+                cc_context = {
+                    "roadmap_projection": rm_proj,
+                    "github_evidence": gh_rep,
+                    "portfolio": port_rep,
+                    "security_report": sec_rep,
+                    "release_governance": gov_rep,
+                    "handover": handover_rep,
+                    "ai_resource_report": resource_report,
+                    "ai_usage_summary": ai_usage_dashboard(root),
+                }
             center_result = command_center.export(root, KIT, snapshot, a.out, a.apply, a.digest, atomic,
-                                                  options={"stage": a.stage_target, "port": a.port,
-                                                           "timeout": a.timeout, "max_age": a.max_age})
+                                                  options=cc_options, context=cc_context)
             print(json.dumps(center_result, indent=2))
             return 0
         if a.cmd == "recover":
@@ -1318,6 +1496,10 @@ def main(argv=None):
                          if a.apply else recovery.plan(root, KIT, a.kind, a.incident, a.target))
             print(json.dumps(recovered, indent=2))
             return 2 if recovered["status"] == "BLOCKED" else 1 if recovered["status"] in {"FAILED", "FAIL"} else 0
+        if a.cmd == "native-stage":
+            staged = native_stage.execute(root, KIT, a.profile, a.digest) if a.run else native_stage.plan(root, KIT, a.profile)
+            print(json.dumps(staged, indent=2))
+            return 0 if staged["status"] in {"PASS","PREVIEW"} else 1 if staged["status"]=="FAIL" else 2
         if a.cmd == "build-artifact":
             result = artifacts.build(root, KIT, a.file, a.version_label, a.out, a.apply, a.digest, atomic)
             print(json.dumps(result, indent=2))
@@ -1395,13 +1577,25 @@ def main(argv=None):
             if secure_context.sensitive(a.task):
                 raise Stop("Potential sensitive task description")
             risk = a.risk if a.cmd == "route" else manifest(root)["risk"]
+            if a.ai_node and not a.ai_observations:
+                raise Stop("AI node requires explicit quota observations")
+            if a.ai_observations and safe_path(root, META + "/project.json").exists():
+                risk = max((risk, manifest(root)["risk"]), key=RISK.index)
+            if a.ai_observations:
+                risk = routing.resource_risk(root, risk)
             _, domain_catalog = framework_index()
             selected = routing.route(root, a.task, profile=a.profile, kind=a.kind, risk=risk,
                                      roles={x["name"] for x in skills_catalog()},
                                      domains={x["number"] for x in domain_catalog})
+            if a.ai_observations:
+                raw = quality.read(root, a.ai_observations)
+                if raw is None:
+                    raise Stop("AI observations missing")
+                selected["ai_resources"] = routing.resource_recommendation(root, selected, raw, node_id=a.ai_node)
             if a.cmd == "route":
                 print(json.dumps(selected, indent=2))
-                return 2 if selected["status"] == "PROFILE_REVIEW_REQUIRED" else 0
+                held = selected.get("ai_resources", {}).get("status") == "HOLD"
+                return 2 if selected["status"] == "PROFILE_REVIEW_REQUIRED" or held else 0
             if selected["status"] != "PLANNED":
                 raise Stop("Explicit profile required for ambiguous workspace")
             try:
@@ -1409,10 +1603,17 @@ def main(argv=None):
             except Stop:
                 item = None
             handoff = coordination.remote_status(root, item) if item else {"remote_verified": False, "remote_status": "NOT_RUN"}
-            value = bridge.packet(context_packet(root, a.file, a.limit), selected, handoff, a.ai, a.task)
+            advice = selected.get("ai_resources")
+            if not 1000 <= a.limit <= 64000:
+                raise Stop("Context limit must be 1000..64000")
+            cap = min(a.limit, advice["context_budget_bytes"]) if advice else a.limit
+            files = [] if advice and advice["status"] == "HOLD" else a.file
+            value = bridge.packet(context_packet(root, files, cap), selected, handoff, a.ai, a.task)
             print(json.dumps(bridge.export(value, output=a.out, apply=a.apply,
                                           expected_digest=a.digest, writer=atomic), indent=2, ensure_ascii=True))
             return 0
+        if a.cmd == "ai-usage":
+            return ai_usage_command(root, a)
         if a.cmd == "context":
             if not 1000 <= a.limit <= 64000:
                 raise Stop("Context limit must be 1000..64000")
@@ -1439,6 +1640,61 @@ def main(argv=None):
             return validate(root, a)
         if a.cmd == "release":
             return release(root)
+        if a.cmd == "roadmap":
+            if a.action == "init":
+                existing = roadmap_svc.load(root)
+                if existing is not None:
+                    raise Stop("Roadmap already exists; do not overwrite silently")
+                candidate = roadmap_svc.build_default_roadmap(
+                    root, name=a.name, repository=a.repository, risk_tier=a.risk
+                )
+                result = (
+                    roadmap_svc.apply_write(root, candidate, expected_digest=a.digest, writer=atomic, operation="roadmap-init", summary="Initial opt-in roadmap v1")
+                    if a.apply else roadmap_svc.plan_write(root, candidate, operation="roadmap-init", summary="Initial opt-in roadmap v1")[0]
+                )
+                print(json.dumps(result, indent=2))
+                return 0
+            data = roadmap_svc.load(root)
+            if data is None:
+                raise Stop("No .rar-ai/roadmap.json found; run 'roadmap init' first")
+            if a.action == "validate":
+                print(json.dumps(roadmap_svc.validate_roadmap(data), indent=2))
+                return 0
+            if a.action == "show":
+                print(json.dumps(data, indent=2))
+                return 0
+            proj = progress_svc.project_progress(root, data)
+            print(json.dumps(proj["views"], indent=2))
+            return 0
+        if a.cmd == "progress":
+            data = roadmap_svc.load(root)
+            if data is None:
+                raise Stop("No .rar-ai/roadmap.json found; run 'roadmap init' first")
+            proj = progress_svc.project_progress(root, data, max_age_seconds=a.max_age)
+            print(json.dumps(proj, indent=2))
+            return 0
+        if a.cmd == "github-evidence":
+            git_info = state(root)
+            ev = github_sync.fetch_evidence(
+                a.repo,
+                allowed_repos=a.allow_repo,
+                branch=a.branch,
+                expected_head=git_info.get("head"),
+                live=a.live,
+                limit=a.limit,
+                max_pages=a.max_pages,
+                required_workflows=a.required_workflow or None,
+                timeout=a.timeout,
+            )
+            print(json.dumps(ev, indent=2))
+            return 0 if ev["status"] in ("OK", "OFFLINE_FALLBACK") else 2
+        if a.cmd == "lifecycle":
+            roots = list(a.project_root) if a.project_root else [str(root)]
+            if a.use_registry:
+                roots.extend(str(p) for p in lifecycle.load_registered_roots())
+            rep = lifecycle.portfolio_lifecycle(roots, KIT, max_age_seconds=a.max_age)
+            print(json.dumps(rep, indent=2))
+            return 0
         if a.cmd == "portfolio":
             return portfolio(a, root)
         if a.cmd == "report":

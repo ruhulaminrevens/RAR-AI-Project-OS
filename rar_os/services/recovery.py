@@ -2,6 +2,7 @@
 import contextlib
 import re
 import os
+import sqlite3
 from ..core.git import require_branch
 from ..core.paths import Stop, safe_path
 from . import artifacts, staging, migration
@@ -73,7 +74,7 @@ def execute(root,kit,kind,incident,target,expected,writer):
     if kind=="restore-drill":
         try:
             result=migration.run(p["drill"]["plan_digest"])
-        except (Stop,OSError,ValueError):
+        except (Stop,OSError,ValueError,sqlite3.Error):
             return {**p,"status":"FAILED","note":"Disposable restore drill failed; review locally"}
         return {**p,"status":result["status"],"results":result["results"],
                 "note":"Disposable isolated drill; no persistent mutation or financial replay"}
@@ -88,7 +89,8 @@ def execute(root,kit,kind,incident,target,expected,writer):
         writer(receipt,artifacts.encode(record),create=True)
         old=artifacts.digest(artifacts.encode(record))
         try:
-            result=staging.apply(root,kit,target,None,None,True,p["stage"]["plan_digest"],writer)
+            result=staging.apply(root,kit,target,None,None,True,p["stage"]["plan_digest"],writer,
+                                 pending_recovery=(receipt.name,old))
             record["status"]="ROLLED_BACK" if result["status"]=="ROLLED_BACK" else "FAILED"
         except (Stop,OSError,ValueError):
             record["status"]="FAILED"

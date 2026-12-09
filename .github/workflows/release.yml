@@ -1,9 +1,13 @@
 name: Publish versioned release
+# No automatic publication on VERSION pushes. The release hold must be
+# resolved in a separately reviewed change; dispatch never bypasses it.
 on:
-  push:
-    branches: [main]
-    paths: [VERSION]
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact reviewed main commit SHA
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -17,40 +21,16 @@ jobs:
     needs: validation
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # Release publication is deliberately disabled pending T360 hard gates.
+    # No write token is issued to this held workflow.
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Publish reviewed source release
-        shell: bash
+      - name: Fail closed on release hold
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
-          set -euo pipefail
-          version="$(tr -d '\r\n' < VERSION)"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          tag="v$version"
-          notes="docs/releases/$tag.md"
-          test -f "$notes"
-          # Never move or overwrite an existing tag or release.
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag already exists; no changes."
-            exit 0
-          fi
-          # For private repositories, use the authenticated API to distinguish missing refs.
-          if gh api "repos/$GH_REPO/git/ref/tags/$tag" > /tmp/rar-tag.json 2>/tmp/rar-tag-error; then
-            echo "Tag already exists; review manually."
-            exit 1
-          elif ! grep -q 'HTTP 404' /tmp/rar-tag-error; then
-            cat /tmp/rar-tag-error
-            exit 1
-          fi
-          # Attach a clean source bundle of exactly the reviewed commit.
-          asset="rar-ai-project-os-$tag.zip"
-          git archive --format=zip --prefix="rar-ai-project-os-$tag/" -o "$asset" "$GITHUB_SHA"
-          sha256sum "$asset" > "$asset.sha256"
-          gh release create "$tag" "$asset" "$asset.sha256" --target "$GITHUB_SHA" --title "RAR AI Project OS $tag" --notes-file "$notes" --latest
-          gh release view "$tag" --json tagName,url,isDraft,isPrerelease
+          python -m rar_os.services.release_candidate --release-gate "$EXPECTED_SHA"

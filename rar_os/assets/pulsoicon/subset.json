@@ -1,0 +1,1103 @@
+{
+  "schema": 1,
+  "provenance": {
+    "source_repo": "CityPulso/PulsoIcon-Package",
+    "pinned_commit": "b13f966ab49104e7be6d4392ec8f9c55cc6bc32d",
+    "upstream_version": "6.2.1",
+    "license": "ISC (with third-party Lucide ISC / Tabler MIT / Simple Icons CC0 notices)",
+    "license_file": "rar_os/assets/pulsoicon/LICENSE",
+    "license_blob_sha": "19c35a748caeda0ab5092ae08501e9ec008612a0",
+    "motion_runtime": "Zero-dependency Web Animations API (Element.animate) port of upstream packages/core/src/recipes.ts, frame.ts, and dom.ts; does not import npm motion package."
+  },
+  "semantic_map": {
+    "overview": "layout-dashboard",
+    "roadmap": "route",
+    "repository": "git-branch",
+    "security": "shield-check",
+    "security_alert": "shield-alert",
+    "milestone": "calendar",
+    "github": "brand-github",
+    "health": "activity",
+    "tasks": "list-todo",
+    "release": "package",
+    "portfolio": "layers",
+    "handover": "bot",
+    "testing": "circle-check",
+    "blocker": "triangle-alert",
+    "check": "check",
+    "theme_light": "sun",
+    "theme_dark": "moon",
+    "menu": "menu",
+    "close": "x",
+    "refresh": "refresh-cw"
+  },
+  "icons": {
+    "activity": {
+      "upstream_file": "packages/core/src/icons/activity.ts",
+      "blob_sha": "fd77033d9a3d1818cc657545ae5810d1ac2c4097",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
+          },
+          "motion": {
+            "r": "redraw",
+            "o": [
+              12,
+              12
+            ]
+          }
+        }
+      ]
+    },
+    "bot": {
+      "upstream_file": "packages/core/src/icons/bot.ts",
+      "blob_sha": "96f3559f5e73258c169e372ca0dedf0d415adb59",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 8V4H8"
+          },
+          "motion": {
+            "r": "swing",
+            "d": 0.05,
+            "a": 14,
+            "o": [
+              12,
+              8
+            ]
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "width": "16",
+            "height": "12",
+            "x": "4",
+            "y": "8",
+            "rx": "2"
+          },
+          "motion": {
+            "r": "wobble",
+            "a": 5,
+            "o": [
+              12,
+              14
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M2 14h2"
+          },
+          "motion": {
+            "r": "fade",
+            "d": 0.2,
+            "o": [
+              12,
+              14
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M20 14h2"
+          },
+          "motion": {
+            "r": "fade",
+            "d": 0.2,
+            "o": [
+              12,
+              14
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M15 13v2"
+          },
+          "motion": {
+            "r": "blink",
+            "d": 0.12,
+            "o": [
+              12,
+              14
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M9 13v2"
+          },
+          "motion": {
+            "r": "blink",
+            "d": 0.12,
+            "o": [
+              12,
+              14
+            ]
+          }
+        }
+      ]
+    },
+    "brand-github": {
+      "upstream_file": "packages/core/src/icons/brand-github.ts",
+      "blob_sha": "b84729a4544d7660d2decf8a18299e05fb6b6f79",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+          },
+          "motion": {
+            "r": "press",
+            "a": 0.04,
+            "o": [
+              12,
+              22
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M9 18c-4.51 2-5-2-7-2"
+          },
+          "motion": {
+            "r": "swing",
+            "d": 0.05,
+            "a": 18,
+            "o": [
+              9,
+              18
+            ]
+          }
+        }
+      ]
+    },
+    "calendar": {
+      "upstream_file": "packages/core/src/icons/calendar.ts",
+      "blob_sha": "ba3b25f4ceb8fd2476a8cc0a6cffc2730c87387b",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M8 2v3"
+          },
+          "motion": {
+            "r": "lift",
+            "o": [
+              8,
+              3.5
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M16 2v3"
+          },
+          "motion": {
+            "r": "lift",
+            "d": 0.08,
+            "o": [
+              16,
+              3.5
+            ]
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": "3",
+            "y": "3",
+            "width": "18",
+            "height": "18",
+            "rx": "2"
+          },
+          "motion": {
+            "r": "press",
+            "a": 0.05,
+            "o": [
+              12,
+              21
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M3 9h18"
+          },
+          "motion": {
+            "r": "redraw",
+            "d": 0.15,
+            "o": [
+              12,
+              9
+            ]
+          }
+        }
+      ]
+    },
+    "check": {
+      "upstream_file": "packages/core/src/icons/check.ts",
+      "blob_sha": "3803a2735e62874e5192f431c365adfe2c2cf042",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M20 6 9 17l-5-5"
+          },
+          "motion": {
+            "r": "draw",
+            "o": [
+              12,
+              11.5
+            ]
+          }
+        }
+      ]
+    },
+    "circle-check": {
+      "upstream_file": "packages/core/src/icons/circle-check.ts",
+      "blob_sha": "9011a0768a73f86bca1c377db7a3f39998c26c86",
+      "nodes": [
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "12",
+            "cy": "12",
+            "r": "10"
+          },
+          "motion": {
+            "r": "press",
+            "a": 0.05,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m16 9-5.5 5.5L8 12"
+          },
+          "motion": {
+            "r": "draw",
+            "d": 0.1,
+            "o": [
+              12,
+              11.75
+            ]
+          }
+        }
+      ]
+    },
+    "git-branch": {
+      "upstream_file": "packages/core/src/icons/git-branch.ts",
+      "blob_sha": "261ba46e73a84d7db3c2f444269c4830b0b9e60b",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M15 6a9 9 0 0 0-9 9V3"
+          },
+          "motion": {
+            "r": "draw",
+            "d": 0.08,
+            "o": [
+              10.5,
+              9
+            ]
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "18",
+            "cy": "6",
+            "r": "3"
+          },
+          "motion": {
+            "r": "pop",
+            "d": 0.25,
+            "o": [
+              18,
+              6
+            ]
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "6",
+            "cy": "18",
+            "r": "3"
+          },
+          "motion": {
+            "r": "pop",
+            "o": [
+              6,
+              18
+            ]
+          }
+        }
+      ]
+    },
+    "layers": {
+      "upstream_file": "packages/core/src/icons/layers.ts",
+      "blob_sha": "132798738dfa95e303f495ffe4b038fb9f5791cc",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+          },
+          "motion": {
+            "r": "float",
+            "a": 2,
+            "o": [
+              12.01,
+              7
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+          },
+          "motion": {
+            "r": "float",
+            "d": 0.08,
+            "a": 1,
+            "o": [
+              12,
+              14.499
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+          },
+          "motion": {
+            "r": "press",
+            "d": 0.16,
+            "a": 0.04,
+            "o": [
+              12,
+              19.499
+            ]
+          }
+        }
+      ]
+    },
+    "layout-dashboard": {
+      "upstream_file": "packages/core/src/icons/layout-dashboard.ts",
+      "blob_sha": "27a06bfeee1bd1eb0286961d86860886eabec31c",
+      "nodes": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "width": "7",
+            "height": "9",
+            "x": "3",
+            "y": "3",
+            "rx": "1"
+          },
+          "motion": {
+            "r": "grow",
+            "o": [
+              6.5,
+              3
+            ]
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "width": "7",
+            "height": "5",
+            "x": "14",
+            "y": "3",
+            "rx": "1"
+          },
+          "motion": {
+            "r": "growX",
+            "d": 0.06,
+            "o": [
+              14,
+              5.5
+            ]
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "width": "7",
+            "height": "9",
+            "x": "14",
+            "y": "12",
+            "rx": "1"
+          },
+          "motion": {
+            "r": "grow",
+            "d": 0.12,
+            "o": [
+              17.5,
+              21
+            ]
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "width": "7",
+            "height": "5",
+            "x": "3",
+            "y": "16",
+            "rx": "1"
+          },
+          "motion": {
+            "r": "growX",
+            "d": 0.18,
+            "o": [
+              3,
+              18.5
+            ]
+          }
+        }
+      ]
+    },
+    "list-todo": {
+      "upstream_file": "packages/core/src/icons/list-todo.ts",
+      "blob_sha": "90f86c6b3469978197639e517c1ed50a042d5987",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M13 5h8"
+          },
+          "motion": {
+            "r": "growX",
+            "d": 0.15,
+            "o": [
+              13,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M13 12h8"
+          },
+          "motion": {
+            "r": "growX",
+            "d": 0.2,
+            "o": [
+              13,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M13 19h8"
+          },
+          "motion": {
+            "r": "growX",
+            "d": 0.25,
+            "o": [
+              13,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m3 17 2 2 4-4"
+          },
+          "motion": {
+            "r": "draw",
+            "d": 0.1,
+            "o": [
+              6,
+              17
+            ]
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": "3",
+            "y": "4",
+            "width": "6",
+            "height": "6",
+            "rx": "1"
+          },
+          "motion": {
+            "r": "press",
+            "a": 0.1,
+            "o": [
+              6,
+              7
+            ]
+          }
+        }
+      ]
+    },
+    "menu": {
+      "upstream_file": "packages/core/src/icons/menu.ts",
+      "blob_sha": "7e0c3a59208b88896384adc3d6da4d3ff34e12c1",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 5h16"
+          },
+          "motion": {
+            "r": "growX",
+            "o": [
+              4,
+              5
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 12h16"
+          },
+          "motion": {
+            "r": "growX",
+            "d": 0.06,
+            "o": [
+              4,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M4 19h16"
+          },
+          "motion": {
+            "r": "growX",
+            "d": 0.12,
+            "o": [
+              4,
+              19
+            ]
+          }
+        }
+      ]
+    },
+    "moon": {
+      "upstream_file": "packages/core/src/icons/moon.ts",
+      "blob_sha": "35d53a3cfafa9c385498be724f5e4a84566cb4f2",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+          },
+          "motion": {
+            "r": "swing",
+            "a": 20,
+            "o": [
+              12,
+              12
+            ]
+          }
+        }
+      ]
+    },
+    "package": {
+      "upstream_file": "packages/core/src/icons/package.ts",
+      "blob_sha": "79a9ae8d3cc2f2633bba97be0ab15c80874d28d1",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"
+          },
+          "motion": {
+            "r": "jelly",
+            "a": 0.06,
+            "o": [
+              12,
+              22
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 22V12"
+          },
+          "motion": {
+            "r": "grow",
+            "d": 0.1,
+            "o": [
+              12,
+              22
+            ]
+          }
+        },
+        {
+          "tag": "polyline",
+          "attrs": {
+            "points": "3.29 7 12 12 20.71 7"
+          },
+          "motion": {
+            "r": "jelly",
+            "a": 0.06,
+            "o": [
+              12,
+              22
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m7.5 4.27 9 5.15"
+          },
+          "motion": {
+            "r": "fade",
+            "d": 0.05,
+            "o": [
+              12,
+              6.845
+            ]
+          }
+        }
+      ]
+    },
+    "refresh-cw": {
+      "upstream_file": "packages/core/src/icons/refresh-cw.ts",
+      "blob_sha": "b911c2eba9ca2ff675bf270904565a3b81283e66",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 360,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M21 3v5h-5"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 360,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 360,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M8 16H3v5"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 360,
+            "o": [
+              12,
+              12
+            ]
+          }
+        }
+      ]
+    },
+    "route": {
+      "upstream_file": "packages/core/src/icons/route.ts",
+      "blob_sha": "49fc751fb3cbcdec3d458415f96a4d04778b23f2",
+      "nodes": [
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "6",
+            "cy": "19",
+            "r": "3"
+          },
+          "motion": {
+            "r": "pop",
+            "o": [
+              6,
+              19
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"
+          },
+          "motion": {
+            "r": "draw",
+            "d": 0.08,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "18",
+            "cy": "5",
+            "r": "3"
+          },
+          "motion": {
+            "r": "pop",
+            "d": 0.3,
+            "o": [
+              18,
+              5
+            ]
+          }
+        }
+      ]
+    },
+    "shield-alert": {
+      "upstream_file": "packages/core/src/icons/shield-alert.ts",
+      "blob_sha": "7318a9ffd09207635c960c89faf95c1ba9c459c9",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+          },
+          "motion": {
+            "r": "shake",
+            "a": 1,
+            "o": [
+              12,
+              12.001
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 8v4"
+          },
+          "motion": {
+            "r": "grow",
+            "d": 0.1,
+            "o": [
+              12,
+              8
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 16h.01"
+          },
+          "motion": {
+            "r": "pop",
+            "d": 0.25,
+            "o": [
+              12.005,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    "shield-check": {
+      "upstream_file": "packages/core/src/icons/shield-check.ts",
+      "blob_sha": "37c9312af758a7db1faec64bfd09952ed6f0062d",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+          },
+          "motion": {
+            "r": "press",
+            "a": 0.05,
+            "o": [
+              12,
+              12.001
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m9 12 2 2 4-4"
+          },
+          "motion": {
+            "r": "draw",
+            "d": 0.1,
+            "o": [
+              12,
+              12
+            ]
+          }
+        }
+      ]
+    },
+    "sun": {
+      "upstream_file": "packages/core/src/icons/sun.ts",
+      "blob_sha": "e3c480ae01b4484dc03725d1d55d3a9d7955ca18",
+      "nodes": [
+        {
+          "tag": "circle",
+          "attrs": {
+            "cx": "12",
+            "cy": "12",
+            "r": "4"
+          },
+          "motion": {
+            "r": "pulse",
+            "a": 0.1,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 2v2"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 90,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 20v2"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 90,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m4.93 4.93 1.41 1.41"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 90,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m17.66 17.66 1.41 1.41"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 90,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M2 12h2"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 90,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M20 12h2"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 90,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m6.34 17.66-1.41 1.41"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 90,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m19.07 4.93-1.41 1.41"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 90,
+            "o": [
+              12,
+              12
+            ]
+          }
+        }
+      ]
+    },
+    "triangle-alert": {
+      "upstream_file": "packages/core/src/icons/triangle-alert.ts",
+      "blob_sha": "e00315a18d90ff6fe6e1734b56d0db2af4bb5a50",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+          },
+          "motion": {
+            "r": "shake",
+            "a": 1,
+            "o": [
+              11.99,
+              11.993
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 9v4"
+          },
+          "motion": {
+            "r": "grow",
+            "d": 0.1,
+            "o": [
+              12,
+              9
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M12 17h.01"
+          },
+          "motion": {
+            "r": "pop",
+            "d": 0.25,
+            "o": [
+              12.005,
+              17
+            ]
+          }
+        }
+      ]
+    },
+    "x": {
+      "upstream_file": "packages/core/src/icons/x.ts",
+      "blob_sha": "1ae35d4b52e28daabbfe0ea36aabc9964e8dfb27",
+      "nodes": [
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M18 6 6 18"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 90,
+            "o": [
+              12,
+              12
+            ]
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "m6 6 12 12"
+          },
+          "motion": {
+            "r": "spin",
+            "a": 90,
+            "o": [
+              12,
+              12
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# Vendored, hash-pinned third-party assets must stay byte-exact on every OS.
+# Without this, Windows checkouts with core.autocrlf rewrite LF to CRLF and the
+# pinned git blob SHA-256/SHA-1 provenance checks fail.
+rar_os/assets/** -text

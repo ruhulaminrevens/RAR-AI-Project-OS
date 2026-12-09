@@ -6,7 +6,6 @@ Marker has hashes only; never use journal contents as a write instruction.
 import hashlib
 import json
 import os
-from pathlib import Path
 from .paths import Stop, safe_path
 
 MARKER = ".rar-transaction.json"

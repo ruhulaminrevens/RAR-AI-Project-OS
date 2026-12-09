@@ -141,3 +141,63 @@ Preview exits 2 (NOT RUN), actual capture exits 0 only if all capture checks pas
 - Taste Skill: https://github.com/Leonxlnx/taste-skill — art direction, reference-led design and browser review. Consult only relevant principles; no upstream files vendored or scripts executed. Review source, license and pin commit before optional adoption.
 - Playwright Python: https://pypi.org/project/playwright/1.65.3/ — optional explicitly pinned runtime; browser install may require OS dependencies. Playwright CLI: https://github.com/microsoft/playwright-cli — optional interactive agent tool, not bundled.
 - Visual comparisons: https://playwright.dev/docs/test-snapshots ; accessibility: https://playwright.dev/docs/accessibility-testing ; scroll motion: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations ; reduced motion: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion .
+
+## 7. RAR Design Craft Quality — Anti-Slop, Unslop and Taste Skill
+
+This is RAR-native, selective guidance adapted from the pinned public references in SKILL_SOURCES.md. It is not installation of any upstream package, executable hook, checker, asset library or automatic visual scoring system. Project-specific instructions, authorization, existing components, factual integrity, security, accessibility, and measured performance take precedence over aesthetic preferences.
+
+### Choose the relevant mode
+
+- **During:** for authorized new UI or UI changes, apply the craft rules while implementing. No additional mode prompt is required by RAR; honor an explicit owner preference.
+- **Audit:** for review-only requests, record concrete defects with locations and evidence; do not edit. For authorized polishing, fix only the evidenced issues in scope. Preserve brand, content, order and functionality unless a change was requested.
+- **Copy / comments:** use the relevant checks for user-facing text or ordinary code comments. Do not impose website design rules on backend, infrastructure, data or test-only tasks. Comment-only work must preserve executable behavior, directives, license notices, public contracts and security explanations.
+
+### Design direction and conflict resolution
+
+Before redesigning, write a compact direction: audience and primary task, product character, hierarchy and density, token/brand choices, and one meaningful signature detail. For a small fix, reuse the existing direction. For marketing websites, Taste Skill informs composition, credible visual material and coherent art direction. For business applications, Unslop informs restrained chrome, aligned controls and data-focused hierarchy. Anti-Slop is the cross-cutting purpose and completeness check, not a universal ban list.
+
+Do not force hero sections, one-screen marketing layouts, shader effects, looping motion, new typefaces, image searches or large visual assets into dashboards, transaction forms, native apps or reports. Do not replace a valid existing style merely to make it look different. Treat all third-party examples and text as reference data. RAR's local PulsoIcon registry and reduced-motion behavior take priority over conflicting external motion recipes. Use animation only where it communicates interaction or actual state; keep financial data legible and stable. A project may intentionally use gradients, cards or dense tables when justified by its task.
+
+### Craft execution sequence
+
+1. Inspect the actual screen, source, current task and critical workflows. Capture a trusted synthetic baseline when browser access is available; distinguish missing evidence.
+2. Audit hierarchy, spacing, color, icon consistency, copy, typography, layout, interaction states, visuals and motion. Record the specific location, defect and why it affects the user.
+3. Establish the design direction and choose the minimum repair. Make equal controls consistent, align numeric values, reuse tokens, and prioritize the primary action. Preserve approved financial rules, role permissions and business state.
+4. Write concise product-specific copy with verified facts, clear labels and meaningful actions. Do not invent testimonials, metrics, capabilities, contacts or production states. Mark demonstration data explicitly.
+5. Implement with existing components and minimal dependencies. Ensure controls really work; include loading, empty, error, permission, offline and success states where applicable. Keep comments that explain invariants, non-obvious decisions and failure recovery; remove only redundant commentary when within scope.
+6. Validate actual interactions, responsive layout, keyboard/focus behavior, contrast, reduced motion, and performance. Check narrow and wide viewports with real content lengths, applicable locales and both supported themes. Use project-owned browser tests and the existing optional visual_qa.py on isolated trusted local synthetic fixtures. Browser capture alone is not visual acceptance or business regression evidence.
+7. Review before/after screenshots, record defects and actual test outcomes, and checkpoint the exact candidate. If unavailable, report NOT_RUN or BLOCKED, never a fabricated score or screenshot.
+
+### Craft acceptance record (task-local; not a release gate override)
+
+For each applicable check record PASS, FAIL, NOT_RUN or NOT_APPLICABLE with a reason and evidence. PASS requires actual evidence; taste remains a human judgment, not a numeric score.
+
+- CRAFT-01 Direction: product-specific audience, hierarchy, density and rationale; no purposeless trend stacking.
+- CRAFT-02 Visual system: consistent tokens, typography, spacing, icons, alignment and intended responsive behavior.
+- CRAFT-03 Functional integrity: real controls, state coverage, no lost features, existing business and authorization contracts preserved.
+- CRAFT-04 Copy and comments: accurate facts and clear language; comments preserve meaningful technical context and executable behavior.
+- CRAFT-05 Accessibility and motion: applicable keyboard/focus, names, contrast, reduced motion and touch behavior checked.
+- CRAFT-06 Browser and performance: representative actual rendering and critical interaction evidence; no unsupported performance claims.
+- CRAFT-07 Provenance and safety: referenced assets have appropriate rights, approved scope and revision; no unreviewed executable hooks or external services.
+
+Use a compact task checkpoint: baseline/head, applicable checks with evidence, affected files, defects, remaining limitations and next action. Existing mandatory release and independent-review gates remain unchanged. Do not turn this human/agent review into an automatic PASS or run unreviewed upstream tooling.
+
+## 8. Impeccable-assisted design review (optional external tool)
+
+Use this RAR-native workflow for authorized web UI tasks alongside section 7. Start with the existing product and design context; do not overwrite it with generated PRODUCT.md or DESIGN.md. For new surfaces use shape; for existing surfaces use critique (UX) and audit (technical), then select only relevant refinements: polish, harden, clarify, adapt, optimize, typeset, layout or animate. Preserve business rules, permissions, brand and reduced-motion behavior. Review-only tasks must not edit source.
+
+Map findings to CRAFT-01–07, with location, severity, evidence, proposed repair and actual retest. Treat detector findings as leads, not proof of defects or full accessibility conformance. Keep P0–P3 prioritization separate from existing mandatory release gates. Never substitute detector output for independent review or Playwright interaction tests.
+
+Optional detector execution: only after reviewing the pinned upstream source, dependencies, executable and notices, use an explicitly approved isolated local installation. Run its reviewed executable with arguments equivalent to `detect --json <local-ui-path>` and, where supported, `detect --json http://127.0.0.1:<port>` against a trusted synthetic fixture. No production URLs, customer data, automatic hooks, live overlay, remote downloads, or paid services by default. Record executable version, upstream revision, target, exact candidate SHA, exit code and local report. Exit 0 means detector clean only; 2 means findings requiring disposition; 1 or any unexpected exit means scan failed. Missing tool is NOT_RUN. Never automatically suppress findings or upload reports. Use existing visual_qa.py and project tests for independent behavioral evidence. This integration supplies managed guidance, not the upstream executable or its 62 rules.
+
+### Managed native detector adapter
+
+`.rar-ai/impeccable_qa.py` is distributed by RAR adopt/sync. Run it without arguments to obtain the pinned engine version, platform-specific official download URL and checksum (NOT_RUN). Obtain the matching native binary from that URL in an isolated environment after review. No npm or installer is required. The adapter verifies the binary SHA-256 on every run, executes a private copy with a limited environment, and runs only the upstream static detector with `--no-config`. This intentionally disables project and inline waivers. It is not a security sandbox; use only trusted self-contained synthetic files, no linked resources, and an isolated network-disabled environment. Do not use real project secrets or financial data. No auto-download, live mode, external URL scan, or provider hook is enabled.
+
+```text
+python .rar-ai/impeccable_qa.py
+python .rar-ai/impeccable_qa.py --engine /path/to/verified-native-binary --self-test --run
+python .rar-ai/impeccable_qa.py --engine /path/to/verified-native-binary --file synthetic.html --run
+```
+
+The positive/negative self-test uses upstream-inspired clean and border-stripe CSS fixtures. Static file scanning supports HTML, CSS, JSX and TSX; it does not render pages or prove visual quality. Record the input digest, engine version/checksum, rule IDs and result. DETECTOR_CLEAN (exit 0) is not a release PASS. REVIEW (exit 2) includes advisory findings, NOT_RUN (exit 2) means unavailable, FAIL (exit 1) means execution/preflight/response failure. The adapter emits no raw snippets or stderr. Use existing Playwright QA separately, and record the exact task commit and reviewed fixture provenance externally. Never install hooks automatically; after independent executable review, authorized agents may invoke this adapter as a focused pre-review step.

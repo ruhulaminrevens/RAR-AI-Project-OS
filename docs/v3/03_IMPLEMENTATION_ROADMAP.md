@@ -1,6 +1,6 @@
 # 03 · v3.0 Implementation Roadmap
 
-**Status:** implementation-ready backlog. All new tasks are PROPOSED / NOT RUN. Dates are not commitments. Release numbers are proposed milestones, not existing versions. Avoid release bumps for minor tasks; publish milestones only when explicitly approved.
+**Status:** historical implementation roadmap; Phase 0–5 scoped changes merged, T360 release gate blocked. See [current acceptance](T360_FINAL_ACCEPTANCE.md) for actual evidence and unresolved items. Dates are not commitments. Release numbers are proposed milestones, not existing versions. Avoid release bumps for minor tasks; publish milestones only when explicitly approved.
 
 ## 1. Milestone sequence
 

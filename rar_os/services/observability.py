@@ -1,10 +1,8 @@
 """Point-in-time local probes. No scheduler, telemetry upload, or live SLA claim."""
 from datetime import datetime, timezone
 import json
-import re
 import socket
 import time
-from pathlib import Path
 from ..core import evidence, journal
 from ..core.git import state
 from ..core.paths import Stop, safe_path, linked

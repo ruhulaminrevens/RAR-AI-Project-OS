@@ -3,15 +3,16 @@
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
   <p>
-    <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0-5eead4?style=flat-square">
+    <img alt="Version 3.0.0" src="https://img.shields.io/badge/version-3.0.0-5eead4?style=flat-square">
     <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-818cf8?style=flat-square">
     <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-34d399?style=flat-square">
     <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square">
     <img alt="Validation workflow" src="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions/workflows/validate.yml/badge.svg">
   </p>
-  <p><strong>v2.4.0 — UI Engineering + Visual QA</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><strong>v3.0.0 — Engineering Command Center, Roadmap & Design Craft</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system। সাথে আছে একটি dependency-free CLI, যা project-এর health দেখায়, secret খোঁজে, task-এর history রাখে এবং যেকোনো AI-এর জন্য ready prompt বানায়।</p>
   <p>
+    <a href="#agent-workflow">🤖 Agent Workflow & Prompts</a> ·
     <a href="#quick-start">⚡ Quick Start</a> ·
     <a href="#সহজ-ব্যবহার-নির্দেশিকা">🚀 বাংলা Start Guide</a> ·
     <a href="#cli">🖥️ CLI Commands</a> ·
@@ -49,12 +50,11 @@
   </tr>
 </table>
 
-> [!IMPORTANT]
-
 ## 📑 সূচিপত্র
 
 | অংশ | কী পাবেন | কার জন্য |
 |---|---|---|
+| [🤖 Agent Workflow & Prompts](#agent-workflow) | দুই repository, one-time setup, adopt/sync, daily task prompts | Owner ও coding agent |
 | [⚡ Quick Start](#quick-start) | ৫ মিনিটে install, version check ও প্রথম `doctor` | সবাই |
 | [✨ v2.0.0-তে নতুন কী](#whats-new) | Mission Control feature-এর সারাংশ | সবাই |
 | [🧭 Engineering Framework](#engineering-framework) | সব project-এর জন্য একটি central engineering standard (v2.1.0) | সবাই ও AI agent |
@@ -67,7 +67,194 @@
 > [!IMPORTANT]
 > **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
-> **v3.0 engineering roadmap (proposed):** [Master Blueprint, Repository Gap Analysis, Master Architecture and Implementation Roadmap](docs/v3/README.md). This is the next implementation plan, not a released v3.0 feature set.
+> **Release status:** v3.0.0 is the current stable release (2026-12-09), released by owner authorization after 13/13 cross-platform CI (Windows, macOS, Linux × Python 3.11–3.13, plus browser, PHP, SAST and candidate lanes). Independent human review was waived by the owner and is recorded in the release gate. Python/Node scratch-to-stage is out of scope for 3.0 (static staging only). See [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), and [upgrade guide](docs/v3/MIGRATION_GUIDE.md).
+
+### Engineering workflow (v3.0)
+
+| Goal | Command (after `python rar.py --root PROJECT`) |
+|---|---|
+| Discover workspace | `discover` |
+| New project | `scaffold --profile python --target EMPTY_DIR` |
+| Existing project | `adopt --profile python`, review, then `--apply` |
+| Optional manifest upgrade | `migrate`, review digest, then `--apply --digest DIGEST` |
+| Route / transfer work | `route --task "fix UI" --profile static-web`, `packet --ai claude --task "fix UI" --profile static-web` |
+| Test and review | `quality --profile static-web`, `security`, optional `security-audit` |
+| Local packaging / staging | `build-artifact`, `release-plan`, `stage-init`, `stage`, `stage-rollback` |
+| Recovery and health | `observe`, `recover`, `command-center` (`--include-portfolio`, `--github-repo`) |
+| Opt-in roadmap & lifecycle | `roadmap init/validate/show/views`, `progress`, `github-evidence`, `lifecycle` |
+| Windows offline acceptance | `scripts\run_windows_acceptance.cmd` (`scripts/windows_acceptance.ps1`) |
+
+All new write actions require their documented preview and explicit apply; native checks run only trusted reviewed code. No automatic external provider, production deployment or financial replay. Context filtering is heuristic, not DLP. Local claims are not distributed. Unified Command Center embeds a pinned local PulsoIcon subset (`CityPulso/PulsoIcon-Package@b13f966ab491`, ISC + third-party notices in `rar_os/assets/pulsoicon/LICENSE`) with zero-dependency WAAPI motion and reduced-motion support. [Operations guides](docs/v3/README.md) document supported scope and examples.
+
+
+<a id="agent-workflow"></a>
+## Agent Workflow — Existing & Future Projects
+
+**একবার setup করুন, তারপর সাধারণ ভাষায় কাজ দিন।** এই guide Google Antigravity, Gemini, Claude, Codex, ChatGPT এবং repository access-সহ অন্যান্য coding agent-এর জন্য। Central framework ও actual application repository আলাদা থাকবে।
+
+| Repository | দায়িত্ব | কখন নির্দেশ দেবেন |
+|---|---|---|
+| [RAR AI PROJECT OS](https://github.com/ruhulaminrevens/RAR-AI-Project-OS) | Central skills, protocols, templates, CLI, engineering standards | প্রথমবার distribution policy; পরে framework upgrade হলে |
+| Working Project repository | Actual implementation, bugs, tests, roadmap, project state ও release | প্রথমবার adoption; পরে প্রতিটি নির্দিষ্ট development task |
+| Previously adopted project | Reviewed managed template synchronization | Compatible approved framework update হলে |
+
+~~~~mermaid
+flowchart TD
+    A["Central RAR OS<br/>Approved revision"] --> B["Coding agent<br/>Read + verify + preview"]
+    B --> C{"Already adopted?"}
+    C -->|Yes| D["Review managed sync"]
+    C -->|No| E["Review adoption"]
+    D --> F["Working project task branch"]
+    E --> F
+    F --> G["Implement + test + review"]
+    G --> H["Checkpoint + authorized PR"]
+~~~~
+
+### 1. Stable vs. development candidate
+
+Status snapshot, 2026-12-09. Always verify current GitHub release, PR state and exact revision before adoption; this table is not a release authorization.
+
+| Baseline | Status | Usage |
+|---|---|---|
+| [v3.0.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.0.0) | Published stable | Default for existing and new projects |
+| [v2.4.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v2.4.0) | Previous stable | Rollback target; see [migration guide](docs/v3/MIGRATION_GUIDE.md) |
+
+v2.4.0 included the central framework, 13 original specialist roles, 20 engineering domains, task/context continuity, design guidance and optional local Playwright capture. v3.0.0 adds roadmap DAG, unified engineering command center, pinned PulsoIcon WAAPI subset, manual Multi-AI resource recommendations, CRAFT-01–07 guidance adapted from Taste Skill / Anti-Slop / Unslop, and an optional pinned Impeccable detector adapter. Optional tools are never installed or executed automatically by sync; the Impeccable binary runs only with explicit `--run` after checksum verification.
+
+Read [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [Capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), [Migration guide](docs/v3/MIGRATION_GUIDE.md) and [Issue #19](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/issues/19) for release evidence and limitations.
+
+### 2. Central RAR OS agent — one-time distribution prompt
+
+RAR OS-এর নিজের agent conversation-এ নিচের prompt দিন। প্রতিবার application task-এর জন্য central repository পরিবর্তন করতে হবে না।
+
+~~~~text
+# RAR AI PROJECT OS — Central Framework Distribution
+
+Maintain RAR AI PROJECT OS as the authoritative reusable engineering framework for all my existing and future software projects.
+
+Keep approved framework updates safely distributable through adopt and sync. Maintain stable/candidate compatibility, exact revision information, migration guidance, original specialist roles, engineering standards, security, QA, performance, project continuity and handover.
+
+Maintain relevant roadmap, command center, Multi-AI resource, Taste Skill, Anti-Slop, Unslop, PulsoIcon, Playwright and Impeccable capabilities according to their actual release and acceptance status.
+
+Preserve project-specific instructions and local edits. Do not automatically propagate unverified candidate features into production projects. Do not install unreviewed external scripts, binaries or hooks.
+
+Zero additional cost. No unauthorized main merge, production deployment, permission expansion or release gate bypass.
+
+Use GitHub as the authoritative checkpoint. Record verified changes, tests, blockers, compatibility and next safe action. Do not claim unreleased features are stable.
+~~~~
+
+### 3. Working project agent — universal adoption and implementation prompt
+
+প্রতিটি existing project-এর নিজের agent conversation-এ একবার দিন। শুধু WORKING PROJECT REPOSITORY-তে নিজের GitHub URL বসান। Example: `https://github.com/YOUR-USER/your-project`.
+
+~~~~text
+# RAR AI PROJECT OS — Existing Project Adoption & Engineering Execution
+
+CENTRAL FRAMEWORK: https://github.com/ruhulaminrevens/RAR-AI-Project-OS
+WORKING PROJECT REPOSITORY: [INSERT WORKING PROJECT GITHUB URL]
+
+Act as my Principal Software Engineer. Continue the existing project; do not rebuild it.
+
+1. Verify baseline
+Inspect the actual repository, branch, HEAD, pending PRs, architecture and working state. Read AGENTS.md, GEMINI.md, CLAUDE.md and relevant .rar-ai instructions. Check whether RAR OS has already been adopted.
+
+2. Adopt or synchronize
+Obtain authorized read access to the central framework. Verify and pin the latest approved compatible stable revision. Use stable by default; never treat a draft PR as a published release. If already adopted, preview managed sync; otherwise preview adoption using the correct profile/risk. Apply only on a clean isolated task branch after reviewing conflicts and authorization. Preserve existing instructions, project.json, tasks, decisions, checkpoints, business rules and configurations. Do not overwrite local edits. Candidate pilots require explicit approval, a pinned commit, isolated fixtures and separate acceptance.
+
+3. Select relevant engineering capabilities
+Apply the existing RAR roles and Engineering Framework selectively: architecture, debugging, UI/UX, design craft (Taste Skill, Anti-Slop, Unslop, Impeccable), PulsoIcon, Playwright, performance, security, accessibility, regression, roadmap, AI resource guidance and handover where the selected revision actually supports them. Do not force web tools into backend, Excel or native-only work. Do not automatically install optional tools or external hooks. Record unavailable capabilities as NOT_RUN or NOT_APPLICABLE.
+
+4. Implement and validate
+Prioritize actual defects and requested features. Preserve working behavior, architecture, brand, business integrity and compatibility. Make the smallest safe change; run relevant trusted tests, review actual results, check functional and visual regression. Use synthetic isolated data for testing. Do not fabricate PASS, production readiness or agent execution.
+
+5. Optimize resources and security
+Use focused reads, checkpoints, relevant roles and appropriate model effort. Do not repeat completed work without regression risk. Zero additional cost; no unauthorized production writes, database migrations, deployment, secret disclosure, permission expansion, destructive operations, unreviewed direct main changes or unnecessary version bump. Preserve all mandatory gates.
+
+6. Complete and hand over
+Record exact framework revision, working repo/branch/HEAD, task ID, changed files, test evidence, limitations, blockers, PR status and next safe action. Persist only authorized commits/pushes and verify remote state. Continue autonomously within scope; stop writes for real blockers or required approval.
+
+Start by verifying the current baseline and existing RAR OS adoption. Carry out authorized implementation, not a planning-only response.
+~~~~
+
+### 4. Safe adopt / sync — agent execution reference
+
+Central kit ও working checkout আলাদা folder-এ রাখুন; agent যেন verified stable tag/commit ব্যবহার করে। নিচে v3.0.0 উদাহরণ; existing checkout dirty হলে থামুন, reset/clean করবেন না। Commands চালানোর আগে working repo-এর clean named task branch, correct identity ও approved scope নিশ্চিত করুন।
+
+~~~~powershell
+# From a clean central kit checkout, select the approved revision.
+git fetch origin --tags
+git switch --detach v3.0.0
+git rev-parse HEAD
+python rar.py --version
+
+# Inspect the working project.
+python rar.py --root "C:/Projects/PROJECT" doctor
+
+# First adoption only: preview, then approved apply.
+# Replace static-web with the actual project profile.
+python rar.py --root "C:/Projects/PROJECT" adopt --profile static-web
+python rar.py --root "C:/Projects/PROJECT" adopt --profile static-web --apply
+
+# OR existing adopted project: preview, then approved apply.
+python rar.py --root "C:/Projects/PROJECT" sync --preview
+python rar.py --root "C:/Projects/PROJECT" sync --apply
+
+# Review changes and preview relevant trusted checks before running.
+python rar.py --root "C:/Projects/PROJECT" validate
+python rar.py --root "C:/Projects/PROJECT" validate --run
+python rar.py --root "C:/Projects/PROJECT" scan
+~~~~
+
+Use `--risk high` or `--risk critical` for first adoption when project risk requires it. Preserve the existing project risk on sync. Inspect the actual CLI help for the pinned revision; do not run all alternatives. On conflict or unsafe path, stop writes and review. For manual setup details see [Existing Project guide](#সহজ-২). A managed sync is not application code modernization; the working agent must perform and validate that separately.
+
+### 5. Daily task prompt — after adoption
+
+~~~~text
+Follow the adopted RAR AI PROJECT OS framework.
+Continue from the latest verified project baseline.
+
+Task:
+[WRITE MY CURRENT REQUIREMENT HERE]
+
+Apply relevant engineering and design skills. Preserve existing features and business rules. Implement the smallest safe change, run actual relevant tests and update the GitHub project checkpoint. Record exact revisions, evidence and remaining blockers.
+
+Zero additional cost. No unauthorized deployment or release.
+~~~~
+
+পরবর্তী chat বা device-এ শুধু **Continue** বললেই চলবে যদি repo, task ও verified checkpoint ইতিমধ্যে identified থাকে। নতুন context-এ [Handover / Continue prompts](#সহজ-৬) ব্যবহার করুন।
+
+### 6. কোন কাজের জন্য কোন capability?
+
+| আপনার নির্দেশ | Applicable role / workflow |
+|---|---|
+| UI professional ও modern করুন | UI/UX Designer; approved design references; CRAFT and Impeccable guidance when available |
+| Animated icons ও smooth transitions | Project-specific motion; candidate PulsoIcon; reduced motion and interaction tests |
+| App slow / 50–60 concurrent users | Speed Engineer, measured baseline, isolated load testing; no unsupported capacity claim |
+| Bug fix বা feature implementation | Tech Lead, Architect as needed, QA Engineer, targeted regression |
+| Security / finance / database | Security Engineer, scoped permissions, reconciliation, backups, reviewed migration/rollback |
+| Mobile UI ও responsive fixes | UI/UX, native tests or optional Playwright where appropriate |
+| Project status / release readiness | Health, tasks, report; candidate roadmap/command center where available |
+| AI quota / context optimization | Usage protocol; candidate manual resource recommendations, not provider telemetry |
+| New chat / new AI | Checkpoint, context packet and handover on the approved revision |
+
+For Impeccable (draft PR #30), use [Design Guide section 8](template/.rar-ai/DESIGN_GUIDE.md) and the optional managed [detector adapter](template/.rar-ai/impeccable_qa.py) only after pin, executable review and authorization. No native engine or automatic hook is bundled. Missing binary or unexecuted test is not PASS. Use Playwright separately for actual rendering and behavior.
+
+### 7. Recommended agent workspace organization
+
+| Workspace / agent | Repository responsibility |
+|---|---|
+| RAR AI PROJECT OS | Central framework maintenance |
+| Finance app (example) | Finance, Supabase, Tally and PWA |
+| E-commerce platform (example) | Separate Shop, Seller and CMS repositories as applicable |
+| WooCommerce store (example) | Storefront and plugins |
+| PHP website (example) | PHP website |
+| Desktop/Android app (example) | Desktop and Android projects |
+
+Each working agent needs authorized access to its own application repo and read access to the pinned framework if synchronization is needed. Use least privilege; if the provider cannot enforce per-repository read/write separation, keep central writes out of the working task. Do not grant all-repository access merely for adoption. The central kit is not a live multi-agent dispatch service. No automatic propagation, production deploy, quota changes or external tool execution.
+
+**Owner's normal workflow:** select the working project → paste the adoption prompt once → give normal development tasks → validate and checkpoint → authorize merge/deployment separately. Keep the central framework revision distinct from the application version.
+
+---
 
 <a id="quick-start"></a>
 ## ⚡ Quick Start
@@ -80,7 +267,7 @@
 git clone https://github.com/ruhulaminrevens/RAR-AI-Project-OS.git C:/AI/RAR-AI-Project-OS
 cd C:/AI/RAR-AI-Project-OS
 git pull --ff-only origin main
-python rar.py --version        # RAR AI Project OS 2.4.0
+python rar.py --version        # RAR AI Project OS 3.0.0
 ```
 
 **UI Engineering (v2.4.0):** Design taste, interaction/page grammar and optional Playwright local visual evidence are integrated into the existing 13 roles and 20 domains. See [Design Guide §6](template/.rar-ai/DESIGN_GUIDE.md#6-ui-engineering-pipeline--design-taste-interaction-and-visual-evidence) and [release notes](docs/releases/v2.4.0.md). Core Python CLI remains dependency-free; browser tooling is explicitly opt-in. For existing projects, preview managed sync on a clean task branch before applying.
@@ -241,7 +428,7 @@ flowchart LR
 <a id="সহজ-২"></a>
 ## ২. আগে থেকে GitHub-এ থাকা Existing Project-এ setup করবেন যেভাবে
 
-উদাহরণ: আপনার NABIAD app, WordPress plugin, PHP project বা Flutter app-এর GitHub repository আগে থেকেই আছে।
+উদাহরণ: আপনার web app, WordPress plugin, PHP project বা Flutter app-এর GitHub repository আগে থেকেই আছে।
 
 ### এই কাজটি একবারই করতে হবে
 
@@ -888,7 +1075,7 @@ Quick links: [Working protocol](template/.rar-ai/PROTOCOL.md) · [Universal prom
 ### Prerequisites
 
 - Git, Python 3.11+ (3.11–3.13 tested) for the hybrid CLI, authenticated GitHub access; GitHub CLI optional.
-- Central repo private; each AI must have authorized access separately. GitHub URL alone grants no access.
+- If the central repo is private, each AI must have authorized access separately; a GitHub URL alone grants no access. If it is public, agents can read it, but write access still needs explicit authorization.
 - Keep central kit in a separate local folder; never run installer on a production server, production directory, or unrelated repo.
 - Existing projects: preserve project-specific instructions, build tools, release rules, migrations and uncommitted work.
 
@@ -1214,6 +1401,18 @@ python rar.py --root "C:/Projects/PROJECT" doctor
 
 **Can `scan` find every secret?** No. It is pattern-based, reads tracked files under 1 MB and does not inspect Git history. Treat a clean scan as "nothing obvious", not "safe".
 
+## Multi-AI resource intelligence (v3.0)
+
+v3.0 adds manual quota observations, role/category
+model preferences, shared-pool-aware recommendations, conservative context
+budgets, read-only review/high-resource suggestions, roadmap readiness and local
+usage receipts. It requires no API key or paid service. Existing v2.4.0
+functionality is unchanged.
+
+See [Multi-AI resource guide](docs/v3/MULTI_AI_RESOURCE_ENGINE.md) and
+[focused acceptance evidence and limitations](docs/v3/MULTI_AI_DRAFT_ACCEPTANCE.md).
+Provider execution is never automatic; recommendations are advisory.
+
 <a id="versions"></a>
 ## C10. Version history
 
@@ -1227,12 +1426,12 @@ python rar.py --root "C:/Projects/PROJECT" doctor
 | [v2.0.0 — Mission Control](docs/releases/v2.0.0.md) | 2026-11-30 | Health score, secret scan, task timeline, AI prompts, skill catalog, HTML report, redesigned Command Center, terminal UI, macOS + Python 3.13 CI, release zip + checksum |
 | [v1.0.0 — Hybrid Engineering Platform](docs/releases/v1.0.0.md) | 2026-11-28 | First formal version: adopt, sync, task contracts, context, checkpoint, validation evidence, release preview, portfolio, CI and release workflow |
 
-New releases are published automatically when `VERSION` changes on `main`; see [CHANGELOG.md](CHANGELOG.md).
+The candidate release workflow is explicitly held; changing `VERSION` on `main` does not publish a release. Publication requires closure of the mandatory acceptance gates and a separately reviewed release-policy change. See [release gate](docs/v3/RELEASE_GATE.json) and [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 <div align="center">
 
-Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Private central infrastructure · RAR AI Project OS v2.4.0
+Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Licensed under [MIT](LICENSE) · RAR AI Project OS v3.0.0
 
 </div>

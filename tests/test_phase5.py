@@ -130,6 +130,11 @@ class Reliability(unittest.TestCase):
         self.assertEqual(staging.observed(self.stage)[1]["active"],two)
         with self.assertRaises(Stop):
             recovery.plan(self.root,rar.KIT,"stage-rollback","I3",self.stage)
+        # Existing legacy command must not bypass failed incident receipt.
+        legacy,_=staging.plan(self.root,rar.KIT,self.stage,None,None,True)
+        with self.assertRaises(Stop):
+            staging.apply(self.root,rar.KIT,self.stage,None,None,True,legacy["plan_digest"],rar.atomic)
+        self.assertEqual(staging.observed(self.stage)[1]["active"],two)
     def test_finance_block_and_real_restore_drill(self):
         p=recovery.plan(self.root,rar.KIT,"financial-ambiguous","F1")
         self.assertEqual(p["status"],"BLOCKED")
