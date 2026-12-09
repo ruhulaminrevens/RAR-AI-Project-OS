@@ -3,7 +3,7 @@
 - **Status:** Accepted (Design & Isolated Development Baseline; T360 release hold preserved)
 - **Date:** 2026-12-05
 - **Reviewed Baseline:** `main` `a770044f509446caac4138ea7fa8321ae51c7b82` + stacked T360 candidate `49d8afe40e8e9f7e143d931a0e17c30a86379b32` + SAST path fix `76ce61ab658960aa5f50d4026230c9b83747d0a6`
-- **Reference Design:** `docs/roadmap/ENGINEERING_COMMAND_CENTER_PLAN.md` (PR #20)
+- **Reference Design:** `docs/roadmap/ENGINEERING_COMMAND_CENTER_PLAN.md` (PR #20; archived design record)
 
 ## Context
 
