@@ -80,3 +80,7 @@ Map acceptance criteria to tests; run available lint, unit, integration and smok
 ## Design craft routing (selective, not a new role)
 
 For relevant UI, copy, or code-comment tasks, apply DESIGN_GUIDE.md section 7 (RAR Design Craft Quality). UI Designer and UX Designer own direction and scoped polish; Copywriter owns factual, product-specific text; Tech Lead owns comment-only scope preservation; QA Engineer verifies applicable CRAFT-01 through CRAFT-07 evidence. Use Speed Engineer when motion or rendering cost changes. Existing project rules and acceptance gates take precedence. No third-party scripts or automatic approvals.
+
+## Impeccable-assisted review routing
+
+For relevant web UI tasks, UI Designer and UX Designer apply DESIGN_GUIDE.md section 8 to scope critique and design refinement; QA Engineer records detector evidence and actual browser checks; Speed Engineer reviews measured rendering costs; Security Engineer reviews any optional external executable before use. Do not require the external tool for backend or native-only tasks. Missing detector evidence is NOT_RUN, never PASS. Preserve section 7 and existing release gates.
