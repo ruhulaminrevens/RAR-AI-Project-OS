@@ -21,8 +21,14 @@ class FinalGates(unittest.TestCase):
         self.assertNotIn("gh release create",w)
         self.assertIn("--release-gate",w)
         hold=json.loads((ROOT/"docs/v3/RELEASE_GATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(hold["status"],"BLOCKED")
-        self.assertFalse(hold["release_authorized"])
+        # Either still held, or released by an explicit, recorded owner decision.
+        if hold["status"]=="BLOCKED":
+            self.assertFalse(hold["release_authorized"])
+        else:
+            self.assertEqual(hold["status"],"RELEASED")
+            self.assertTrue(hold["authorization"]["by"])
+            self.assertEqual(hold["target"],(ROOT/"VERSION").read_text(encoding="utf-8").strip())
+            self.assertTrue(all(v for v in hold["gates"].values()))
         from unittest.mock import patch
         with patch.object(release_candidate,"git",return_value=b"a"*40):
             with self.assertRaises(ValueError):

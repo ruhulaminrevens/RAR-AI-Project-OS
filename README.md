@@ -3,13 +3,13 @@
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
   <p>
-    <img alt="Version 2.4.0" src="https://img.shields.io/badge/version-2.4.0-5eead4?style=flat-square">
+    <img alt="Version 3.0.0" src="https://img.shields.io/badge/version-3.0.0-5eead4?style=flat-square">
     <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-818cf8?style=flat-square">
     <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-34d399?style=flat-square">
     <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square">
     <img alt="Validation workflow" src="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions/workflows/validate.yml/badge.svg">
   </p>
-  <p><strong>v2.4.0 — UI Engineering + Visual QA</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><strong>v3.0.0 — Engineering Command Center, Roadmap & Design Craft</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system। সাথে আছে একটি dependency-free CLI, যা project-এর health দেখায়, secret খোঁজে, task-এর history রাখে এবং যেকোনো AI-এর জন্য ready prompt বানায়।</p>
   <p>
     <a href="#agent-workflow">🤖 Agent Workflow & Prompts</a> ·
@@ -67,9 +67,9 @@
 > [!IMPORTANT]
 > **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
-> **Development branch status:** Phase 0–5 scoped implementation is integrated in the candidate chain, not released on main. Stable published release remains v2.4.0. T360 is a release acceptance review, not a released v3.0. Publication is held pending mandatory gates. See [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), and [upgrade guide](docs/v3/MIGRATION_GUIDE.md).
+> **Release status:** v3.0.0 is the current stable release (2026-12-09), released by owner authorization after 13/13 cross-platform CI (Windows, macOS, Linux × Python 3.11–3.13, plus browser, PHP, SAST and candidate lanes). Independent human review was waived by the owner and is recorded in the release gate. Python/Node scratch-to-stage is out of scope for 3.0 (static staging only). See [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), and [upgrade guide](docs/v3/MIGRATION_GUIDE.md).
 
-### Development workflow (unreleased)
+### Engineering workflow (v3.0)
 
 | Goal | Command (after `python rar.py --root PROJECT`) |
 |---|---|
@@ -116,13 +116,12 @@ Status snapshot, 2026-12-09. Always verify current GitHub release, PR state and 
 
 | Baseline | Status | Usage |
 |---|---|---|
-| [v2.4.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v2.4.0) | Published stable | Default for existing projects |
-| [PR #29](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/pull/29), `db2e6d1d33861a4c5713851ab974df3157a916df` | Frozen v3.0 candidate, not released | Isolated acceptance or explicitly authorized pilot only |
-| [PR #30](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/pull/30) | Draft Impeccable enhancement | Separate experimental branch; native detector and full acceptance pending |
+| [v3.0.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.0.0) | Published stable | Default for existing and new projects |
+| [v2.4.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v2.4.0) | Previous stable | Rollback target; see [migration guide](docs/v3/MIGRATION_GUIDE.md) |
 
-Stable v2.4.0 includes the central framework, 13 original specialist roles, 20 engineering domains, task/context continuity, design guidance and optional local Playwright capture. Candidate-only features include roadmap DAG, unified engineering command center, pinned PulsoIcon WAAPI subset, manual Multi-AI resource recommendations, CRAFT-01–07 guidance adapted from Taste Skill / Anti-Slop / Unslop, and (PR #30 only) optional pinned Impeccable detector adapter. These are not automatically installed or executed by a stable project sync. Native binary support does not imply platform acceptance.
+v2.4.0 included the central framework, 13 original specialist roles, 20 engineering domains, task/context continuity, design guidance and optional local Playwright capture. v3.0.0 adds roadmap DAG, unified engineering command center, pinned PulsoIcon WAAPI subset, manual Multi-AI resource recommendations, CRAFT-01–07 guidance adapted from Taste Skill / Anti-Slop / Unslop, and an optional pinned Impeccable detector adapter. Optional tools are never installed or executed automatically by sync; the Impeccable binary runs only with explicit `--run` after checksum verification.
 
-Read [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [Capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), [Migration guide](docs/v3/MIGRATION_GUIDE.md) and [Issue #19](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/issues/19) for candidate evidence and limitations. Do not bypass native Windows/macOS, independent human review or release authorization gates.
+Read [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [Capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), [Migration guide](docs/v3/MIGRATION_GUIDE.md) and [Issue #19](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/issues/19) for release evidence and limitations.
 
 ### 2. Central RAR OS agent — one-time distribution prompt
 
@@ -179,12 +178,12 @@ Start by verifying the current baseline and existing RAR OS adoption. Carry out 
 
 ### 4. Safe adopt / sync — agent execution reference
 
-Central kit ও working checkout আলাদা folder-এ রাখুন; agent যেন verified stable tag/commit ব্যবহার করে। নিচে v2.4.0 উদাহরণ; existing checkout dirty হলে থামুন, reset/clean করবেন না। Commands চালানোর আগে working repo-এর clean named task branch, correct identity ও approved scope নিশ্চিত করুন।
+Central kit ও working checkout আলাদা folder-এ রাখুন; agent যেন verified stable tag/commit ব্যবহার করে। নিচে v3.0.0 উদাহরণ; existing checkout dirty হলে থামুন, reset/clean করবেন না। Commands চালানোর আগে working repo-এর clean named task branch, correct identity ও approved scope নিশ্চিত করুন।
 
 ~~~~powershell
 # From a clean central kit checkout, select the approved revision.
 git fetch origin --tags
-git switch --detach v2.4.0
+git switch --detach v3.0.0
 git rev-parse HEAD
 python rar.py --version
 
@@ -268,7 +267,7 @@ Each working agent needs authorized access to its own application repo and read 
 git clone https://github.com/ruhulaminrevens/RAR-AI-Project-OS.git C:/AI/RAR-AI-Project-OS
 cd C:/AI/RAR-AI-Project-OS
 git pull --ff-only origin main
-python rar.py --version        # RAR AI Project OS 2.4.0
+python rar.py --version        # RAR AI Project OS 3.0.0
 ```
 
 **UI Engineering (v2.4.0):** Design taste, interaction/page grammar and optional Playwright local visual evidence are integrated into the existing 13 roles and 20 domains. See [Design Guide §6](template/.rar-ai/DESIGN_GUIDE.md#6-ui-engineering-pipeline--design-taste-interaction-and-visual-evidence) and [release notes](docs/releases/v2.4.0.md). Core Python CLI remains dependency-free; browser tooling is explicitly opt-in. For existing projects, preview managed sync on a clean task branch before applying.
@@ -1402,17 +1401,17 @@ python rar.py --root "C:/Projects/PROJECT" doctor
 
 **Can `scan` find every secret?** No. It is pattern-based, reads tracked files under 1 MB and does not inspect Git history. Treat a clean scan as "nothing obvious", not "safe".
 
-## Draft engineering preview: Multi-AI resource intelligence (PR #27)
+## Multi-AI resource intelligence (v3.0)
 
-The isolated development draft adds manual quota observations, role/category
+v3.0 adds manual quota observations, role/category
 model preferences, shared-pool-aware recommendations, conservative context
 budgets, read-only review/high-resource suggestions, roadmap readiness and local
-usage receipts. It requires no API key or paid service. Existing released
-v2.4.0 functionality is unchanged; these draft capabilities are **not released**.
+usage receipts. It requires no API key or paid service. Existing v2.4.0
+functionality is unchanged.
 
 See [Multi-AI resource guide](docs/v3/MULTI_AI_RESOURCE_ENGINE.md) and
 [focused acceptance evidence and limitations](docs/v3/MULTI_AI_DRAFT_ACCEPTANCE.md).
-All provider execution, release and independent human approval gates remain held.
+Provider execution is never automatic; recommendations are advisory.
 
 <a id="versions"></a>
 ## C10. Version history
@@ -1433,6 +1432,6 @@ The candidate release workflow is explicitly held; changing `VERSION` on `main` 
 
 <div align="center">
 
-Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Licensed under [MIT](LICENSE) · RAR AI Project OS v2.4.0
+Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Licensed under [MIT](LICENSE) · RAR AI Project OS v3.0.0
 
 </div>

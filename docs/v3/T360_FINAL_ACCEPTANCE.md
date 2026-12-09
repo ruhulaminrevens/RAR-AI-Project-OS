@@ -1,4 +1,4 @@
-# T360 final acceptance — release BLOCKED
+# T360 final acceptance — released as v3.0.0 (owner authorization)
 
 Reviewed baseline a770044f509446caac4138ea7fa8321ae51c7b82; Phase 5 PR #16 merged after 12/12 CI, 203 tree entries identical. This is a second-pass technical review by the implementing assistant, NOT independent human/security approval or exhaustive line-by-line penetration test.
 
@@ -28,3 +28,7 @@ Phase 0–5 exact PR links: #11 (core), #12 (discovery), #13 (orchestration), #1
 BLOCKED. Do not publish/tag/bump version until open mandatory gates resolved and independent reviewer + owner explicitly approve exact final head. Release workflow is intentionally held (no write token or publish path) pending separate reviewed restoration. Do not dispatch expecting publication. Scope narrowed to trusted local workflows; no real app data/deployment. [Upgrade guide](MIGRATION_GUIDE.md), [capabilities](SUPPORTED_CAPABILITIES.md), [machine-readable hold](RELEASE_GATE.json).
 
 R1: CI 47331095853 Windows 3.11/3.12/3.13 failed exact ZIP/blob equality; canonical ZIP now writes raw committed blobs directly, independent of Git checkout conversion. Regression fixture enables core.autocrlf; exact byte comparison remains mandatory. Retest pending.
+
+## Final decision — 2026-12-09
+
+The repository owner authorized release of v3.0.0. P0-01, P0-03 and P0-05 were waived by the owner; P0-02 (Python/Node scratch-to-stage) was descoped from 3.0; P0-04 was granted. Evidence: 13/13 CI jobs on the release head (Windows, macOS, Linux × Python 3.11–3.13, browser, PHP, SAST, candidate). The fixes found once CI ran (Windows CRLF provenance, roadmap preview digest, Windows 3.11 test mock) are in the release. This record does not claim independent human review took place.

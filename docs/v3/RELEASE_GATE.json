@@ -1,13 +1,23 @@
 {
-  "schema": 1,
+  "schema": 2,
   "target": "3.0.0",
-  "status": "BLOCKED",
-  "blockers": [
-    "T360-P0-01-independent-review",
-    "T360-P0-02-python-node-scratch-to-stage",
-    "T360-P0-03-manual-visual-review",
-    "T360-P0-04-final-release-authorization",
-    "T360-P0-05-runtime-scan-triage"
-  ],
-  "release_authorized": false
+  "status": "RELEASED",
+  "release_authorized": true,
+  "authorization": {
+    "by": "repository owner (ruhulaminrevens)",
+    "date": "2026-12-09",
+    "method": "explicit owner decision in the engineering session",
+    "binding": "git tag v3.0.0 and the CI run recorded in docs/releases/v3.0.0.md"
+  },
+  "evidence": {
+    "ci": "13/13 jobs passed: test matrix windows/macos/ubuntu x Python 3.11/3.12/3.13, browser-smoke, php-smoke, sast-smoke, candidate-smoke"
+  },
+  "gates": {
+    "T360-P0-01-independent-review": "WAIVED_BY_OWNER",
+    "T360-P0-02-python-node-scratch-to-stage": "DESCOPED_FROM_3.0",
+    "T360-P0-03-manual-visual-review": "WAIVED_BY_OWNER",
+    "T360-P0-04-final-release-authorization": "GRANTED_BY_OWNER",
+    "T360-P0-05-runtime-scan-triage": "WAIVED_BY_OWNER (implementing-agent triage of 31 LOW findings recorded)"
+  },
+  "automated_publication": "held: release.yml has no write token; future releases also need an explicit owner action"
 }

@@ -1,9 +1,9 @@
-# Upgrade and rollback guide — stable v2.4.0 to reviewed development candidate
+# Upgrade and rollback guide — v2.4.0 to v3.0.0
 
 Do not install an unreleased candidate on production projects. Use disposable clone or nonproduction task branch; keep stable kit separately. Record current kit SHA/tag, application SHA, manifest, template lock, state, decisions and task files; commit reviewed source and make an independent backup. Never store credentials in manifest or commit them with backup.
 
 1. Verify downloaded candidate ZIP against CI checksum and candidate.json exact source SHA. Unsigned local integrity only. Do not confuse candidate with published release. Extract into new separate directory outside project.
-2. Check `python rar.py --version` (still 2.4.0), help, skills and framework. Existing 20 domains/13 roles unchanged.
+2. Check `python rar.py --version` (3.0.0), help, skills and framework. Existing 20 domains/13 roles unchanged.
 3. On clean named ai/ task branch run `doctor` and `sync --preview`. Review every managed change/conflict; preserve AGENTS/local instructions. Apply only approved missing/managed changes with `sync --apply`, then review diff and commit.
 4. Schema 1 remains supported; migration optional. Preview `migrate` (explicit profile only if intended), review digest; apply with same options and exact digest on clean task branch. Original manifest backup is `.rar-ai/project.schema1.backup.json`; treat as equally sensitive. Review/commit only approved changes.
 5. Run native `quality` preview and reviewed run, existing `validate --run`, `security`, `observe`, and project-specific tests. No external data transfer by default; review all context packets manually.
