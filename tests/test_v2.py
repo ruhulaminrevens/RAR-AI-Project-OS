@@ -38,6 +38,18 @@ class V2Tests(unittest.TestCase):
         self.assertEqual(self.run_cli("adopt", "--profile", "python", "--apply")[0], 0)
         self.commit()
 
+    def test_adopt_ignores_stale_template_bytecode(self):
+        cache = rar.TEMPLATE / ".rar-ai" / "__pycache__"
+        existed = cache.exists()
+        cache.mkdir(parents=True, exist_ok=True)
+        stale = cache / "stale_fixture.cpython-0.pyc"
+        stale.write_bytes(b"stale")
+        self.addCleanup(lambda: stale.unlink() if stale.exists() else None)
+        if not existed:
+            self.addCleanup(lambda: cache.rmdir() if cache.exists() and not any(cache.iterdir()) else None)
+        self.adopt()
+        self.assertEqual(list(self.root.rglob("*.pyc")), [])
+
     def test_doctor_before_adoption_fails_with_actions(self):
         code, out = self.run_cli("doctor")
         self.assertEqual(code, 1)

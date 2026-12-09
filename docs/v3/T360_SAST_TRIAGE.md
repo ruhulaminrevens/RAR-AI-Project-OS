@@ -40,6 +40,16 @@
 | 27 | `rar_os/services/release_security_review.py` | 6 | `B404` | LOW | `import subprocess` | Expected stdlib import | None alone; governed by call site (#28). |
 | 28 | `rar_os/services/release_security_review.py` | 48 | `B603` | LOW | `subprocess.run([sys.executable,"-I","-m","bandit","-q","--ignore-nosec","-f","json", ...], ...)` | Mitigated scanner invocation (`shell=False`) | Explicit `sys.executable -I -m bandit`, fixed flags, regex-validated relative file list inside disposable temp dir, 120s timeout, strict path/metric/HEAD verification. |
 
+## Addendum — managed template scripts (`template/.rar-ai/`, PR #30)
+
+These files ship to adopting projects as managed templates and are outside the 28-finding runtime scope above. Scan: Bandit `1.9.4`, `--ignore-nosec`, 3 LOW findings. Implementing-agent triage only; independent disposition is still required.
+
+| # | Path | Line | Rule | Observed Code | Disposition | Residual Risk & Control |
+|---:|---|---:|---|---|---|---|
+| A1 | `template/.rar-ai/impeccable_qa.py` | 9 | `B404` | `import subprocess` | Expected stdlib import | Governed by call site A2. |
+| A2 | `template/.rar-ai/impeccable_qa.py` | 100 | `B603` | `subprocess.run([str(exe), "detect", "--json", "--no-config", str(fixture)], ...)` | Mitigated (`shell=False`, fixed argv) | Executes only a binary whose SHA-256 matches the in-file pin, copied to a private temp directory; scrubbed environment, `stdin=DEVNULL`, bounded timeout (1–120s), fixed synthetic fixture, no PATH lookup, runs only with explicit `--run`. Residual risk: trusts the pinned upstream binary; executable review before first use is required. |
+| A3 | `template/.rar-ai/visual_qa.py` | 134 | `B105` | `{"PASS": 0, "FAIL": 1, "NOT RUN": 2}[result["status"]]` | **False positive** | Exit-code map keyed by the status string `"PASS"`, not a credential. |
+
 ## Summary by Rule (28 Total)
 
 - `B105` (3): All 3 false positives (`rar.py` status glyphs/ANSI code keyed by `"PASS"`).

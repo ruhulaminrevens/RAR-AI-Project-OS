@@ -187,7 +187,9 @@ def adopt(root, a):
     plan, _ = sync_plan(root)
     conflicts = [r for r, action, *_ in plan if action == "CONFLICT"]
     missing = [p.relative_to(TEMPLATE).as_posix() for p in TEMPLATE.rglob("*")
-               if p.is_file() and not p.is_symlink() and not safe_path(root, p.relative_to(TEMPLATE)).exists()]
+               if p.is_file() and not p.is_symlink()
+               and "__pycache__" not in p.parts and p.suffix != ".pyc"
+               and not safe_path(root, p.relative_to(TEMPLATE)).exists()]
     print(json.dumps({"root": str(root), "detected": found, "profile": profile,
                       "risk": a.risk, "missing": missing, "managed_conflicts": conflicts}, indent=2))
     if not a.apply:

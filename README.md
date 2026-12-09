@@ -146,7 +146,7 @@ Use GitHub as the authoritative checkpoint. Record verified changes, tests, bloc
 
 ### 3. Working project agent — universal adoption and implementation prompt
 
-প্রতিটি existing project-এর নিজের agent conversation-এ একবার দিন। শুধু WORKING PROJECT REPOSITORY-তে নিজের GitHub URL বসান। Example: `https://github.com/ruhulaminrevens/nabiad`.
+প্রতিটি existing project-এর নিজের agent conversation-এ একবার দিন। শুধু WORKING PROJECT REPOSITORY-তে নিজের GitHub URL বসান। Example: `https://github.com/YOUR-USER/your-project`.
 
 ~~~~text
 # RAR AI PROJECT OS — Existing Project Adoption & Engineering Execution
@@ -245,11 +245,11 @@ For Impeccable (draft PR #30), use [Design Guide section 8](template/.rar-ai/DES
 | Workspace / agent | Repository responsibility |
 |---|---|
 | RAR AI PROJECT OS | Central framework maintenance |
-| NABIAD Smart Finance Suite | Finance, Supabase, Tally and PWA |
-| SUNMARK | Separate Shop, Seller and CMS repositories as applicable |
-| NABIAD WooCommerce | Storefront and plugins |
-| A TO Z & SIGNAL | PHP website |
-| RAR NetCare PRO | Desktop and Android projects |
+| Finance app (example) | Finance, Supabase, Tally and PWA |
+| E-commerce platform (example) | Separate Shop, Seller and CMS repositories as applicable |
+| WooCommerce store (example) | Storefront and plugins |
+| PHP website (example) | PHP website |
+| Desktop/Android app (example) | Desktop and Android projects |
 
 Each working agent needs authorized access to its own application repo and read access to the pinned framework if synchronization is needed. Use least privilege; if the provider cannot enforce per-repository read/write separation, keep central writes out of the working task. Do not grant all-repository access merely for adoption. The central kit is not a live multi-agent dispatch service. No automatic propagation, production deploy, quota changes or external tool execution.
 
@@ -429,7 +429,7 @@ flowchart LR
 <a id="সহজ-২"></a>
 ## ২. আগে থেকে GitHub-এ থাকা Existing Project-এ setup করবেন যেভাবে
 
-উদাহরণ: আপনার NABIAD app, WordPress plugin, PHP project বা Flutter app-এর GitHub repository আগে থেকেই আছে।
+উদাহরণ: আপনার web app, WordPress plugin, PHP project বা Flutter app-এর GitHub repository আগে থেকেই আছে।
 
 ### এই কাজটি একবারই করতে হবে
 
@@ -1076,7 +1076,7 @@ Quick links: [Working protocol](template/.rar-ai/PROTOCOL.md) · [Universal prom
 ### Prerequisites
 
 - Git, Python 3.11+ (3.11–3.13 tested) for the hybrid CLI, authenticated GitHub access; GitHub CLI optional.
-- Central repo private; each AI must have authorized access separately. GitHub URL alone grants no access.
+- If the central repo is private, each AI must have authorized access separately; a GitHub URL alone grants no access. If it is public, agents can read it, but write access still needs explicit authorization.
 - Keep central kit in a separate local folder; never run installer on a production server, production directory, or unrelated repo.
 - Existing projects: preserve project-specific instructions, build tools, release rules, migrations and uncommitted work.
 
@@ -1433,6 +1433,6 @@ The candidate release workflow is explicitly held; changing `VERSION` on `main` 
 
 <div align="center">
 
-Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Private central infrastructure · RAR AI Project OS v2.4.0
+Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Licensed under [MIT](LICENSE) · RAR AI Project OS v2.4.0
 
 </div>
