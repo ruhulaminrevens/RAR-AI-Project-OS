@@ -4,8 +4,8 @@ Evidence baseline: merged Phase 5 a770044f509446caac4138ea7fa8321ae51c7b82; Phas
 
 | Stack | Verified action | Evidence / tool lane | Not supported or not run |
 |---|---|---|---|
-| Python | scaffold, adopt, unittest, local validation | Python 3.11–3.13 Windows/macOS/Linux synthetic pilots | native packaging / scratch-to-stage not run |
-| Node | scaffold, native node:test, existing adopt/migrate | same matrix, runner Node installed | generic scripts, build and scratch-to-stage not run; registry audit unverified |
+| Python | scaffold, adopt, unittest, local validation | Python 3.11–3.13 Windows/macOS/Linux synthetic pilots | native packaging and scratch-to-stage out of scope for 3.0 |
+| Node | scaffold, native node:test, existing adopt/migrate | same matrix, runner Node installed | generic scripts and build; scratch-to-stage out of scope for 3.0; registry audit unverified |
 | Static web | scratch, structural check, explicit committed text ZIP, isolated local HTTP stage/rollback | same matrix; Chromium on Ubuntu | live hosting, arbitrary binary assets, app-wide browser acceptance |
 | PHP | existing adopt, lint and functional smoke | dedicated Ubuntu PHP job, 8.3.6 observed Phase 3; other OS conditional | Composer dependency install/build, full WordPress environment |
 | Flutter | fixed analyze/test commands | Windows synthetic batch only | actual SDK/native build not run |

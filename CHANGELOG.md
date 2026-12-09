@@ -8,6 +8,25 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 - T360 hardening: common recovery guard and exact source-bound rollback; candidate archive reproducibility and extracted-kit smoke; release workflow held with no write permission pending independent review and mandatory gates.
 - No new stable version or release published; see [acceptance and blockers](docs/v3/T360_FINAL_ACCEPTANCE.md).
 
+## [3.0.0] — 2026-12-09 · Engineering Command Center, Roadmap & Design Craft
+Released by owner authorization; see `docs/releases/v3.0.0.md` and `docs/v3/RELEASE_GATE.json`.
+### Added
+- Phase 0–5 core: contracts, discovery, orchestration, quality, artifact/stage and reliability services under `rar_os/`.
+- Roadmap engine: opt-in `.rar-ai/roadmap.json`, dependency DAG, evidence-bound progress, lifecycle, multi-project view.
+- Unified Engineering Command Center (local HTML, CSP-safe) with pinned PulsoIcon WAAPI icon subset.
+- Multi-AI resource engine: manual quota observations, role/model preferences, context budgets, usage receipts.
+- Design Craft quality: CRAFT-01–07 guidance (adapted from Taste Skill, Anti-Slop, Unslop) and optional pinned Impeccable detector adapter (checksum-verified, explicit `--run`).
+- Windows one-click acceptance runner, Bandit runtime SAST review lane, reproducible canonical candidate archive.
+- MIT `LICENSE`, root `AGENTS.md` for any AI agent, `.gitattributes` for byte-exact vendored assets.
+### Fixed
+- Windows: vendored PulsoIcon license no longer rewritten to CRLF (provenance check).
+- Roadmap: preview digest no longer goes stale when the clock ticks between preview and apply.
+- `adopt` no longer copies stale `__pycache__`/`.pyc` from the template.
+### Scope and limits
+- Python/Node scratch-to-isolated-stage is not included (static staging only).
+- Independent human review was waived by the owner; CI evidence: 13/13 jobs on Windows, macOS, Linux.
+- Runner executes trusted local code only; it is not a hostile-code sandbox.
+
 ## [2.4.0] — 2026-12-04 · UI Engineering & Visual QA
 ### Added
 - Design Guide section 6: eight-stage UI engineering pipeline, project profiles, interaction/motion rules and visual evidence contract.

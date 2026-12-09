@@ -4,7 +4,7 @@ Instructions for any AI coding agent (Claude, Gemini/Antigravity, GPT/Codex, Dee
 
 ## Read first
 1. `README.md` — overview, "Agent Workflow — Existing & Future Projects", release channels.
-2. `docs/v3/T360_FINAL_ACCEPTANCE.md` and `docs/v3/RELEASE_GATE.json` — v3.0 release status. It is **blocked**; do not publish, tag, bump `VERSION` or edit the release gate unless the owner explicitly authorizes it.
+2. `docs/v3/RELEASE_GATE.json` and `CHANGELOG.md` — current release (v3.0.0) and what was waived or descoped. Never publish, tag, bump `VERSION` or edit the release gate without an explicit owner authorization recorded there.
 3. `template/.rar-ai/PROTOCOL.md` and `ENGINEERING_FRAMEWORK.md` — engineering rules.
 
 ## Commands (Python 3.11–3.13, standard library only)
