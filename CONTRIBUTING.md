@@ -36,4 +36,4 @@ For changes to the Engineering Command Center or visual templates, apply `CRAFT-
 
 ## Release Governance
 
-`VERSION` bumps, release gate changes (`docs/v3/RELEASE_GATE.json`), and release publications require independent human review and explicit repository owner authorization.
+`VERSION` bumps, release gate changes (`docs/v3/RELEASE_GATE.json`), and release publications require explicit repository owner authorization, recorded in the release gate. Independent human review is expected; if the owner waives it, the waiver must be recorded there (as for v3.0.0).
