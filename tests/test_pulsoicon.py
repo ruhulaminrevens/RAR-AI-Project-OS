@@ -6,6 +6,12 @@ from rar_os.services import icons
 
 
 class PulsoIconRegistryTests(unittest.TestCase):
+    def test_gitattributes_keeps_vendored_assets_byte_exact(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, ".gitattributes"), encoding="utf-8") as stream:
+            rules = [line.split() for line in stream if line.strip() and not line.startswith("#")]
+        self.assertIn(["rar_os/assets/**", "-text"], rules)
+
     def test_provenance_license_and_pinned_subset_valid(self):
         subset = icons.load_subset()
         self.assertEqual(subset["provenance"]["source_repo"], "CityPulso/PulsoIcon-Package")
