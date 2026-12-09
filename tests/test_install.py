@@ -64,4 +64,34 @@ class InstallTests(unittest.TestCase):
         self.assertIn('PREVIEW ONLY',result.stdout)
         self.assertEqual((ROOT/'.git').exists(),had_git)
 
+    def test_install_ignores_stale_template_bytecode(self):
+        cache = ROOT / 'template' / '.rar-ai' / '__pycache__'
+        existed = cache.exists()
+        cache.mkdir(parents=True, exist_ok=True)
+        stale = cache / 'stale_install_fixture.cpython-0.pyc'
+        stale.write_bytes(b'stale')
+        self.addCleanup(lambda: stale.unlink() if stale.exists() else None)
+        if not existed:
+            self.addCleanup(lambda: cache.rmdir() if cache.exists() and not any(cache.iterdir()) else None)
+        with tempfile.TemporaryDirectory() as d:
+            dest = Path(d)
+            res = self.run_install(dest, '--apply')
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertEqual(list(dest.rglob('*.pyc')), [])
+
+    def test_publisher_allowlist_covers_tracked_root_entries(self):
+        import ast
+        tree = ast.parse((ROOT / 'publish.py').read_text(encoding='utf-8'))
+        allowed = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id in ('expected', 'optional') for t in node.targets):
+                if isinstance(node.value, ast.Set):
+                    for elt in node.value.elts:
+                        if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                            allowed.add(elt.value)
+        if (ROOT / '.git').exists():
+            tracked = subprocess.check_output(['git', '-C', str(ROOT), 'ls-files'], text=True).splitlines()
+            roots = {p.split('/', 1)[0] for p in tracked if p}
+            self.assertEqual(roots - allowed, set(), f'Root entries missing from publish.py allowlist: {sorted(roots - allowed)}')
+
 if __name__=='__main__': unittest.main()

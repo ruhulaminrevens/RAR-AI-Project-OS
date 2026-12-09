@@ -6,7 +6,7 @@ import subprocess
 import sys
 from rar_os.core import journal
 from rar_os.core.paths import safe_path, Stop
-from rar_os.core.git import require_branch, state
+from rar_os.core.git import require_branch
 from rar import atomic
 
 TEMPLATE = Path(__file__).resolve().parent / 'template'
@@ -41,7 +41,8 @@ def main():
     except Stop as exc:
         print("STOP:", exc)
         return 2
-    plan = [classify(root, s) for s in sorted(TEMPLATE.rglob('*')) if s.is_file()]
+    plan = [classify(root, s) for s in sorted(TEMPLATE.rglob('*'))
+            if s.is_file() and not s.is_symlink() and '__pycache__' not in s.parts and s.suffix != '.pyc']
     for status, rel, _ in plan:
         if status != 'SAME':
             print(f'{status:9} {rel.as_posix()}')

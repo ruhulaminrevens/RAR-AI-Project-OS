@@ -1,6 +1,5 @@
 """Additive schema migration; exact preview binding, no state/template rewrite."""
 import json
-from pathlib import Path
 from ..core import journal
 from ..core.git import require_branch, state
 from ..core.paths import Stop, safe_path

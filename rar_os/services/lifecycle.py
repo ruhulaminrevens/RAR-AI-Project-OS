@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ..core import git
 from ..core.paths import safe_path
-from . import observability, progress, recovery, roadmap as roadmap_svc, security
+from . import observability, progress, roadmap as roadmap_svc, security
 
 DEFAULT_REGISTRY = Path.home() / ".rar-os" / "projects.json"
 

@@ -1,13 +1,13 @@
-# T360 + RME Runtime SAST Triage — All 28 Low Findings
+# T360 + RME Runtime SAST Triage — All 27 Active Low Findings (1 Retired)
 
-- **Stacked candidate scope:** PRs #17–#25 + `ai/final-hardening-audit` (`42 / 42` runtime Python files: `rar.py`, `install.py`, `publish.py`, `rar_os/**/*.py`)
+- **Stacked candidate scope:** PRs #17–#32 (`47 / 47` runtime Python files: `rar.py`, `install.py`, `publish.py`, `rar_os/**/*.py`)
 - **Scanner:** Bandit `1.9.4` via `python -m rar_os.services.release_security_review` (`--ignore-nosec`, isolated `-I`, exact committed snapshot in disposable temp directory)
 - **Environment:** Ubuntu 24.04 Linux, Python `3.12.16`
-- **Severity summary:** `LOW: 28`, `MEDIUM: 0`, `HIGH: 0`, `UNDEFINED: 0` · `status: REVIEW` · `release_authorized: false`
+- **Severity summary:** `LOW: 27`, `MEDIUM: 0`, `HIGH: 0`, `UNDEFINED: 0` · `status: REVIEW` · `release_authorized: false` (reduced from 28 after removing unused `import subprocess` in `rar.py`)
 - **No suppressions:** Zero `# nosec` directives added; scanner executes with `--ignore-nosec`.
 - **Authority notice:** This is implementing-agent technical triage, **not** independent human/security reviewer approval. All `B603`/`B607` residual risks remain open for independent disposition before any merge or release authorization.
 
-## Individual Triage of All 28 Findings
+## Individual Triage of All 27 Active Findings (+1 Retired)
 
 | # | Path | Line | Rule | Severity | Observed Code | Disposition | Residual Risk & Control |
 |---:|---|---:|---|---|---|---|---|
@@ -18,10 +18,10 @@
 | 5 | `publish.py` | 14 | `B603` | LOW | `subprocess.run(args, cwd=ROOT, check=True, text=True, capture_output=capture)` | Legacy helper; explicit `--apply` required | Internal `argv` list (`shell=False`); legacy new-repo publisher must not be run on untrusted input. |
 | 6 | `publish.py` | 31 | `B607` | LOW | `subprocess.run(['git','rev-parse','--is-inside-work-tree'], ...)` | Accepted under trusted-host boundary | `PATH`-resolved `git`; trusted host `PATH` required. |
 | 7 | `publish.py` | 31 | `B603` | LOW | `subprocess.run(['git','rev-parse','--is-inside-work-tree'], ...)` | Mitigated fixed argv (`shell=False`) | Constant read-only Git probe. |
-| 8 | `rar.py` | 16 | `B404` | LOW | `import subprocess` | Expected stdlib import | Governed by runner and Git wrappers. |
-| 9 | `rar.py` | 422 | `B105` | LOW | `self.sym = ({"PASS": "✔", "WARN": "▲", ...}` | **False positive** | Dictionary key `"PASS"` maps to Unicode terminal status glyph (`✔`), not a credential. |
-| 10 | `rar.py` | 424 | `B105` | LOW | `{"PASS": "+", "WARN": "!", ...})` | **False positive** | ASCII fallback status symbol (`+`) for `"PASS"`, not a credential. |
-| 11 | `rar.py` | 430 | `B105` | LOW | `code = {"PASS": "32", "WARN": "33", ...}.get(value, "37")` | **False positive** | ANSI green foreground color code (`"32"`) for `"PASS"`, not a credential. |
+| 8 | `rar.py` | 16 | `B404` | LOW | *(Retired in PR #32)* `import subprocess` | **Removed** | Unused import eliminated; no longer reported by Bandit. |
+| 9 | `rar.py` | 486 | `B105` | LOW | `self.sym = ({"PASS": "✔", "WARN": "▲", ...}` | **False positive** | Dictionary key `"PASS"` maps to Unicode terminal status glyph (`✔`), not a credential. |
+| 10 | `rar.py` | 488 | `B105` | LOW | `{"PASS": "+", "WARN": "!", ...})` | **False positive** | ASCII fallback status symbol (`+`) for `"PASS"`, not a credential. |
+| 11 | `rar.py` | 494 | `B105` | LOW | `code = {"PASS": "32", "WARN": "33", ...}.get(value, "37")` | **False positive** | ANSI green foreground color code (`"32"`) for `"PASS"`, not a credential. |
 | 12 | `rar_os/core/git.py` | 4 | `B404` | LOW | `import subprocess` | Expected stdlib import | None alone; governed by call site (#13–#14). |
 | 13 | `rar_os/core/git.py` | 17 | `B607` | LOW | `subprocess.run(["git", "-c", "core.fsmonitor=false", "-C", str(root), *args], ...)` | Accepted under trusted-host boundary | `core.fsmonitor=false` mitigates fsmonitor hook execution, but `git` resolves via `PATH`; trusted local host required. |
 | 14 | `rar_os/core/git.py` | 17 | `B603` | LOW | `subprocess.run(["git", "-c", "core.fsmonitor=false", "-C", str(root), *args], ...)` | Mitigated argv list (`shell=False`) | Bounded 30s timeout, allowlisted env, ambient `GIT_*` stripped; malicious local `.git/config` remains out of scope. |
@@ -42,7 +42,7 @@
 
 ## Addendum — managed template scripts (`template/.rar-ai/`, PR #30)
 
-These files ship to adopting projects as managed templates and are outside the 28-finding runtime scope above. Scan: Bandit `1.9.4`, `--ignore-nosec`, 3 LOW findings. Implementing-agent triage only; independent disposition is still required.
+These files ship to adopting projects as managed templates and are outside the 27-finding runtime scope above. Scan: Bandit `1.9.4`, `--ignore-nosec`, 3 LOW findings. Implementing-agent triage only; independent disposition is still required.
 
 | # | Path | Line | Rule | Observed Code | Disposition | Residual Risk & Control |
 |---:|---|---:|---|---|---|---|
@@ -50,11 +50,11 @@ These files ship to adopting projects as managed templates and are outside the 2
 | A2 | `template/.rar-ai/impeccable_qa.py` | 100 | `B603` | `subprocess.run([str(exe), "detect", "--json", "--no-config", str(fixture)], ...)` | Mitigated (`shell=False`, fixed argv) | Executes only a binary whose SHA-256 matches the in-file pin, copied to a private temp directory; scrubbed environment, `stdin=DEVNULL`, bounded timeout (1–120s), fixed synthetic fixture, no PATH lookup, runs only with explicit `--run`. Residual risk: trusts the pinned upstream binary; executable review before first use is required. |
 | A3 | `template/.rar-ai/visual_qa.py` | 134 | `B105` | `{"PASS": 0, "FAIL": 1, "NOT RUN": 2}[result["status"]]` | **False positive** | Exit-code map keyed by the status string `"PASS"`, not a credential. |
 
-## Summary by Rule (28 Total)
+## Summary by Rule (27 Active Total)
 
 - `B105` (3): All 3 false positives (`rar.py` status glyphs/ANSI code keyed by `"PASS"`).
-- `B404` (9): Standard library `import subprocess` statements (+1 in `github_sync.py`).
-- `B607` (5): `PATH`-resolved `git` invocations (0 new `B607` introduced in PRs #22–#25).
+- `B404` (8): Standard library `import subprocess` statements (reduced from 9 after removing unused import in `rar.py`).
+- `B607` (5): `PATH`-resolved `git` invocations (0 new `B607` introduced in PRs #22–#32).
 - `B603` (11): `subprocess.run`/`Popen` with explicit argv sequences (`shell=False`), timeouts, and allowlists (+1 in `github_sync.py` read-only `gh api -X GET`).
 
 ## Zero-Finding New Modules
