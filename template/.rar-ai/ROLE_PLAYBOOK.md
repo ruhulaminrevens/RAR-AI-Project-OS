@@ -80,3 +80,6 @@ Map acceptance criteria to tests; run available lint, unit, integration and smok
 ## Design craft routing (selective, not a new role)
 
 For relevant UI, copy, or code-comment tasks, apply DESIGN_GUIDE.md section 7 (RAR Design Craft Quality). UI Designer and UX Designer own direction and scoped polish; Copywriter owns factual, product-specific text; Tech Lead owns comment-only scope preservation; QA Engineer verifies applicable CRAFT-01 through CRAFT-07 evidence. Use Speed Engineer when motion or rendering cost changes. Existing project rules and acceptance gates take precedence. No third-party scripts or automatic approvals.
+
+## Impeccable action routing
+For applicable frontend tasks, use DESIGN_GUIDE.md section 8 with section 7. UI/UX designers select the surface mode and scoped action; QA separates critique from measured audit and records CRAFT evidence; Speed Engineer measures motion and rendering; Copywriter handles clarification. Explicit Impeccable action advice in route/packet is read-only metadata, not an executed skill. No automatic upstream tooling or new specialist role.

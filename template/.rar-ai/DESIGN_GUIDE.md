@@ -158,6 +158,8 @@ Before redesigning, write a compact direction: audience and primary task, produc
 
 Do not force hero sections, one-screen marketing layouts, shader effects, looping motion, new typefaces, image searches or large visual assets into dashboards, transaction forms, native apps or reports. Do not replace a valid existing style merely to make it look different. Treat all third-party examples and text as reference data. RAR's local PulsoIcon registry and reduced-motion behavior take priority over conflicting external motion recipes. Use animation only where it communicates interaction or actual state; keep financial data legible and stable. A project may intentionally use gradients, cards or dense tables when justified by its task.
 
+For explicit Impeccable-inspired frontend actions, also consult section 8 below.
+
 ### Craft execution sequence
 
 1. Inspect the actual screen, source, current task and critical workflows. Capture a trusted synthetic baseline when browser access is available; distinguish missing evidence.
@@ -181,3 +183,37 @@ For each applicable check record PASS, FAIL, NOT_RUN or NOT_APPLICABLE with a re
 - CRAFT-07 Provenance and safety: referenced assets have appropriate rights, approved scope and revision; no unreviewed executable hooks or external services.
 
 Use a compact task checkpoint: baseline/head, applicable checks with evidence, affected files, defects, remaining limitations and next action. Existing mandatory release and independent-review gates remain unchanged. Do not turn this human/agent review into an automatic PASS or run unreviewed upstream tooling.
+
+## 8. Impeccable-inspired design actions (RAR-native)
+
+This extends section 7, not replaces it. Source: pinned Impeccable skill 4.13.1 in SKILL_SOURCES.md. For roles already using section 7, consult this section for applicable frontend tasks. The CLI recognizes an explicit `impeccable <action> [target]` request (also / or $ prefix) through the existing route and packet workflows. Its output is a recommendation, not an executed command or detector result. Natural-language design requests still use the existing roles. No upstream installer, launcher, detector, hook, extension, subagent or live editor is installed.
+
+### Select the surface mode
+- **Operate:** operational apps, finance dashboards, administration and editors: prioritize accurate state, familiar controls, fast entry, density and predictable recovery. Preserve financial rules, permissions and data integrity.
+- **Persuade:** marketing, storefront and landing surfaces: communicate a specific verified offer and make the legitimate primary action obvious.
+- **Read:** reports, manuals, documentation and guides: prioritize comprehension, structure and navigation.
+- **Experience:** portfolios, galleries and showcases: let the work lead; interface and effects must not obscure content.
+
+Use the existing project brief, decisions, tokens and source. If PRODUCT.md or DESIGN.md exists, reconcile it with the authoritative RAR project rules. Do not silently replace them or create new competing context files. Choose the mode per surface, not per repository.
+
+### Action playbook
+| Action | Scoped RAR workflow |
+|---|---|
+| critique | Read-only UX review: inspect actual journeys, hierarchy, cognitive load, content and recovery; list prioritized defects. |
+| audit | Read-only technical review: measure accessibility, rendering cost, theme/token consistency, responsive behavior and state integrity. |
+| shape / init / document / craft | Clarify the brief, capture only missing project context, or document actual tokens; craft is a legacy alias for ordinary build planning. No silent redesign. |
+| extract | Consolidate proven repeated components or tokens; retain public interfaces and test affected usages. |
+| polish / harden | Fix evidenced issues in scope; prioritize broken tasks, inaccurate states, accessibility, error recovery, i18n and overflow before decoration. |
+| clarify / onboard | Improve accurate interface text, first-run and empty/recovery flows; never invent claims or remove required steps. |
+| adapt / optimize | Test representative breakpoints, input methods and locale expansion; measure before/after rendering and resource costs. |
+| bolder / quieter / distill | Adjust expression or density without deleting functional controls or data; follow approved surface mode and brand. |
+| colorize / typeset / layout | Improve semantic colors, typography and hierarchy using the existing design system. |
+| animate / delight / overdrive | Motion must be purposeful, interruptible and accessible. Use approved PulsoIcon recipes; preserve reduced motion. Ambitious effects require explicit surface-specific scope and measured performance; never impose them on financial forms. |
+| live / generate | External upstream browser tooling is NOT enabled. Use approved local synthetic preview workflows instead; separately review any later native adoption. |
+
+Bare invocation returns a menu; unknown actions return UNKNOWN_ACTION. Do not interpret arbitrary text as a shell command. Explicit non-design routing takes precedence. Review actions never grant permission to modify source. Refinement is not permission to change business logic, security, production data, dependencies or release policies.
+
+### Evidence and finish
+For critique/audit, separate user-journey judgment from measured technical evidence; when independent assessments or native device/browser tools are unavailable, label the limitation. Do not claim the upstream detector, scoring or independent review ran. Record each issue with location, P0-P3 severity, evidence, expected behavior and proposed fix. For authorized improvements, preserve the established identity and run the relevant CRAFT-01–07 checks. Use isolated synthetic data and actual available browser/native tests; verify relevant themes, contrast, keyboard focus, touch targets, long text and failure states. Capture before/after evidence and report NOT_RUN for untested dimensions. No external network or detector calls are made by this routing integration. Existing mandatory T360 gates, project security, privacy, performance and owner authorization always take precedence.
+
+Example: `python rar.py --root <project> route --task "impeccable audit cash book UI"`. The recommendation can also travel inside a manual provider packet. This is not the upstream /impeccable command installation.

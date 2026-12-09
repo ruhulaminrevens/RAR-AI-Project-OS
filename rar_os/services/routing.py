@@ -1,6 +1,7 @@
 """Deterministic routing to existing engineering roles, not agent execution."""
 import re
 from .discovery import PROFILES, inspect_project
+from . import design_actions
 from ..core.paths import Stop
 
 # Existing reviewed capabilities only. Detection is not execution support.
@@ -38,6 +39,9 @@ def route(root, task, *, profile=None, kind=None, risk="standard", roles, domain
         raise Stop("Invalid routing inputs")
     inv = inspect_project(root)
     matches = [row for row in RULES if (row[0] == kind if kind else re.search(row[1], task, re.I))]
+    design_advice = design_actions.advise(task) if kind in (None, "design") else None
+    if design_advice and not any(row[0] == "design" for row in matches):
+        matches.append(next(row for row in RULES if row[0] == "design"))
     selected = profile or inv["recommended_profile"]
     if selected not in ADAPTERS:
         raise Stop("Unknown adapter profile")
@@ -53,7 +57,7 @@ def route(root, task, *, profile=None, kind=None, risk="standard", roles, domain
     if not rs.issubset(roles) or not ds.issubset(domains):
         raise Stop("Existing role/domain catalog mismatch")
     needs = profile is None and inv["selection_required"]
-    return {"schema": 1, "status": "PROFILE_REVIEW_REQUIRED" if needs else "PLANNED",
+    result = {"schema": 1, "status": "PROFILE_REVIEW_REQUIRED" if needs else "PLANNED",
             "profile": selected, "explicit_profile": profile is not None,
             "categories": [row[0] for row in matches] or ["development"],
             "domains": sorted(ds), "roles": sorted(rs), "risk": risk,
@@ -61,6 +65,9 @@ def route(root, task, *, profile=None, kind=None, risk="standard", roles, domain
             "required_gates": ["scope-review", "project-specific-tests", "checkpoint"] +
                               (["security-review", "data-integrity-review"] if risk != "standard" else []),
             "execution": "NOT_RUN", "note": "Deterministic recommendation only. No role/agent was executed; adapter support is limited to observed capabilities."}
+    if design_advice is not None:
+        result["design_workflow"] = design_advice
+    return result
 
 
 def resource_risk(root, risk):

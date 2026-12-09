@@ -75,3 +75,11 @@ The following owner-requested references inform the RAR-native craft guidance in
 - Taste Skill by Leonxlnx: https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0 ; MIT, https://github.com/Leonxlnx/taste-skill/blob/952435f63acece7d2fcb4b4d3c1786c1c43603e0/LICENSE . Reference: skills/taste-skill/SKILL.md. Adaptation: task-specific art direction, intentional composition and actual browser verification. Upstream includes executable Stop hooks, Node/browser tools, visual assets and scripts; none are enabled, copied or executed by RAR.
 
 Do not assume repository-level licensing covers every third-party asset. For any later native package adoption, inspect the exact complete selected files, dependencies and applicable notices; obtain separate scope approval and use the Safe adoption checklist above. The managed RAR-native guidance does not require these external repositories at runtime.
+
+## Impeccable reference — 2026-12-09
+
+- Paul Bakaus / pbakaus: https://github.com/pbakaus/impeccable/tree/b497f1da6853fc570c54cc44b8ad6809c07b83fb ; Apache-2.0. Skill metadata version 4.13.1.
+- License: https://github.com/pbakaus/impeccable/blob/b497f1da6853fc570c54cc44b8ad6809c07b83fb/LICENSE
+- Third-party notices: https://github.com/pbakaus/impeccable/blob/b497f1da6853fc570c54cc44b8ad6809c07b83fb/NOTICE.md
+- Reviewed selected README, skill instructions, routing, craft floor, critique, audit, polish and surface-mode guidance. RAR's own action advice and design guide section 8 adapt the concepts, not the executable engine. Upstream license and notices are preserved in docs/v3/impeccable/ for provenance; no upstream scripts, fonts, detector, extension, binary or dependencies are shipped or executed.
+- Full native installation, hooks, live server and automatic binary downloads are outside this adoption. Any future native installation requires separate scoped dependency/license/security review; no implicit execution, network upload, or modification of global agent settings.

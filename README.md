@@ -1243,6 +1243,15 @@ See [Multi-AI resource guide](docs/v3/MULTI_AI_RESOURCE_ENGINE.md) and
 [focused acceptance evidence and limitations](docs/v3/MULTI_AI_DRAFT_ACCEPTANCE.md).
 All provider execution, release and independent human approval gates remain held.
 
+## Optional development preview: Impeccable design workflow
+
+A separate post-freeze draft adds RAR-native design action routing and surface modes,
+with no upstream engine installation. Example:
+`python rar.py route --task "impeccable audit dashboard UI"`.
+See [design guide](template/.rar-ai/DESIGN_GUIDE.md#8-impeccable-inspired-design-actions-rar-native)
+and [pinned provenance](template/.rar-ai/SKILL_SOURCES.md). The frozen v3 candidate
+is unchanged; this draft requires its own review and acceptance before adoption.
+
 <a id="versions"></a>
 ## C10. Version history
 
