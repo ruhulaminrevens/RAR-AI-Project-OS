@@ -378,6 +378,17 @@ def build_default_roadmap(root, *, project_id=None, name=None, repository=None, 
     return data
 
 
+def _digest_view(prepared):
+    """Payload view bound by the preview digest. Wall-clock history stamps are
+    excluded: they are regenerated on apply and would otherwise make every
+    preview stale as soon as the clock moves to the next second."""
+    view = json.loads(json.dumps(prepared))
+    for entry in view.get("revision_history", []):
+        if isinstance(entry, dict):
+            entry.pop("changed_utc", None)
+    return view
+
+
 def plan_write(root, candidate, *, operation="roadmap-write", summary="Update roadmap"):
     """Preview creating or updating .rar-ai/roadmap.json with canonical digest binding."""
     root_path = Path(root).resolve()
@@ -412,7 +423,7 @@ def plan_write(root, candidate, *, operation="roadmap-write", summary="Update ro
         "head": info["head"],
         "branch": info["branch"],
         "existing_digest": existing_sha,
-        "payload_sha256": artifacts.fingerprint({"payload": prepared}),
+        "payload_sha256": artifacts.fingerprint({"payload": _digest_view(prepared)}),
         "validation": validation,
         "will_create": not target.exists(),
     }

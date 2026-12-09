@@ -270,6 +270,23 @@ class GitHubSyncAndLifecycleTests(unittest.TestCase):
         self.assertEqual(len(live["pull_requests"]), 1)
         self.assertNotIn("ghp_secret1234567890", json.dumps(live))
 
+    def test_preview_digest_survives_clock_change_before_apply(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            proj = Path(tmp).resolve() / "proj"
+            proj.mkdir()
+            init_git_repo(proj)
+            with patch.object(roadmap, "_now_utc", return_value="2026-01-01T00:00:00Z"):
+                candidate = roadmap.build_default_roadmap(proj, repository="owner/proj")
+                preview = roadmap.plan_write(proj, candidate, operation="roadmap-init")[0]
+            with patch.object(roadmap, "_now_utc", return_value="2026-01-01T00:00:07Z"):
+                candidate = roadmap.build_default_roadmap(proj, repository="owner/proj")
+                applied = roadmap.apply_write(
+                    proj, candidate, expected_digest=preview["plan_digest"],
+                    writer=lambda target, data, create: target.write_bytes(data),
+                    operation="roadmap-init")
+            self.assertEqual(applied["status"], "APPLIED")
+
     def test_cli_roadmap_preview_apply_and_multi_project_lifecycle(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()

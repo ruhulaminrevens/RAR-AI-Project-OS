@@ -46,7 +46,9 @@ class ImpeccableTests(unittest.TestCase):
             self.assertRegex(checksum, r"^[0-9a-f]{64}$")
 
     def test_explicit_preview_no_process(self):
-        with patch.object(qa.subprocess, "run") as run:
+        # platform.machine() may shell out on first use (Windows, Python 3.11);
+        # pin the platform so only an unexpected detector launch trips the mock.
+        with patch.object(qa, "pin", return_value=None), patch.object(qa.subprocess, "run") as run:
             self.assertEqual(qa.main([]), 2)
             run.assert_not_called()
 
