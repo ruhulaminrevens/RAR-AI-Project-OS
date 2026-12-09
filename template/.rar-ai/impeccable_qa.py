@@ -116,6 +116,19 @@ def scan(engine, source, suffix, timeout=60):
         return dict(result, status="FAIL", reason="Detector execution or preflight failed")
 
 
+def self_test_status(clean, positive):
+    """An observed failure takes precedence over missing execution evidence."""
+    if clean["status"] == "DETECTOR_CLEAN" and positive["status"] == "REVIEW" and positive.get("exit_code") == 2:
+        return "PASS"
+    if clean["status"] not in ("DETECTOR_CLEAN", "NOT_RUN"):
+        return "FAIL"
+    if positive["status"] != "NOT_RUN" and not (
+        positive["status"] == "REVIEW" and positive.get("exit_code") == 2
+    ):
+        return "FAIL"
+    return "NOT_RUN" if any(x["status"] == "NOT_RUN" for x in (clean, positive)) else "FAIL"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engine", help="Explicit local pinned native binary")
@@ -133,11 +146,10 @@ def main(argv=None):
         clean = scan(args.engine, b".a { color: inherit; }\n", ".css", args.timeout)
         positive = scan(args.engine, b".card { border-left: 4px solid #ff0000; border-radius: 12px; }\n",
                         ".css", args.timeout)
-        passed = clean["status"] == "DETECTOR_CLEAN" and positive["status"] == "REVIEW" and positive.get("exit_code") == 2
-        status = "PASS" if passed else "NOT_RUN" if any(x["status"] == "NOT_RUN" for x in (clean, positive)) else "FAIL"
+        status = self_test_status(clean, positive)
         print(json.dumps({"status": status, "clean_fixture": clean, "finding_fixture": positive,
                           "release_authorized": False}, indent=2))
-        return 0 if passed else 2 if status == "NOT_RUN" else 1
+        return 0 if status == "PASS" else 2 if status == "NOT_RUN" else 1
     try:
         source = read_regular(args.file, LIMIT)
         source.decode("utf-8")

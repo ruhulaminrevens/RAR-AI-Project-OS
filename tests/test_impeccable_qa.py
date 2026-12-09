@@ -24,6 +24,21 @@ class ImpeccableTests(unittest.TestCase):
         ):
             self.assertEqual(qa.interpret(code, payload)[0], status)
 
+    def test_self_test_failure_precedence(self):
+        for clean, positive, expected in (
+            ({"status": "DETECTOR_CLEAN"}, {"status": "REVIEW", "exit_code": 2}, "PASS"),
+            ({"status": "FAIL"}, {"status": "NOT_RUN"}, "FAIL"),
+            ({"status": "NOT_RUN"}, {"status": "FAIL"}, "FAIL"),
+            ({"status": "NOT_RUN"}, {"status": "DETECTOR_CLEAN"}, "FAIL"),
+            ({"status": "REVIEW"}, {"status": "NOT_RUN"}, "FAIL"),
+            ({"status": "NOT_RUN"}, {"status": "REVIEW", "exit_code": 0}, "FAIL"),
+            ({"status": "DETECTOR_CLEAN"}, {"status": "NOT_RUN"}, "NOT_RUN"),
+            ({"status": "NOT_RUN"}, {"status": "REVIEW", "exit_code": 2}, "NOT_RUN"),
+            ({"status": "NOT_RUN"}, {"status": "NOT_RUN"}, "NOT_RUN"),
+        ):
+            with self.subTest(clean=clean, positive=positive):
+                self.assertEqual(qa.self_test_status(clean, positive), expected)
+
     def test_platform_pins(self):
         self.assertEqual(len(qa.PINS), 5)
         for name, checksum in qa.PINS.values():
