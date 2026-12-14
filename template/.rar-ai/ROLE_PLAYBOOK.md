@@ -84,3 +84,7 @@ For relevant UI, copy, or code-comment tasks, apply DESIGN_GUIDE.md section 7 (R
 ## Impeccable-assisted review routing
 
 For relevant web UI tasks, UI Designer and UX Designer apply DESIGN_GUIDE.md section 8 to scope critique and design refinement; QA Engineer records detector evidence and actual browser checks; Speed Engineer reviews measured rendering costs; Security Engineer reviews any optional external executable before use. Do not require the external tool for backend or native-only tasks. Missing detector evidence is NOT_RUN, never PASS. Preserve section 7 and existing release gates.
+
+## Design Studio routing
+
+For applicable UI tasks use DESIGN_GUIDE.md section 9 with sections 6–8. UI/UX roles select the design direction and compatible components; Tech Lead implements minimal scope; QA owns actual interaction, responsive and accessibility evidence; Speed Engineer measures performance; Security Engineer checks optional external tools, data scope and dependencies. Project Manager records decisions and checkpoint. Use the registry in SKILL_SOURCES.md for selective discovery, never automatic installation. Retain the existing 13 roles.

@@ -893,7 +893,69 @@ def sources(a):
     return 0
 
 
+def design_tools():
+    """Read the managed reference registry without network or tool execution."""
+    start = "<!-- RAR_DESIGN_STUDIO_BEGIN -->"
+    end = "<!-- RAR_DESIGN_STUDIO_END -->"
+    text = SKILL_SOURCES.read_text(encoding="utf-8")
+    if text.count(start) != 1 or text.count(end) != 1:
+        raise Stop("Invalid Design Studio registry markers")
+    block = text.split(start, 1)[1].split(end, 1)[0]
+    stages = {"intelligence", "generation", "system", "interaction", "qa", "performance"}
+    gates = {"reference", "local-review", "service-gated", "stack-gated", "license-gated"}
+    rows, seen = [], set()
+    for line in block.splitlines():
+        if not line.strip():
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells == ["ID", "Stage", "Repository", "Revision", "License metadata", "Gate", "Purpose"] or cells == ["---"] * 7:
+            continue
+        if len(cells) != 7:
+            raise Stop("Invalid Design Studio registry row")
+        ident, stage, repo, rev, license_name, gate, purpose = cells
+        if (not re.fullmatch(r"[a-z0-9-]+", ident) or ident in seen
+                or stage not in stages or gate not in gates
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo)
+                or not re.fullmatch(r"[a-f0-9]{40}", rev)
+                or not license_name or not purpose):
+            raise Stop("Invalid or duplicate Design Studio reference")
+        seen.add(ident)
+        rows.append({"id": ident, "stage": stage, "repository": repo,
+                     "revision": rev, "url": f"https://github.com/{repo}/tree/{rev}",
+                     "license": license_name, "gate": gate, "purpose": purpose,
+                     "status": "CATALOG_ONLY", "execution": "NOT_RUN"})
+    if not rows:
+        raise Stop("Empty Design Studio registry")
+    return rows
+
+
+def design_tool_sources(a):
+    rows = design_tools()
+    if a.stage:
+        rows = [row for row in rows if row["stage"] == a.stage]
+        if not rows:
+            raise Stop("No Design Studio references for stage")
+    data = {"catalog": META + "/SKILL_SOURCES.md", "tools": rows,
+            "note": "Reference only; no installation, network calls or execution. Review license, cost, security and approval before activation."}
+
+    def render(d):
+        OUT.title("RAR Design Studio", f"{len(d['tools'])} optional references")
+        OUT.table(["ID", "STAGE", "GATE", "STATUS"],
+                  [[x["id"], x["stage"], x["gate"], x["status"]] for x in d["tools"]])
+        for x in d["tools"]:
+            print("  " + x["id"] + ": " + x["url"])
+        print(d["note"])
+    emit(data, render)
+    return 0
+
+
 def skills(a):
+    if getattr(a, "design_tools", False):
+        if a.sources or a.name or a.category:
+            raise Stop("--design-tools cannot be combined with --sources, --name or --category")
+        return design_tool_sources(a)
+    if getattr(a, "stage", None):
+        raise Stop("--stage needs --design-tools")
     if a.sources:
         return sources(a)
     if a.category:
@@ -1317,6 +1379,8 @@ def build_parser():
     x.add_argument("--name")
     x.add_argument("--sources", action="store_true", help="Curated map of the public skill directory by category")
     x.add_argument("--category", help="With --sources: show one category (name or slug)")
+    x.add_argument("--design-tools", action="store_true", help="List optional Design Studio reference tools (offline)")
+    x.add_argument("--stage", choices=("intelligence", "generation", "system", "interaction", "qa", "performance"), help="With --design-tools: filter by workflow stage")
     x = sub.add_parser("framework", help="Browse the central Engineering Framework (sections and 20 domains)")
     pick = x.add_mutually_exclusive_group()
     pick.add_argument("--section", type=int, metavar="N", help="Print section N (1-15)")

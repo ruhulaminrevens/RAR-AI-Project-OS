@@ -158,3 +158,29 @@ Nine owner-requested application references, separate from the 25 skill-director
 5. Record tool, reviewed revision, license, reviewer/date, rationale, actual costs, scope, permissions, test evidence and removal/rollback in the project's DECISIONS.md. Test behavior, negative cases, privacy and compatibility; retain NOT_RUN until verified. Removing a tool must not affect core workflows.
 
 Suggested pilot order: Cap and OpenWhispr; OpenProject and AppFlowy only if Git-native workflow is insufficient; VoiceStudio for consented local narration; Chatwoot and cal.diy for approved operations. Open-Higgsfield and OpenSEO remain cost-gated.
+
+## Design Studio reference registry — 2026-12-14
+
+The five owner-requested sources and ten supplementary sources are identified below. Default-branch revision and GitHub license metadata checked on 2026-12-14; the selected Anthropic frontend-design skill and its Apache-2.0 license were also inspected. Repository metadata is not a component, asset, font, dependency or executable audit. NOASSERTION means inspect actual terms before reuse. These are reference revisions, not approved installation versions. All entries are CATALOG_ONLY / NOT_RUN, and none is bundled or executed. No guaranteed free hosted service, paid plan or automatic setup is implied. Follow the safe adoption and optional application activation contracts above.
+
+<!-- RAR_DESIGN_STUDIO_BEGIN -->
+| ID | Stage | Repository | Revision | License metadata | Gate | Purpose |
+|---|---|---|---|---|---|---|
+| frontend-design | intelligence | anthropics/skills | c82f95bc9d46711013adb11f692bcd915f559ce0 | Apache-2.0 (frontend-design LICENSE.txt) | reference | Product-specific visual direction; skill path skills/frontend-design. |
+| ui-ux-pro-max | intelligence | nextlevelbuilder/ui-ux-pro-max-skill | dc798091282c826f85948d65968ac75492e62b9d | MIT | local-review | Design research and candidate palettes, typography, UX patterns; verify actual accessibility. |
+| stitch-skills | generation | google-labs-code/stitch-skills | 953d8f86cb1d19517afc93350e376b56778ee73e | Apache-2.0 | service-gated | Optional design-to-code via approved Stitch MCP; account, quota, data and cost checks. |
+| astryx | system | meta/astryx | b6a3c3c5d5433bc555fd358a2d5cd96a7673e7fa | MIT | stack-gated | Enterprise UI component reference; compatible stack only. |
+| agent-browser | qa | vercel-labs/agent-browser | 8e9f220d597179f9176e1b0c99f569fd2ef40f8e | Apache-2.0 | local-review | Optional interactive browser inspection of isolated synthetic fixtures; no automatic actions. |
+| design-md | generation | google-labs-code/design.md | 326ec860e51fce0241ce4d750df0fe880a374759 | Apache-2.0 | reference | Document design identity and semantic tokens without overwriting existing decisions. |
+| shadcn-ui | system | shadcn-ui/ui | c666d3cf934de461faf5ebfb24717cf06ab3bbd5 | MIT | stack-gated | Choose only needed accessible components; review dependencies and terms. |
+| magic-ui | interaction | magicuidesign/magicui | 56da040f33c58a697d7c39bff9ea1d5eb50646d3 | MIT | stack-gated | Selective animation patterns with static/reduced-motion fallback. |
+| react-bits | interaction | DavidHDev/react-bits | c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3 | NOASSERTION | license-gated | Interaction reference only until exact component license is reviewed. |
+| motion | interaction | motiondivision/motion | e8b778f696cc243e930c4030bce1367a9849ed44 | MIT | stack-gated | Use existing motion stack first; avoid unnecessary runtime. |
+| tailwind-css | system | tailwindlabs/tailwindcss | 4a74dde2ee972de7f58548ac6f8b626ffc19f002 | MIT | stack-gated | Reuse existing styling stack; no forced conversion. |
+| lucide | system | lucide-icons/lucide | bc3f40176b3c9a1a1a926652a1c4de414d8d6356 | NOASSERTION | license-gated | Icon reference; inspect applicable icon and package notices; preserve PulsoIcon conventions. |
+| vercel-agent-skills | intelligence | vercel-labs/agent-skills | 18e8440f8e9eebe072fe1617bf19af957e942a97 | NOASSERTION | license-gated | Review relevant web engineering guidance; no copied skills or hooks. |
+| axe-core | qa | dequelabs/axe-core | 6890d81f92f698fd384f967827ac65a9413af196 | MPL-2.0 | local-review | Automated accessibility findings plus manual keyboard/focus review. |
+| lighthouse | performance | GoogleChrome/lighthouse | 317a8e792219c37dc9054bb46d1c35f87ddf6434 | Apache-2.0 | local-review | Measured local web performance and SEO; not production readiness proof. |
+<!-- RAR_DESIGN_STUDIO_END -->
+
+Use `python rar.py skills --design-tools` or `python rar.py --format pretty skills --design-tools --stage qa` for offline discovery. The registry is not a package installer or an MCP client. The agent reads DESIGN_GUIDE.md section 9 and selects only the minimal applicable references. External components remain subject to project compatibility, provenance, security, cost and owner authorization.

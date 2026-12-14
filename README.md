@@ -261,6 +261,17 @@ Each working agent needs authorized access to its own application repo and read 
 
 [See the nine optional application references and activation contract](template/.rar-ai/SKILL_SOURCES.md#optional-external-application-catalog--2026-12-14): Open-Higgsfield, VoiceStudio, OpenSEO, AppFlowy, OpenWhispr, OpenProject, Cal.com (cal.diy), Chatwoot and Cap. These are opt-in references, not installed integrations. Select only for a real task gap, keep Git as the source of truth, and use local or community workflows with no extra cost. OpenSEO and hosted generative models may incur charges; never enable them automatically. Reviewed revision, security and license review, isolated testing and owner authorization are required before activation.
 
+### RAR Design Studio — optional design reference discovery
+
+Use the [Design Studio workflow](template/.rar-ai/DESIGN_GUIDE.md#9-rar-design-studio--selective-workflow) with the [15 reference registry](template/.rar-ai/SKILL_SOURCES.md#design-studio-reference-registry--2026-12-14). Five requested sources (Frontend Design, UI/UX Pro Max, Stitch Skills, Astryx and Agent Browser) plus ten supplementary sources are routed through existing roles. The CLI is read-only and works offline:
+
+```powershell
+python rar.py skills --design-tools
+python rar.py --format pretty skills --design-tools --stage qa
+```
+
+Keep the current stack and approved visual system; use actual local/browser/native tests. All external references are disabled for execution by default. No source packages or service credentials are bundled; verify component terms, actual free usage, compatibility and isolated acceptance before activation.
+
 ## ⚡ Quick Start
 
 **প্রয়োজন:** Git এবং Python 3.11 বা নতুন। কোনো `pip install`, server, API key বা subscription লাগে না।

@@ -201,3 +201,31 @@ python .rar-ai/impeccable_qa.py --engine /path/to/verified-native-binary --file 
 ```
 
 The positive/negative self-test uses upstream-inspired clean and border-stripe CSS fixtures. Static file scanning supports HTML, CSS, JSX and TSX; it does not render pages or prove visual quality. Record the input digest, engine version/checksum, rule IDs and result. DETECTOR_CLEAN (exit 0) is not a release PASS. REVIEW (exit 2) includes advisory findings, NOT_RUN (exit 2) means unavailable, FAIL (exit 1) means execution/preflight/response failure. The adapter emits no raw snippets or stderr. Use existing Playwright QA separately, and record the exact task commit and reviewed fixture provenance externally. Never install hooks automatically; after independent executable review, authorized agents may invoke this adapter as a focused pre-review step.
+
+## 9. RAR Design Studio — selective workflow
+
+Use this RAR-native orchestration alongside sections 6–8. Existing design system, business rules, accessibility, security, licensing and release gates take priority. It is not an installed design generation engine. The 15 reference pins in SKILL_SOURCES.md are discoverable through the offline CLI. Choose the smallest relevant set; no automatic installs, runtime downloads, MCP connections, paid API calls, or extra subscriptions.
+
+| Stage | Input and outcome | Reference candidates |
+|---|---|---|
+| 1. Intelligence | Verified audience, primary task, real content, constraints and one coherent design direction. For a small fix reuse current direction. | Frontend Design, UI/UX Pro Max, existing Taste Skill, Anti-Slop, Unslop; relevant Vercel Agent Skills |
+| 2. Generation | Define semantic tokens and layout/state brief; optionally generate candidate screens, never overwrite working source or product identity blindly. | DESIGN.md, Stitch Skills only after approved account, quota, privacy, tool and cost review |
+| 3. System | Reuse existing components; for compatible web stacks evaluate narrowly scoped components. Keep tokens, interaction states, responsive behavior and applicable locale/RTL. | Astryx, shadcn/ui, Tailwind, Lucide and existing PulsoIcon |
+| 4. Interaction | Use native or installed primitives first; preserve focus, scroll, cancellation, state and reduced motion. No animation required for static data. | Motion, Magic UI, React Bits subject to terms |
+| 5. Implementation | Implement only approved scope on a task branch; verify real functionality, permission boundaries and business invariants. Do not force React, Tailwind or an external system on PHP, Flutter, native or legacy projects. | Existing project stack |
+| 6. Visual QA | Inspect actual trusted local synthetic fixtures; check layout, screenshots, mobile/desktop, keyboard, focus, accessibility, interaction and regression. | Existing Playwright and Impeccable; optional Agent Browser and axe-core after review |
+| 7. Performance and release | Measure comparable before/after behavior; fix observed defects; checkpoint exact revision and evidence. | Lighthouse, project-owned tests, mandatory release gates |
+
+### Agent and tool boundaries
+
+- Frontend Design and UI/UX Pro Max supply ideas, not automatic taste, accessibility or a mandate to change branding. Validate candidate typography, assets, contrast and font rights in context. No upstream skill text is bundled.
+- Stitch is a service-dependent optional workflow: do not submit confidential screens, project data, credentials or proprietary code; verify current free allowance and authorization before connecting, otherwise use local wireframes and the existing stack. Treat generated code as untrusted and review imports, licensing and security.
+- Astryx and other component systems are alternatives, not a combined mandatory library. Review exact compatible versions, component licenses, transitive dependencies, bundle cost and integration tests. Do not introduce a second design system without a demonstrated gap.
+- Browser tools may execute page code and interact with external systems. Use an isolated profile and trusted synthetic local fixtures, no real sessions, external redirects or production data; allow only approved navigation and read-only evidence collection. No auto form submission, account login, purchases or external uploads. Preserve Playwright's existing guardrails; Agent Browser is not a substitute for project-owned assertions.
+- Design replication: inspect only sites/screens the owner is authorized to use; derive original layout patterns, do not copy protected branding, assets, source or restricted content. No scraping behind access controls. 
+- Use existing native tests for Windows/Flutter/Android and contract/data tests for backend; mark web-only checks NOT_APPLICABLE. Missing tools/evidence are NOT_RUN, not PASS.
+- Before activating any reference: record exact reviewed stable revision, license and notices, reviewer, installation/permissions, cost, synthetic test evidence and rollback in DECISIONS.md. Disable if free/local path cannot be verified. No external tool runs merely because it appears in the catalog.
+
+### Design Studio acceptance
+
+Record applicable CRAFT-01–07 results and actual before/after evidence. Confirm project-specific direction and design tokens, states and interactions, critical regression, accessibility and reduced motion, measured performance, dependency/provenance review, and current checkpoint. Capture is not visual acceptance. Record PASS/FAIL/NOT_RUN/NOT_APPLICABLE with reason and evidence. Retain independent review and release gates; never invent execution or approvals.
