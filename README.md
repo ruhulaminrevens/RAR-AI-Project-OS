@@ -284,6 +284,10 @@ python rar.py --root <project> ai-intelligence preflight --input <git-excluded-m
 
 No external packages, providers or hooks are installed. Public/synthetic pilot data only; fail closed on restricted/unknown classification, unreviewed provider, stale checkpoint or missing controls. All review results are advisory; no external action, token savings or release authorization is implied.
 
+### Motion & Interaction Engineering
+
+[12 reusable motion patterns and QA guidance](template/.rar-ai/DESIGN_GUIDE.md#10-rar-motion--interaction-engineering--12-patterns): Easing, Spring, Stagger, Fade up, Scale in, Parallax, Scroll triggered, Pinned section, Marquee, View transition, Hover lift and Reduced motion. Project-specific rules select appropriate effects; static fallbacks and MQ-01–05 evidence are required where applicable. No automatic animation injection, new dependencies or changes to existing PulsoIcon runtime.
+
 ## ⚡ Quick Start
 
 **প্রয়োজন:** Git এবং Python 3.11 বা নতুন। কোনো `pip install`, server, API key বা subscription লাগে না।

@@ -239,3 +239,68 @@ Use the five-tool sequence only when relevant to a web task. For finance dashboa
 ### Design Studio acceptance
 
 Record applicable CRAFT-01–07 results and actual before/after evidence. Confirm project-specific direction and design tokens, states and interactions, critical regression, accessibility and reduced motion, measured performance, dependency/provenance review, and current checkpoint. Capture is not visual acceptance. Record PASS/FAIL/NOT_RUN/NOT_APPLICABLE with reason and evidence. Retain independent review and release gates; never invent execution or approvals.
+
+## 10. RAR Motion & Interaction Engineering — 12 patterns
+
+Use motion to explain change, guide attention or acknowledge interaction, not as mandatory decoration. This RAR-native pattern library extends sections 6–9 and existing PulsoIcon behavior; it adds no animation dependency, automatic browser code, or new application runtime. Choose only patterns justified by the actual task and existing technology stack. The user's approved brand, content, controls, financial correctness, accessibility and performance take precedence.
+
+| ID | Pattern | Intent | Implementation constraints | Reduced-motion fallback |
+|---|---|---|---|---|
+| MOTION-01 | Easing | Control acceleration/deceleration; communicate entry, exit or feedback. | Use project timing tokens; prefer ease-out for entry and deliberate easing for state change. | Instant or short non-spatial feedback; final state unchanged. |
+| MOTION-02 | Spring | Small damped overshoot for direct manipulation or playful feedback. | Use existing native/runtime spring if available; bound overshoot and settle time. Avoid bouncing financial values or text fields. | No bounce; settle immediately to target. |
+| MOTION-03 | Stagger | Sequential appearance of related items. | Cap total sequence delay; do not delay keyboard focus, primary actions or data availability. | All items present immediately; order unchanged. |
+| MOTION-04 | Fade up | Short rise plus opacity for optional entrance emphasis. | Small transform distance and brief opacity transition; never make content depend on JS or intersection events. | Visible at final position without entrance. |
+| MOTION-05 | Scale in | Subtle growth from near final size; useful for a small popover or confirmation. | Use transform; maintain focus, hit target, readable text and stable layout. | Final size immediately; dialog semantics unchanged. |
+| MOTION-06 | Parallax | Different layer speeds for depth in decorative storytelling. | Optional marketing-only; small displacement, no scroll hijack or essential moving text; measure paint cost. | Static layers, no differential scrolling. |
+| MOTION-07 | Scroll triggered | Start optional effect as content enters view. | Progressive enhancement via supported scroll timelines or observer; never hide essential content before enhancement; no continuous heavy scroll handler. | Content fully visible with ordinary scrolling. |
+| MOTION-08 | Pinned section | Temporarily hold a presentation region while adjacent content progresses. | Prefer bounded CSS sticky; preserve natural document order, scroll escape, zoom and touch; no pinning transaction forms. | Unpinned normal document flow. |
+| MOTION-09 | Marquee | Loop a row of nonessential content for editorial emphasis. | Prefer static list; if animated, provide accessible pause/stop and static readable equivalent; avoid duplicate announcements and endless focusable clones. | Static list; no auto-scroll. |
+| MOTION-10 | View transition | Connect route or state changes with a visual transition. | Feature-detect the browser API; fallback to ordinary navigation, preserve focus/history/scroll and handle errors; no delay of required content. | Skip transition, same navigation and final state. |
+| MOTION-11 | Hover lift | Slight elevation on pointer hover. | Only on hover-capable fine pointers; use small transform with non-motion focus-visible styling; avoid moving controls beneath pointer. | No lift; accessible focus and state indicators remain. |
+| MOTION-12 | Reduced motion | Respect system preference and optional stricter application setting. | Default to static content; remove nonessential spatial, continuous, parallax, scroll and transition motion; handle changes during a session; retain necessary progress/status. | Static or restrained non-spatial alternatives; never remove information or functionality. |
+
+### Motion tokens and project profiles
+
+Suggested starting values, not mandatory brand tokens or measured performance: feedback 120–180 ms, entry 180–280 ms, navigation 200–350 ms; travel 4–12 px for small entrance motion; stagger 30–60 ms with a bounded total delay; spring settles promptly without repeated bounce. Reuse existing tokens and platform animation primitives first. Prefer transform/opacity where appropriate; avoid layout thrashing, large animated shadows/filters and permanent will-change. Measure on actual representative devices; do not assert a guaranteed frame rate. No forced animation library.
+
+- Finance/MIS/admin: Easing, small state transitions, optional hover lift and reduced motion. No decorative parallax, pinned storytelling, marquee, bouncing financial totals or staggered access to transactional controls. Preserve stable rows, numeric readability and keyboard navigation.
+- eCommerce: modest feedback, scale/fade and optional view transitions without disrupting checkout, filters, availability or order state; no animation delaying purchase actions.
+- Marketing/brand: optional fade up, stagger, scroll triggered, parallax, pinned section and marquee only when content justifies them; ensure static fallback, performance and pause controls.
+- PWA/mobile/native: platform-native transitions, touch interaction, back navigation, scroll restoration, accessibility and reduced motion; no hover-only feature. Backend/data-only work: motion NOT_APPLICABLE.
+
+### Progressive enhancement recipe (illustrative, not injected)
+
+Use the existing component system. For a simple web hover affordance, apply an explicit opt-in class to a suitable non-moving layout container; do not apply to every card or action. The static default remains accessible. Adapt this sample rather than overriding project CSS globally:
+
+```css
+.rar-motion-lift:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .rar-motion-lift {
+    transition: transform 160ms ease-out;
+  }
+  .rar-motion-lift:hover {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rar-motion-lift {
+    transition: none;
+    transform: none;
+  }
+}
+````
+
+For JS/WAAPI animation, observe changes to the media query, cancel active decorative animations on preference change and render the intended final state; remove listeners on teardown. For view transitions, capability-detect and invoke the same state update exactly once on supported or unsupported paths. For scroll effects, use visible static markup before enhancement and when JS fails. Do not introduce scroll locks, hidden keyboard targets, automatic media playback or inaccessible moving content. For moving content that starts automatically, lasts more than five seconds and runs alongside other content, provide pause/stop/hide unless essential; prefer a static alternative. Preserve existing project accessibility requirements.
+
+### Motion QA acceptance (task-local)
+
+- MQ-01 Purpose and scope: selected IDs, trigger, initial/final state, duration/easing, cancellation and fallback documented; no gratuitous effects.
+- MQ-02 Accessibility: real keyboard/focus, touch, screen-reader semantics, reduced motion on/off and preference changes checked; continuous effects have applicable pause controls; content and actions remain available.
+- MQ-03 Functionality: rapid clicks/navigation, interruption, resize, scroll restoration, back, loading/error/offline states and existing critical journeys checked where relevant; no duplicate action or hidden essential content.
+- MQ-04 Performance: compare measured rendering/interaction and layout stability before/after on representative viewport and device; no unsupported performance or visual-quality claim.
+- MQ-05 Evidence: inspect actual normal/reduced-motion captures and relevant browser/native assertions; document PASS/FAIL/NOT_RUN/NOT_APPLICABLE for each applicable check, reason and evidence. Static documentation tests are not browser or native animation tests.
+
+Apply CRAFT-05/06 and existing release gates. Existing PulsoIcon behavior stays unchanged. Reference patterns are portable guidance, not automatically installed effects; do not activate all 12 on any one application.
