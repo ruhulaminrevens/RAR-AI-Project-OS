@@ -2,6 +2,24 @@
 
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
+## [3.1.0] — 2026-12-14 · Intelligent Engineering Studio
+Prepared on owner request; publication status is recorded in `docs/v3/RELEASE_GATE.json`. Full notes: `docs/releases/v3.1.0.md`.
+### Added
+- **Performance Audit & Readiness Engine** (`performance audit|status|benchmark|compare|report`): stack detection, applicability of the 31 domain-16 techniques, bounded static scanner (paths/lines only), evidence validator, preview/digest-bound benchmark runs with local receipts, budgets, regression detection, impact/effort/risk roadmap, Markdown report, Command Center section, release-readiness input and Find Skills hint. Optional config `.rar-ai/performance.json` (`schemas/performance.v1.json`); guide `docs/PERFORMANCE_ENGINE.md`.
+- **RAR Design Studio**: 20-entry pinned reference registry and selective workflow (Design Guide §9); offline `skills --design-tools [--stage ...]`.
+- **Optional application catalog**: nine opt-in application references with an activation contract (catalog only).
+- **AI Intelligence**: offline `ai-intelligence status|benchmark|preflight` for four pinned references (OmniRoute, Claude-Mem, Headroom, Task Observer); fail-closed metadata preflight and synthetic lossless byte benchmark; Command Center card. Guide `docs/AI_INTELLIGENCE.md`.
+- **Motion & Interaction Engineering**: 12 accessible motion patterns and MQ-01–05 QA checks (Design Guide §10).
+- **Task-aware Find Skills**: `find-skills --task ... [--gap]` reuses routing, proposes curated references and controlled-vocabulary public queries; never sends task text, installs or searches.
+- Engineering Framework domain 07 documentation coverage map for domains 01–15; domain 16 automated-assessment section.
+### Fixed
+- README `#quick-start` anchor pointed at the new catalog section instead of Quick Start.
+### Compatibility
+- No new dependency, no network call, no automatic install or execution. Existing commands, manifests (schema 1/2), task records, roadmap and Command Center work unchanged; `release` adds a `performance` field and only blocks on failing budgets/regressions when a project opts in.
+- Managed `sync` updates seven files (AGENTS.md and six `.rar-ai` guides); rolling back to v3.0.0 restores them.
+### Not run
+- All external references (design, application, AI intelligence, skill directory) remain CATALOG_ONLY / NOT_RUN. Database, browser, real-user, network-throttled and production performance metrics need separate authorized evidence.
+
 ## [3.0.0] — 2026-12-09 · Engineering Command Center, Roadmap & Design Craft
 Released by owner authorization; see `docs/releases/v3.0.0.md` and `docs/v3/RELEASE_GATE.json`.
 ### Added

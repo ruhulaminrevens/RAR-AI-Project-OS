@@ -1,4 +1,18 @@
-# Supported capability matrix — development candidate, not v3 release
+# Supported capability matrix
+
+## v3.1.0 — Intelligent Engineering Studio (2026-12-14)
+
+| Capability | Verified action | Evidence | Not supported or not run |
+|---|---|---|---|
+| Performance Audit & Readiness | `performance audit/status/report`: trait detection, 31-technique applicability, static opportunities, roadmap, readiness; `benchmark` preview/run with receipts, budgets; `compare` regression | `tests/test_performance.py` on Windows/macOS/Linux × Python 3.11–3.13 CI; manual run on synthetic project | Static detection is not proof; DB query plans, Core Web Vitals, RUM, throttled networks, load and production metrics not run |
+| RAR Design Studio | `skills --design-tools [--stage]` offline registry (20 pinned references) | `tests/test_design_studio.py` | All references CATALOG_ONLY / NOT_RUN; upstream pins not re-verified at release |
+| Optional applications | Catalog and activation contract (9 references) | Documentation only | NOT_RUN; no install or connection |
+| AI Intelligence | `ai-intelligence status/benchmark/preflight` (offline, fail closed) | `tests/test_ai_intelligence.py` | Upstream OmniRoute/Claude-Mem/Headroom/Task Observer NOT_RUN; benchmark is synthetic bytes, not token savings |
+| Motion patterns | 12 patterns, MQ-01–05 guidance | `tests/test_motion_patterns.py` (documentation parity) | No runtime animation injection |
+| Find Skills | `find-skills --task [--gap]` local plan, controlled-vocabulary queries | `tests/test_skill_discovery.py` | External search and installation NOT_RUN |
+| Existing v3.0.0 features | Unchanged | Full suite in the same CI | As below |
+
+## v3.0.0 baseline (historical development notes)
 
 Evidence baseline: merged Phase 5 a770044f509446caac4138ea7fa8321ae51c7b82; Phase 5 CI 47329248709 (12/12). Final candidate CI separately linked from PR. All automation assumes trusted single-writer local code and tools. Tier A below means tested action, not complete app/stack support.
 

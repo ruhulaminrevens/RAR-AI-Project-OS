@@ -1,23 +1,51 @@
 {
   "schema": 2,
-  "target": "3.0.0",
-  "status": "RELEASED",
-  "release_authorized": true,
-  "authorization": {
-    "by": "repository owner (ruhulaminrevens)",
-    "date": "2026-12-09",
-    "method": "explicit owner decision in the engineering session",
-    "binding": "git tag v3.0.0 and the CI run recorded in docs/releases/v3.0.0.md"
+  "target": "3.1.0",
+  "status": "BLOCKED",
+  "release_authorized": false,
+  "title": "Intelligent Engineering Studio",
+  "preparation": {
+    "requested_by": "repository owner (ruhulaminrevens)",
+    "date": "2026-12-14",
+    "method": "owner request in the engineering session: freeze scope, review PR #38, add the Performance Audit & Readiness Engine, prepare v3.1.0; merge and publish only after required approval and acceptance"
   },
-  "evidence": {
-    "ci": "13/13 jobs passed: test matrix windows/macos/ubuntu x Python 3.11/3.12/3.13, browser-smoke, php-smoke, sast-smoke, candidate-smoke"
+  "candidate": {
+    "cumulative_pr": 38,
+    "pr38_reviewed_head": "072d5576b6e5cfa9087dc6d55e2ba1b0ea7b3439",
+    "pr38_ci": "13/13 jobs passed on 072d557",
+    "feature_freeze": "2026-12-14: PR #38 scope plus the Performance Audit & Readiness Engine; no further features"
   },
   "gates": {
-    "T360-P0-01-independent-review": "WAIVED_BY_OWNER",
-    "T360-P0-02-python-node-scratch-to-stage": "DESCOPED_FROM_3.0",
-    "T360-P0-03-manual-visual-review": "WAIVED_BY_OWNER",
-    "T360-P0-04-final-release-authorization": "GRANTED_BY_OWNER",
-    "T360-P0-05-runtime-scan-triage": "WAIVED_BY_OWNER (implementing-agent triage of 30 LOW findings — 27 runtime + 3 template — recorded)"
+    "V310-01-implementing-agent-review": "PASS: code, security, privacy, compatibility and regression review of PR #38 and the performance engine; no release-blocking issue found (docs/releases/v3.1.0.md)",
+    "V310-02-independent-human-review": "PENDING_OWNER_DECISION",
+    "V310-03-cross-platform-ci-final-head": "PENDING",
+    "V310-04-existing-project-sync-and-rollback": "PASS: synthetic project adopted with v3.0.0, synced to the candidate (7 managed updates, 0 conflicts) and back to v3.0.0",
+    "V310-05-optional-external-runtimes": "NOT_RUN: Design Studio, application, AI Intelligence and Find Skills references are CATALOG_ONLY; no upstream runtime installed or executed",
+    "V310-06-runtime-sast-triage": "PASS: Bandit 1.9.4 0 MEDIUM/HIGH; one new LOW false positive (ai_intelligence.py B105) triaged in T360_SAST_TRIAGE.md",
+    "V310-07-final-release-authorization": "PENDING_OWNER_DECISION"
   },
-  "automated_publication": "held: release.yml has no write token; future releases also need an explicit owner action"
+  "previous_release": {
+    "schema": 2,
+    "target": "3.0.0",
+    "status": "RELEASED",
+    "release_authorized": true,
+    "authorization": {
+      "by": "repository owner (ruhulaminrevens)",
+      "date": "2026-12-09",
+      "method": "explicit owner decision in the engineering session",
+      "binding": "git tag v3.0.0 and the CI run recorded in docs/releases/v3.0.0.md"
+    },
+    "evidence": {
+      "ci": "13/13 jobs passed: test matrix windows/macos/ubuntu x Python 3.11/3.12/3.13, browser-smoke, php-smoke, sast-smoke, candidate-smoke"
+    },
+    "gates": {
+      "T360-P0-01-independent-review": "WAIVED_BY_OWNER",
+      "T360-P0-02-python-node-scratch-to-stage": "DESCOPED_FROM_3.0",
+      "T360-P0-03-manual-visual-review": "WAIVED_BY_OWNER",
+      "T360-P0-04-final-release-authorization": "GRANTED_BY_OWNER",
+      "T360-P0-05-runtime-scan-triage": "WAIVED_BY_OWNER (implementing-agent triage of 30 LOW findings — 27 runtime + 3 template — recorded)"
+    },
+    "automated_publication": "held: release.yml has no write token; future releases also need an explicit owner action"
+  },
+  "automated_publication": "held: release.yml has no write token; every release needs an explicit owner action"
 }

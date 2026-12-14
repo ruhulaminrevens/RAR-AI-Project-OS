@@ -1,6 +1,6 @@
 # RAR AI Project OS v3.0 — Master Engineering Blueprint
 
-**Status:** Released as v3.0.0 on 2026-12-09 by owner authorization (see `RELEASE_GATE.json`). Previous stable: v2.4.0.  
+**Status:** v3.1.0 (Intelligent Engineering Studio, 2026-12-14) prepared; publication recorded in `RELEASE_GATE.json`. v3.0.0 released 2026-12-09 by owner authorization. Previous stable: v2.4.0.  
 **Baseline:** v2.4.0, main commit [f2aac6f4](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/commit/f2aac6f4abc0878d86f5670f9b6f31311e69219b).  
 **Audit date:** 2026-12-04.
 
