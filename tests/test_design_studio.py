@@ -19,8 +19,14 @@ class DesignStudioTests(unittest.TestCase):
 
     def test_registry_and_existing_categories(self):
         rows = rar.design_tools()
-        self.assertEqual(len(rows), 15)
-        self.assertEqual(len({r["id"] for r in rows}), 15)
+        self.assertEqual(len(rows), 20)
+        self.assertEqual(len({r["id"] for r in rows}), 20)
+        self.assertEqual(len({r["repository"] for r in rows}), 19)
+        by_id = {r["id"]: r for r in rows}
+        self.assertTrue({"awesome-design-md", "web-design-guidelines", "taste-skill", "playwright-cli", "image-to-code"} <= by_id.keys())
+        self.assertEqual(by_id["web-design-guidelines"]["revision"], by_id["vercel-agent-skills"]["revision"])
+        self.assertEqual(by_id["taste-skill"]["revision"], "952435f63acece7d2fcb4b4d3c1786c1c43603e0")
+        self.assertEqual(by_id["image-to-code"]["repository"], "Leonxlnx/imagegen-skills")
         self.assertEqual(len(rar.skill_sources()), 25)
         self.assertIn(".rar-ai/SKILL_SOURCES.md", rar.MANAGED)
         self.assertIn(".rar-ai/DESIGN_GUIDE.md", rar.MANAGED)
@@ -29,15 +35,15 @@ class DesignStudioTests(unittest.TestCase):
             self.assertEqual(row["execution"], "NOT_RUN")
             self.assertRegex(row["revision"], r"^[a-f0-9]{40}$")
             self.assertEqual(row["url"], "https://github.com/" + row["repository"] + "/tree/" + row["revision"])
-        self.assertEqual({r["id"] for r in rows if r["stage"] == "qa"}, {"agent-browser", "axe-core"})
+        self.assertEqual({r["id"] for r in rows if r["stage"] == "qa"}, {"agent-browser", "axe-core", "web-design-guidelines", "playwright-cli"})
 
     def test_cli_and_conflicting_options(self):
         status, out = self.cli("skills", "--design-tools")
         self.assertEqual(status, 0)
-        self.assertEqual(len(json.loads(out)["tools"]), 15)
+        self.assertEqual(len(json.loads(out)["tools"]), 20)
         status, out = self.cli("skills", "--design-tools", "--stage", "qa")
         self.assertEqual(status, 0)
-        self.assertEqual(len(json.loads(out)["tools"]), 2)
+        self.assertEqual(len(json.loads(out)["tools"]), 4)
         status, out = self.cli("--format", "pretty", "skills", "--design-tools")
         self.assertEqual(status, 0)
         self.assertIn("RAR Design Studio", out)

@@ -263,7 +263,7 @@ Each working agent needs authorized access to its own application repo and read 
 
 ### RAR Design Studio — optional design reference discovery
 
-Use the [Design Studio workflow](template/.rar-ai/DESIGN_GUIDE.md#9-rar-design-studio--selective-workflow) with the [15 reference registry](template/.rar-ai/SKILL_SOURCES.md#design-studio-reference-registry--2026-12-14). Five requested sources (Frontend Design, UI/UX Pro Max, Stitch Skills, Astryx and Agent Browser) plus ten supplementary sources are routed through existing roles. The CLI is read-only and works offline:
+Use the [Design Studio workflow](template/.rar-ai/DESIGN_GUIDE.md#9-rar-design-studio--selective-workflow) with the [20-entry reference registry](template/.rar-ai/SKILL_SOURCES.md#design-studio-reference-registry--2026-12-14). Five requested sources (Frontend Design, UI/UX Pro Max, Stitch Skills, Astryx and Agent Browser) plus ten supplementary references and five additional named frontend capabilities (Awesome DESIGN.md, Web Design Guidelines, Taste Skill, Playwright CLI and Image to Code) are routed through existing roles. Existing Taste and browser guidance is reused; Vercel guidelines shares the Agent Skills upstream pin. The CLI is read-only and works offline:
 
 ```powershell
 python rar.py skills --design-tools

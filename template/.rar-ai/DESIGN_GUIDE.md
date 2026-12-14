@@ -204,7 +204,7 @@ The positive/negative self-test uses upstream-inspired clean and border-stripe C
 
 ## 9. RAR Design Studio — selective workflow
 
-Use this RAR-native orchestration alongside sections 6–8. Existing design system, business rules, accessibility, security, licensing and release gates take priority. It is not an installed design generation engine. The 15 reference pins in SKILL_SOURCES.md are discoverable through the offline CLI. Choose the smallest relevant set; no automatic installs, runtime downloads, MCP connections, paid API calls, or extra subscriptions.
+Use this RAR-native orchestration alongside sections 6–8. Existing design system, business rules, accessibility, security, licensing and release gates take priority. It is not an installed design generation engine. The 20 reference entries in SKILL_SOURCES.md are discoverable through the offline CLI. Choose the smallest relevant set; no automatic installs, runtime downloads, MCP connections, paid API calls, or extra subscriptions.
 
 | Stage | Input and outcome | Reference candidates |
 |---|---|---|
@@ -225,6 +225,16 @@ Use this RAR-native orchestration alongside sections 6–8. Existing design syst
 - Design replication: inspect only sites/screens the owner is authorized to use; derive original layout patterns, do not copy protected branding, assets, source or restricted content. No scraping behind access controls. 
 - Use existing native tests for Windows/Flutter/Android and contract/data tests for backend; mark web-only checks NOT_APPLICABLE. Missing tools/evidence are NOT_RUN, not PASS.
 - Before activating any reference: record exact reviewed stable revision, license and notices, reviewer, installation/permissions, cost, synthetic test evidence and rollback in DECISIONS.md. Disable if free/local path cannot be verified. No external tool runs merely because it appears in the catalog.
+
+### Frontend five-tool workflow (reuse, not a competing pipeline)
+
+1. **Taste Skill:** use the existing section 7 art direction; vary density and motion according to real tasks. For a small repair reuse current tokens and do not redesign unrelated screens.
+2. **Awesome DESIGN.md:** select at most one suitable reference, analyze palette, typography, hierarchy, spacing, button states and component rules; preserve the approved project DESIGN.md and brand. Write only adopted, original semantic decisions. Third-party brand assets and fonts need separate rights; inferred design systems are not official brand specifications.
+3. **Image to Code:** when an owner supplies a mockup or authorized screenshot, inspect source resolution and scope, map visible layout, typography, spacing, colors, components and states to the existing stack, record missing behavior/responsive assumptions, and implement real semantic controls. Preserve data/permissions and avoid embedding the screenshot as the interface. Do not generate replacement imagery automatically or upload references to external services. For an approved new design, a mockup is optional; otherwise use the existing design and local wireframes. Compare the implemented render with the actual reference at representative sizes; record intentional differences and unknowns rather than promise pixel-perfect results.
+4. **Web Design Guidelines:** route code review to scoped files; use the reviewed pinned rules snapshot if approved and available, otherwise existing RAR craft and accessibility checks. Report file:line, issue, user impact, severity, suggested fix and retest; review-only mode must not write. Findings are not a complete security, accessibility or functional test. Never run an installer or fetch moving rules automatically.
+5. **Playwright CLI:** choose either the approved interactive CLI or Agent Browser for supplemental inspection, not both by default; prefer the existing managed visual_qa.py and project-owned assertions for reproducible evidence. Use isolated trusted synthetic fixtures, fresh browser profile, approved navigation and read-only evidence. Restrict arbitrary eval, shell commands, downloads, uploads, real login, form submission and external network; browser tool claims are not enforcement, use actual isolation. Capture representative screenshots and DOM/state evidence, inspect actual pixels and retest observed defects. Close the session; redact local artifacts. Missing optional runtime is NOT_RUN.
+
+Use the five-tool sequence only when relevant to a web task. For finance dashboards preserve accounting integrity; for native projects use native evidence; for backend work mark visual checks NOT_APPLICABLE. The existing CRAFT gates, scope approvals, security and release gates remain unchanged.
 
 ### Design Studio acceptance
 
