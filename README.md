@@ -3,13 +3,13 @@
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
   <p>
-    <img alt="Version 3.0.0" src="https://img.shields.io/badge/version-3.0.0-5eead4?style=flat-square">
+    <img alt="Version 3.1.0" src="https://img.shields.io/badge/version-3.1.0-5eead4?style=flat-square">
     <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-818cf8?style=flat-square">
     <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-34d399?style=flat-square">
     <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square">
     <img alt="Validation workflow" src="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions/workflows/validate.yml/badge.svg">
   </p>
-  <p><strong>v3.0.0 — Engineering Command Center, Roadmap & Design Craft</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><strong>v3.1.0 — Intelligent Engineering Studio</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system। সাথে আছে একটি dependency-free CLI, যা project-এর health দেখায়, secret খোঁজে, task-এর history রাখে এবং যেকোনো AI-এর জন্য ready prompt বানায়।</p>
   <p>
     <a href="#agent-workflow">🤖 Agent Workflow & Prompts</a> ·
@@ -67,9 +67,9 @@
 > [!IMPORTANT]
 > **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
-> **Release status:** v3.0.0 is the current stable release (2026-12-09), released by owner authorization after 13/13 cross-platform CI (Windows, macOS, Linux × Python 3.11–3.13, plus browser, PHP, SAST and candidate lanes). Independent human review was waived by the owner and is recorded in the release gate. Python/Node scratch-to-stage is out of scope for 3.0 (static staging only). See [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), and [upgrade guide](docs/v3/MIGRATION_GUIDE.md).
+> **Release status:** v3.1.0 — Intelligent Engineering Studio (2026-12-14) adds the Performance Audit & Readiness Engine, RAR Design Studio, AI Intelligence review, Motion patterns and task-aware Find Skills; released by owner authorization with independent review waived (recorded in the [release gate](docs/v3/RELEASE_GATE.json)) and [release notes](docs/releases/v3.1.0.md). v3.0.0 (2026-12-09) was released by owner authorization after 13/13 cross-platform CI (Windows, macOS, Linux × Python 3.11–3.13, plus browser, PHP, SAST and candidate lanes). Independent human review was waived by the owner and is recorded in the release gate. Python/Node scratch-to-stage is out of scope for 3.0 (static staging only). See [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), and [upgrade guide](docs/v3/MIGRATION_GUIDE.md).
 
-### Engineering workflow (v3.0)
+### Engineering workflow (v3.0 / v3.1)
 
 | Goal | Command (after `python rar.py --root PROJECT`) |
 |---|---|
@@ -82,6 +82,8 @@
 | Local packaging / staging | `build-artifact`, `release-plan`, `stage-init`, `stage`, `stage-rollback` |
 | Recovery and health | `observe`, `recover`, `command-center` (`--include-portfolio`, `--github-repo`) |
 | Opt-in roadmap & lifecycle | `roadmap init/validate/show/views`, `progress`, `github-evidence`, `lifecycle` |
+| Performance audit & readiness (v3.1) | `performance audit`, `performance status`, `performance benchmark --id ID`, `performance compare --id ID`, `performance report` |
+| Design, AI intelligence & skill discovery (v3.1) | `skills --design-tools`, `ai-intelligence status`, `find-skills --task "..."` |
 | Windows offline acceptance | `scripts\run_windows_acceptance.cmd` (`scripts/windows_acceptance.ps1`) |
 
 All new write actions require their documented preview and explicit apply; native checks run only trusted reviewed code. No automatic external provider, production deployment or financial replay. Context filtering is heuristic, not DLP. Local claims are not distributed. Unified Command Center embeds a pinned local PulsoIcon subset (`CityPulso/PulsoIcon-Package@b13f966ab491`, ISC + third-party notices in `rar_os/assets/pulsoicon/LICENSE`) with zero-dependency WAAPI motion and reduced-motion support. [Operations guides](docs/v3/README.md) document supported scope and examples.
@@ -112,14 +114,15 @@ flowchart TD
 
 ### 1. Stable vs. development candidate
 
-Status snapshot, 2026-12-09. Always verify current GitHub release, PR state and exact revision before adoption; this table is not a release authorization.
+Status snapshot, 2026-12-14. Always verify current GitHub release, PR state and exact revision before adoption; this table is not a release authorization.
 
 | Baseline | Status | Usage |
 |---|---|---|
-| [v3.0.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.0.0) | Published stable | Default for existing and new projects |
-| [v2.4.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v2.4.0) | Previous stable | Rollback target; see [migration guide](docs/v3/MIGRATION_GUIDE.md) |
+| [v3.1.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.1.0) | Published stable | Default for existing and new projects |
+| [v3.0.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.0.0) | Previous stable | Rollback target; see [migration guide](docs/v3/MIGRATION_GUIDE.md) |
+| [v2.4.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v2.4.0) | Older stable | Rollback target for v2 manifests |
 
-v2.4.0 included the central framework, 13 original specialist roles, 20 engineering domains, task/context continuity, design guidance and optional local Playwright capture. v3.0.0 adds roadmap DAG, unified engineering command center, pinned PulsoIcon WAAPI subset, manual Multi-AI resource recommendations, CRAFT-01–07 guidance adapted from Taste Skill / Anti-Slop / Unslop, and an optional pinned Impeccable detector adapter. Optional tools are never installed or executed automatically by sync; the Impeccable binary runs only with explicit `--run` after checksum verification.
+v2.4.0 included the central framework, 13 original specialist roles, 20 engineering domains, task/context continuity, design guidance and optional local Playwright capture. v3.0.0 adds roadmap DAG, unified engineering command center, pinned PulsoIcon WAAPI subset, manual Multi-AI resource recommendations, CRAFT-01–07 guidance adapted from Taste Skill / Anti-Slop / Unslop, and an optional pinned Impeccable detector adapter. Optional tools are never installed or executed automatically by sync; the Impeccable binary runs only with explicit `--run` after checksum verification. v3.1.0 adds the evidence-bound Performance Audit & Readiness Engine, the RAR Design Studio reference registry, offline AI Intelligence review adapters, 12 motion patterns and task-aware Find Skills; all external references stay CATALOG_ONLY / NOT_RUN.
 
 Read [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [Capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), [Migration guide](docs/v3/MIGRATION_GUIDE.md) and [Issue #19](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/issues/19) for release evidence and limitations.
 
@@ -178,12 +181,12 @@ Start by verifying the current baseline and existing RAR OS adoption. Carry out 
 
 ### 4. Safe adopt / sync — agent execution reference
 
-Central kit ও working checkout আলাদা folder-এ রাখুন; agent যেন verified stable tag/commit ব্যবহার করে। নিচে v3.0.0 উদাহরণ; existing checkout dirty হলে থামুন, reset/clean করবেন না। Commands চালানোর আগে working repo-এর clean named task branch, correct identity ও approved scope নিশ্চিত করুন।
+Central kit ও working checkout আলাদা folder-এ রাখুন; agent যেন verified stable tag/commit ব্যবহার করে। নিচে v3.1.0 উদাহরণ; existing checkout dirty হলে থামুন, reset/clean করবেন না। Commands চালানোর আগে working repo-এর clean named task branch, correct identity ও approved scope নিশ্চিত করুন।
 
 ~~~~powershell
 # From a clean central kit checkout, select the approved revision.
 git fetch origin --tags
-git switch --detach v3.0.0
+git switch --detach v3.1.0
 git rev-parse HEAD
 python rar.py --version
 
@@ -256,6 +259,62 @@ Each working agent needs authorized access to its own application repo and read 
 
 ---
 
+### Optional external applications (catalog only)
+
+[See the nine optional application references and activation contract](template/.rar-ai/SKILL_SOURCES.md#optional-external-application-catalog--2026-12-14): Open-Higgsfield, VoiceStudio, OpenSEO, AppFlowy, OpenWhispr, OpenProject, Cal.com (cal.diy), Chatwoot and Cap. These are opt-in references, not installed integrations. Select only for a real task gap, keep Git as the source of truth, and use local or community workflows with no extra cost. OpenSEO and hosted generative models may incur charges; never enable them automatically. Reviewed revision, security and license review, isolated testing and owner authorization are required before activation.
+
+### RAR Design Studio — optional design reference discovery
+
+Use the [Design Studio workflow](template/.rar-ai/DESIGN_GUIDE.md#9-rar-design-studio--selective-workflow) with the [20-entry reference registry](template/.rar-ai/SKILL_SOURCES.md#design-studio-reference-registry--2026-12-14). Five requested sources (Frontend Design, UI/UX Pro Max, Stitch Skills, Astryx and Agent Browser) plus ten supplementary references and five additional named frontend capabilities (Awesome DESIGN.md, Web Design Guidelines, Taste Skill, Playwright CLI and Image to Code) are routed through existing roles. Existing Taste and browser guidance is reused; Vercel guidelines shares the Agent Skills upstream pin. The CLI is read-only and works offline:
+
+```powershell
+python rar.py skills --design-tools
+python rar.py --format pretty skills --design-tools --stage qa
+```
+
+Keep the current stack and approved visual system; use actual local/browser/native tests. All external references are disabled for execution by default. No source packages or service credentials are bundled; verify component terms, actual free usage, compatibility and isolated acceptance before activation.
+
+### AI Intelligence — optional local review
+
+[AI Intelligence reference and configuration guide](docs/AI_INTELLIGENCE.md) covers OmniRoute, Claude-Mem, Headroom and Task Observer. Use the existing AI Resource Command Center and new offline commands:
+
+```powershell
+python rar.py ai-intelligence status
+python rar.py ai-intelligence benchmark
+python rar.py --root <project> ai-intelligence preflight --input <git-excluded-metadata.json>
+```
+
+No external packages, providers or hooks are installed. Public/synthetic pilot data only; fail closed on restricted/unknown classification, unreviewed provider, stale checkpoint or missing controls. All review results are advisory; no external action, token savings or release authorization is implied.
+
+### Motion & Interaction Engineering
+
+[12 reusable motion patterns and QA guidance](template/.rar-ai/DESIGN_GUIDE.md#10-rar-motion--interaction-engineering--12-patterns): Easing, Spring, Stagger, Fade up, Scale in, Parallax, Scroll triggered, Pinned section, Marquee, View transition, Hover lift and Reduced motion. Project-specific rules select appropriate effects; static fallbacks and MQ-01–05 evidence are required where applicable. No automatic animation injection, new dependencies or changes to existing PulsoIcon runtime.
+
+### Task-aware skill discovery and project documentation
+
+The [Engineering Framework domain 07 documentation map](template/.rar-ai/ENGINEERING_FRAMEWORK.md#07-readme--technical-documentation) covers all first 15 domains without requiring duplicate files. For specialist capability gaps use [safe Find Skills](template/.rar-ai/SKILL_SOURCES.md#task-aware-find-skills--safe-extensibility):
+
+```powershell
+python rar.py --root <project> find-skills --task "Review responsive UI and accessibility"
+python rar.py --root <project> find-skills --profile flutter --task "Test mobile navigation" --gap
+```
+
+The offline planner reuses project profile/role routing and proposes curated references plus generic public search queries. An agent may use approved public discovery when a real gap exists; no private task content is sent, no automatic installation, and external execution remains NOT_RUN until separately reviewed. No new dependency or subscription is required.
+
+### Performance Audit & Readiness Engine (v3.1.0)
+
+[RAR Performance Intelligence](docs/PERFORMANCE_ENGINE.md) turns Engineering Framework domain 16 into an evidence-bound assessment: stack detection, applicability of all 31 techniques, static opportunities (paths and line numbers only), an impact/effort/risk roadmap, budgets, before/after regression checks, a Command Center section and release-readiness input.
+
+```powershell
+python rar.py --root <project> performance audit
+python rar.py --root <project> performance status
+python rar.py --root <project> performance benchmark --id api-list            # preview, then --run --digest <digest>
+python rar.py --root <project> performance compare --id api-list
+python rar.py --root <project> performance report --out docs/PERFORMANCE.md   # preview, then --apply --digest <digest>
+```
+
+Static detection is a hint, never proof: a technique is VERIFIED only with current passing test evidence or a current passing benchmark receipt. Benchmarks are opt-in through `.rar-ai/performance.json` ([schema](schemas/performance.v1.json)) and run trusted project code on a clean `ai/` branch; receipts stay in local Git metadata. Lab timings are not real-user, production or load-test results; database, browser, network and production metrics remain NOT_RUN until separately authorized and measured.
+
 <a id="quick-start"></a>
 ## ⚡ Quick Start
 
@@ -267,7 +326,7 @@ Each working agent needs authorized access to its own application repo and read 
 git clone https://github.com/ruhulaminrevens/RAR-AI-Project-OS.git C:/AI/RAR-AI-Project-OS
 cd C:/AI/RAR-AI-Project-OS
 git pull --ff-only origin main
-python rar.py --version        # RAR AI Project OS 3.0.0
+python rar.py --version        # RAR AI Project OS 3.1.0
 ```
 
 **UI Engineering (v2.4.0):** Design taste, interaction/page grammar and optional Playwright local visual evidence are integrated into the existing 13 roles and 20 domains. See [Design Guide §6](template/.rar-ai/DESIGN_GUIDE.md#6-ui-engineering-pipeline--design-taste-interaction-and-visual-evidence) and [release notes](docs/releases/v2.4.0.md). Core Python CLI remains dependency-free; browser tooling is explicitly opt-in. For existing projects, preview managed sync on a clean task branch before applying.
@@ -1418,6 +1477,8 @@ Provider execution is never automatic; recommendations are advisory.
 
 | Version | Date | Highlights |
 |---|---|---|
+| [v3.1.0 — Intelligent Engineering Studio](docs/releases/v3.1.0.md) | 2026-12-14 | Performance Audit & Readiness Engine, RAR Design Studio registry, AI Intelligence review, 12 motion patterns, task-aware Find Skills, documentation coverage map |
+| [v3.0.0](docs/releases/v3.0.0.md) | 2026-12-09 | Engineering Command Center, roadmap DAG, Multi-AI resources, Design Craft, MIT license |
 | [v2.4.0](docs/releases/v2.4.0.md) | 2026-12-04 | Design taste, interaction rules, optional Playwright capture and QA integration |
 | [v2.3.0](docs/releases/v2.3.0.md) | 2026-12-03 | 31-technique performance playbook, standalone master prompt, Speed Engineer skills and regression coverage |
 | [v2.2.0](docs/releases/v2.2.0.md) | 2026-12-01 | External skill sources: curated map of the SkillsClaude directory, `skills --sources`, safe adoption checklist |
@@ -1426,12 +1487,12 @@ Provider execution is never automatic; recommendations are advisory.
 | [v2.0.0 — Mission Control](docs/releases/v2.0.0.md) | 2026-11-30 | Health score, secret scan, task timeline, AI prompts, skill catalog, HTML report, redesigned Command Center, terminal UI, macOS + Python 3.13 CI, release zip + checksum |
 | [v1.0.0 — Hybrid Engineering Platform](docs/releases/v1.0.0.md) | 2026-11-28 | First formal version: adopt, sync, task contracts, context, checkpoint, validation evidence, release preview, portfolio, CI and release workflow |
 
-The candidate release workflow is explicitly held; changing `VERSION` on `main` does not publish a release. Publication requires closure of the mandatory acceptance gates and a separately reviewed release-policy change. See [release gate](docs/v3/RELEASE_GATE.json) and [CHANGELOG.md](CHANGELOG.md).
+The release workflow stays held; changing `VERSION` on `main` does not publish a release. Each publication needs an explicit owner action recorded in the release gate. See [release gate](docs/v3/RELEASE_GATE.json) and [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 <div align="center">
 
-Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Licensed under [MIT](LICENSE) · RAR AI Project OS v3.0.0
+Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Licensed under [MIT](LICENSE) · RAR AI Project OS v3.1.0
 
 </div>

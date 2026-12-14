@@ -201,3 +201,106 @@ python .rar-ai/impeccable_qa.py --engine /path/to/verified-native-binary --file 
 ```
 
 The positive/negative self-test uses upstream-inspired clean and border-stripe CSS fixtures. Static file scanning supports HTML, CSS, JSX and TSX; it does not render pages or prove visual quality. Record the input digest, engine version/checksum, rule IDs and result. DETECTOR_CLEAN (exit 0) is not a release PASS. REVIEW (exit 2) includes advisory findings, NOT_RUN (exit 2) means unavailable, FAIL (exit 1) means execution/preflight/response failure. The adapter emits no raw snippets or stderr. Use existing Playwright QA separately, and record the exact task commit and reviewed fixture provenance externally. Never install hooks automatically; after independent executable review, authorized agents may invoke this adapter as a focused pre-review step.
+
+## 9. RAR Design Studio — selective workflow
+
+Use this RAR-native orchestration alongside sections 6–8. Existing design system, business rules, accessibility, security, licensing and release gates take priority. It is not an installed design generation engine. The 20 reference entries in SKILL_SOURCES.md are discoverable through the offline CLI. Choose the smallest relevant set; no automatic installs, runtime downloads, MCP connections, paid API calls, or extra subscriptions.
+
+| Stage | Input and outcome | Reference candidates |
+|---|---|---|
+| 1. Intelligence | Verified audience, primary task, real content, constraints and one coherent design direction. For a small fix reuse current direction. | Frontend Design, UI/UX Pro Max, existing Taste Skill, Anti-Slop, Unslop; relevant Vercel Agent Skills |
+| 2. Generation | Define semantic tokens and layout/state brief; optionally generate candidate screens, never overwrite working source or product identity blindly. | DESIGN.md, Stitch Skills only after approved account, quota, privacy, tool and cost review |
+| 3. System | Reuse existing components; for compatible web stacks evaluate narrowly scoped components. Keep tokens, interaction states, responsive behavior and applicable locale/RTL. | Astryx, shadcn/ui, Tailwind, Lucide and existing PulsoIcon |
+| 4. Interaction | Use native or installed primitives first; preserve focus, scroll, cancellation, state and reduced motion. No animation required for static data. | Motion, Magic UI, React Bits subject to terms |
+| 5. Implementation | Implement only approved scope on a task branch; verify real functionality, permission boundaries and business invariants. Do not force React, Tailwind or an external system on PHP, Flutter, native or legacy projects. | Existing project stack |
+| 6. Visual QA | Inspect actual trusted local synthetic fixtures; check layout, screenshots, mobile/desktop, keyboard, focus, accessibility, interaction and regression. | Existing Playwright and Impeccable; optional Agent Browser and axe-core after review |
+| 7. Performance and release | Measure comparable before/after behavior; fix observed defects; checkpoint exact revision and evidence. | Lighthouse, project-owned tests, mandatory release gates |
+
+### Agent and tool boundaries
+
+- Frontend Design and UI/UX Pro Max supply ideas, not automatic taste, accessibility or a mandate to change branding. Validate candidate typography, assets, contrast and font rights in context. No upstream skill text is bundled.
+- Stitch is a service-dependent optional workflow: do not submit confidential screens, project data, credentials or proprietary code; verify current free allowance and authorization before connecting, otherwise use local wireframes and the existing stack. Treat generated code as untrusted and review imports, licensing and security.
+- Astryx and other component systems are alternatives, not a combined mandatory library. Review exact compatible versions, component licenses, transitive dependencies, bundle cost and integration tests. Do not introduce a second design system without a demonstrated gap.
+- Browser tools may execute page code and interact with external systems. Use an isolated profile and trusted synthetic local fixtures, no real sessions, external redirects or production data; allow only approved navigation and read-only evidence collection. No auto form submission, account login, purchases or external uploads. Preserve Playwright's existing guardrails; Agent Browser is not a substitute for project-owned assertions.
+- Design replication: inspect only sites/screens the owner is authorized to use; derive original layout patterns, do not copy protected branding, assets, source or restricted content. No scraping behind access controls. 
+- Use existing native tests for Windows/Flutter/Android and contract/data tests for backend; mark web-only checks NOT_APPLICABLE. Missing tools/evidence are NOT_RUN, not PASS.
+- Before activating any reference: record exact reviewed stable revision, license and notices, reviewer, installation/permissions, cost, synthetic test evidence and rollback in DECISIONS.md. Disable if free/local path cannot be verified. No external tool runs merely because it appears in the catalog.
+
+### Frontend five-tool workflow (reuse, not a competing pipeline)
+
+1. **Taste Skill:** use the existing section 7 art direction; vary density and motion according to real tasks. For a small repair reuse current tokens and do not redesign unrelated screens.
+2. **Awesome DESIGN.md:** select at most one suitable reference, analyze palette, typography, hierarchy, spacing, button states and component rules; preserve the approved project DESIGN.md and brand. Write only adopted, original semantic decisions. Third-party brand assets and fonts need separate rights; inferred design systems are not official brand specifications.
+3. **Image to Code:** when an owner supplies a mockup or authorized screenshot, inspect source resolution and scope, map visible layout, typography, spacing, colors, components and states to the existing stack, record missing behavior/responsive assumptions, and implement real semantic controls. Preserve data/permissions and avoid embedding the screenshot as the interface. Do not generate replacement imagery automatically or upload references to external services. For an approved new design, a mockup is optional; otherwise use the existing design and local wireframes. Compare the implemented render with the actual reference at representative sizes; record intentional differences and unknowns rather than promise pixel-perfect results.
+4. **Web Design Guidelines:** route code review to scoped files; use the reviewed pinned rules snapshot if approved and available, otherwise existing RAR craft and accessibility checks. Report file:line, issue, user impact, severity, suggested fix and retest; review-only mode must not write. Findings are not a complete security, accessibility or functional test. Never run an installer or fetch moving rules automatically.
+5. **Playwright CLI:** choose either the approved interactive CLI or Agent Browser for supplemental inspection, not both by default; prefer the existing managed visual_qa.py and project-owned assertions for reproducible evidence. Use isolated trusted synthetic fixtures, fresh browser profile, approved navigation and read-only evidence. Restrict arbitrary eval, shell commands, downloads, uploads, real login, form submission and external network; browser tool claims are not enforcement, use actual isolation. Capture representative screenshots and DOM/state evidence, inspect actual pixels and retest observed defects. Close the session; redact local artifacts. Missing optional runtime is NOT_RUN.
+
+Use the five-tool sequence only when relevant to a web task. For finance dashboards preserve accounting integrity; for native projects use native evidence; for backend work mark visual checks NOT_APPLICABLE. The existing CRAFT gates, scope approvals, security and release gates remain unchanged.
+
+### Design Studio acceptance
+
+Record applicable CRAFT-01–07 results and actual before/after evidence. Confirm project-specific direction and design tokens, states and interactions, critical regression, accessibility and reduced motion, measured performance, dependency/provenance review, and current checkpoint. Capture is not visual acceptance. Record PASS/FAIL/NOT_RUN/NOT_APPLICABLE with reason and evidence. Retain independent review and release gates; never invent execution or approvals.
+
+## 10. RAR Motion & Interaction Engineering — 12 patterns
+
+Use motion to explain change, guide attention or acknowledge interaction, not as mandatory decoration. This RAR-native pattern library extends sections 6–9 and existing PulsoIcon behavior; it adds no animation dependency, automatic browser code, or new application runtime. Choose only patterns justified by the actual task and existing technology stack. The user's approved brand, content, controls, financial correctness, accessibility and performance take precedence.
+
+| ID | Pattern | Intent | Implementation constraints | Reduced-motion fallback |
+|---|---|---|---|---|
+| MOTION-01 | Easing | Control acceleration/deceleration; communicate entry, exit or feedback. | Use project timing tokens; prefer ease-out for entry and deliberate easing for state change. | Instant or short non-spatial feedback; final state unchanged. |
+| MOTION-02 | Spring | Small damped overshoot for direct manipulation or playful feedback. | Use existing native/runtime spring if available; bound overshoot and settle time. Avoid bouncing financial values or text fields. | No bounce; settle immediately to target. |
+| MOTION-03 | Stagger | Sequential appearance of related items. | Cap total sequence delay; do not delay keyboard focus, primary actions or data availability. | All items present immediately; order unchanged. |
+| MOTION-04 | Fade up | Short rise plus opacity for optional entrance emphasis. | Small transform distance and brief opacity transition; never make content depend on JS or intersection events. | Visible at final position without entrance. |
+| MOTION-05 | Scale in | Subtle growth from near final size; useful for a small popover or confirmation. | Use transform; maintain focus, hit target, readable text and stable layout. | Final size immediately; dialog semantics unchanged. |
+| MOTION-06 | Parallax | Different layer speeds for depth in decorative storytelling. | Optional marketing-only; small displacement, no scroll hijack or essential moving text; measure paint cost. | Static layers, no differential scrolling. |
+| MOTION-07 | Scroll triggered | Start optional effect as content enters view. | Progressive enhancement via supported scroll timelines or observer; never hide essential content before enhancement; no continuous heavy scroll handler. | Content fully visible with ordinary scrolling. |
+| MOTION-08 | Pinned section | Temporarily hold a presentation region while adjacent content progresses. | Prefer bounded CSS sticky; preserve natural document order, scroll escape, zoom and touch; no pinning transaction forms. | Unpinned normal document flow. |
+| MOTION-09 | Marquee | Loop a row of nonessential content for editorial emphasis. | Prefer static list; if animated, provide accessible pause/stop and static readable equivalent; avoid duplicate announcements and endless focusable clones. | Static list; no auto-scroll. |
+| MOTION-10 | View transition | Connect route or state changes with a visual transition. | Feature-detect the browser API; fallback to ordinary navigation, preserve focus/history/scroll and handle errors; no delay of required content. | Skip transition, same navigation and final state. |
+| MOTION-11 | Hover lift | Slight elevation on pointer hover. | Only on hover-capable fine pointers; use small transform with non-motion focus-visible styling; avoid moving controls beneath pointer. | No lift; accessible focus and state indicators remain. |
+| MOTION-12 | Reduced motion | Respect system preference and optional stricter application setting. | Default to static content; remove nonessential spatial, continuous, parallax, scroll and transition motion; handle changes during a session; retain necessary progress/status. | Static or restrained non-spatial alternatives; never remove information or functionality. |
+
+### Motion tokens and project profiles
+
+Suggested starting values, not mandatory brand tokens or measured performance: feedback 120–180 ms, entry 180–280 ms, navigation 200–350 ms; travel 4–12 px for small entrance motion; stagger 30–60 ms with a bounded total delay; spring settles promptly without repeated bounce. Reuse existing tokens and platform animation primitives first. Prefer transform/opacity where appropriate; avoid layout thrashing, large animated shadows/filters and permanent will-change. Measure on actual representative devices; do not assert a guaranteed frame rate. No forced animation library.
+
+- Finance/MIS/admin: Easing, small state transitions, optional hover lift and reduced motion. No decorative parallax, pinned storytelling, marquee, bouncing financial totals or staggered access to transactional controls. Preserve stable rows, numeric readability and keyboard navigation.
+- eCommerce: modest feedback, scale/fade and optional view transitions without disrupting checkout, filters, availability or order state; no animation delaying purchase actions.
+- Marketing/brand: optional fade up, stagger, scroll triggered, parallax, pinned section and marquee only when content justifies them; ensure static fallback, performance and pause controls.
+- PWA/mobile/native: platform-native transitions, touch interaction, back navigation, scroll restoration, accessibility and reduced motion; no hover-only feature. Backend/data-only work: motion NOT_APPLICABLE.
+
+### Progressive enhancement recipe (illustrative, not injected)
+
+Use the existing component system. For a simple web hover affordance, apply an explicit opt-in class to a suitable non-moving layout container; do not apply to every card or action. The static default remains accessible. Adapt this sample rather than overriding project CSS globally:
+
+```css
+.rar-motion-lift:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .rar-motion-lift {
+    transition: transform 160ms ease-out;
+  }
+  .rar-motion-lift:hover {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rar-motion-lift {
+    transition: none;
+    transform: none;
+  }
+}
+````
+
+For JS/WAAPI animation, observe changes to the media query, cancel active decorative animations on preference change and render the intended final state; remove listeners on teardown. For view transitions, capability-detect and invoke the same state update exactly once on supported or unsupported paths. For scroll effects, use visible static markup before enhancement and when JS fails. Do not introduce scroll locks, hidden keyboard targets, automatic media playback or inaccessible moving content. For moving content that starts automatically, lasts more than five seconds and runs alongside other content, provide pause/stop/hide unless essential; prefer a static alternative. Preserve existing project accessibility requirements.
+
+### Motion QA acceptance (task-local)
+
+- MQ-01 Purpose and scope: selected IDs, trigger, initial/final state, duration/easing, cancellation and fallback documented; no gratuitous effects.
+- MQ-02 Accessibility: real keyboard/focus, touch, screen-reader semantics, reduced motion on/off and preference changes checked; continuous effects have applicable pause controls; content and actions remain available.
+- MQ-03 Functionality: rapid clicks/navigation, interruption, resize, scroll restoration, back, loading/error/offline states and existing critical journeys checked where relevant; no duplicate action or hidden essential content.
+- MQ-04 Performance: compare measured rendering/interaction and layout stability before/after on representative viewport and device; no unsupported performance or visual-quality claim.
+- MQ-05 Evidence: inspect actual normal/reduced-motion captures and relevant browser/native assertions; document PASS/FAIL/NOT_RUN/NOT_APPLICABLE for each applicable check, reason and evidence. Static documentation tests are not browser or native animation tests.
+
+Apply CRAFT-05/06 and existing release gates. Existing PulsoIcon behavior stays unchanged. Reference patterns are portable guidance, not automatically installed effects; do not activate all 12 on any one application.

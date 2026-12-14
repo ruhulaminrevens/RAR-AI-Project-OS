@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Optional project performance configuration (.rar-ai/performance.json)",
+  "description": "Owner-reviewed benchmarks, budgets and technique overrides. rar_os/services/performance.py enforces this shape plus semantic checks (no shells, no secrets, known benchmark references, safe evidence paths).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema"],
+  "properties": {
+    "schema": {"const": 1},
+    "regression_threshold_percent": {"type": "number", "minimum": 0, "maximum": 100, "default": 10},
+    "max_evidence_age_days": {"type": "integer", "minimum": 1, "maximum": 365, "default": 30},
+    "benchmarks": {
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "argv"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"},
+          "argv": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"type": "string", "minLength": 1, "maxLength": 512}},
+          "repeats": {"type": "integer", "minimum": 3, "maximum": 30, "default": 5},
+          "timeout": {"type": "integer", "minimum": 1, "maximum": 600, "default": 120},
+          "unit": {"type": "string", "default": "."}
+        }
+      }
+    },
+    "budgets": {
+      "type": "array", "maxItems": 40,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["benchmark", "statistic", "max_ms"],
+        "properties": {
+          "benchmark": {"type": "string"},
+          "statistic": {"enum": ["p50", "p95", "max"]},
+          "max_ms": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    },
+    "techniques": {
+      "type": "object",
+      "propertyNames": {"pattern": "^PERF-(0[1-9]|[12][0-9]|3[01])$"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "applicability": {"enum": ["auto", "applicable", "not_applicable"]},
+          "implementation": {"enum": ["auto", "implemented", "planned"]},
+          "reason": {"type": "string", "maxLength": 200},
+          "evidence": {"type": "array", "maxItems": 10, "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

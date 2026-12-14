@@ -84,3 +84,15 @@ For relevant UI, copy, or code-comment tasks, apply DESIGN_GUIDE.md section 7 (R
 ## Impeccable-assisted review routing
 
 For relevant web UI tasks, UI Designer and UX Designer apply DESIGN_GUIDE.md section 8 to scope critique and design refinement; QA Engineer records detector evidence and actual browser checks; Speed Engineer reviews measured rendering costs; Security Engineer reviews any optional external executable before use. Do not require the external tool for backend or native-only tasks. Missing detector evidence is NOT_RUN, never PASS. Preserve section 7 and existing release gates.
+
+## Design Studio routing
+
+For applicable UI tasks use DESIGN_GUIDE.md section 9 with sections 6–8. UI/UX roles select the design direction and compatible components; Tech Lead implements minimal scope; QA owns actual interaction, responsive and accessibility evidence; Speed Engineer measures performance; Security Engineer checks optional external tools, data scope and dependencies. Project Manager records decisions and checkpoint. Use the registry in SKILL_SOURCES.md for selective discovery, never automatic installation. Retain the existing 13 roles.
+
+## Motion & interaction routing
+
+For tasks involving animation or transitions, use DESIGN_GUIDE.md section 10. UI/UX chooses justified MOTION-01–12 patterns and defines triggers, final states and fallback; Tech Lead implements native or existing primitives; Speed Engineer measures rendering and interaction costs; QA records MQ-01–05 evidence for normal and reduced motion, interruption and regression. Preserve the project-specific restrictions and mandatory gates; no automatic motion dependency or application-wide effect injection.
+
+## Task-aware skill discovery
+
+Project Manager and relevant specialist identify an actual capability gap; use the find-skills planner and approved generic public search described in SKILL_SOURCES.md. Security Engineer and Tech Lead review source, revision, scripts, licensing, compatibility, privacy and cost before any project-scoped adoption. QA validates actual behavior and Project Manager records approval, decision and rollback. Existing 13 roles and project rules remain authoritative.

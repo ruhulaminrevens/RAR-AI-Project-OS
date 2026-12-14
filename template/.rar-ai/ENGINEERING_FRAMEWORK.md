@@ -177,7 +177,7 @@ Preserve established branding and functional user workflows unless changes are a
 
 Avoid unnecessary animations, decorative complexity and duplicated components.
 
-For UI changes, follow the existing DESIGN_GUIDE.md section 6 pipeline: baseline, design taste, page grammar, interaction rules, implementation, browser evidence, QA and release. Use project-appropriate profiles; maintain motion fallbacks and functional integrity. Browser capture is optional tooling, not automatic proof of quality.
+For UI changes, follow the existing DESIGN_GUIDE.md section 6 pipeline: baseline, design taste, page grammar, interaction rules, implementation, browser evidence, QA and release. Use project-appropriate profiles; maintain motion fallbacks and functional integrity. Browser capture is optional tooling, not automatic proof of quality. For relevant design work use DESIGN_GUIDE.md section 9 and the optional Design Studio reference registry in SKILL_SOURCES.md; select by task and stack, review cost and license, preserve sections 6–8 and actual QA evidence. Discovery does not authorize installation or service access.
 
 ### 03. Software Architecture & Repository Organization
 
@@ -325,6 +325,30 @@ Use diagrams and concise examples where they improve understanding.
 Clearly distinguish implemented, planned, experimental and unverified functionality.
 
 Never document nonexistent features as completed.
+
+#### Project documentation coverage map (domains 01–15)
+
+These are suggested working-project artifacts, not a requirement to generate empty files or duplicate central instructions. For substantive work check existing authoritative documents, map equivalent files and update only relevant sections from actual evidence. Mark missing applicable content PENDING and irrelevant content NOT_APPLICABLE with rationale. Keep root AGENTS.md and README.md at their standard locations; existing project-specific documentation wins over file naming preferences. Do not create numbered duplicates of the same document.
+
+| Domain | Suggested document | Minimum evidence |
+|---|---|---|
+| 01 | docs/PRD.md | Requirements, users, scope and acceptance |
+| 02 | docs/DESIGN.md or existing root DESIGN.md | Tokens, flows, states and design decisions |
+| 03 | docs/ARCHITECTURE.md | Components, boundaries and dependencies |
+| 04 | docs/DATABASE.md | Actual schema, migrations, invariants and access rules |
+| 05 | docs/API.md | Actual endpoints, contracts, authorization and errors |
+| 06 | AGENTS.md | Agent entry point and authoritative project rules |
+| 07 | README.md | Verified setup, usage, status and documentation links |
+| 08 | docs/ROADMAP.md | Milestones, implementation tasks and gates |
+| 09 | docs/SETUP.md | Reproducible environment and safe configuration |
+| 10 | docs/FEATURES.md | Implemented/planned capabilities and acceptance |
+| 11 | docs/SECURITY.md | Threats, permissions, authentication and safeguards |
+| 12 | docs/MCP.md | Approved tool connections, permissions and cost limits |
+| 13 | docs/INTEGRATIONS.md | External contracts, dependencies and failure handling |
+| 14 | docs/TESTING.md | Commands, evidence, limitations and QA |
+| 15 | docs/DEBUGGING.md | Reproducible failures, diagnosis and verified fixes |
+
+Domains 16–20 (performance, deployment, observability, release and continuity) remain applicable according to project profile. Central guidance is not proof that an application has completed any document. Existing PROJECT_STATE.md, DECISIONS.md and task history remain authoritative for current work and handover.
 
 ### 08. Implementation Roadmap & Task Management
 
@@ -621,6 +645,10 @@ Compare actual before/after results under comparable conditions where applicable
 #### Deliverables
 
 Provide a concise audit with root causes and evidence, prioritized roadmap, applicable implemented changes and affected files, before/after measurements, regression/load test evidence, remaining risks and blockers, deployment/rollback instructions and a verified checkpoint. If implementation is not authorized or access is unavailable, provide a scoped proposal or patch and explicitly identify unexecuted work.
+
+#### Automated assessment (RAR Performance Intelligence)
+
+From the central kit, `python rar.py --root <project> performance audit` classifies all 31 techniques for the detected stack (applicable, verified, pending, not measured, not applicable), lists static opportunities by file and line without copying source, and builds an impact/effort/risk roadmap. `performance status` summarizes readiness (verified / applicable). Optional `.rar-ai/performance.json` (schema `performance.v1`) records owner-reviewed applicability, implementation claims, evidence references, benchmarks and budgets. `performance benchmark --id <id>` previews an exact trusted command; `--run --digest <digest>` on a clean `ai/` task branch measures one warm-up plus repeats and keeps a local receipt in Git metadata. `performance compare` checks before/after regressions; `performance report --out docs/PERFORMANCE.md` writes a previewed Markdown report. Static detection is never proof: VERIFIED needs current passing test evidence or a current passing benchmark receipt. Lab timings are not real-user, production or load-test results. `release` includes failing budgets and regressions when the project opts in; `command-center` shows a Performance Readiness section. For remaining gaps use `find-skills --kind performance --gap`.
 
 ### 17. DevOps, CI/CD & Production Deployment
 

@@ -71,3 +71,12 @@ The following new runtime modules introduced in PRs #22–#25 produced **0 Bandi
 
 1. Independent human/security reviewer disposition of all 28 findings on the exact final commit.
 2. Third-party dependency audit / SBOM and hostile-code OS sandbox boundaries remain deferred per `T360_FINAL_ACCEPTANCE.md`.
+
+## v3.1.0 addendum (2026-12-14)
+
+- **Scanner:** Bandit `1.9.4` via `python -m rar_os.services.release_security_review` on the exact committed v3.1.0 candidate snapshot (50 runtime files), Linux Python 3.13.
+- **Severity summary:** `LOW: 28`, `MEDIUM: 0`, `HIGH: 0`. Zero `# nosec` directives.
+- **Line moves only:** the three `rar.py` `B105` false positives (#9–#11) moved from lines 486/488/494 to 584/586/592; code unchanged.
+- **New finding #29:** `rar_os/services/ai_intelligence.py:143` `B105` LOW — `"token_savings": None` in the synthetic benchmark result. **False positive**: the key names a metric that is deliberately reported as unknown; no credential.
+- **Zero-finding new modules:** `rar_os/services/performance.py`, `rar_os/services/skill_discovery.py`; updated `command_center.py` and `ai_resource_ui.py`. The performance benchmark runner reuses `core/runner.run_trusted` (finding #16–#17 controls); no new subprocess call site.
+- **Authority notice:** implementing-agent triage, not independent reviewer approval. Disposition by the owner or an independent reviewer is recorded in `RELEASE_GATE.json`.

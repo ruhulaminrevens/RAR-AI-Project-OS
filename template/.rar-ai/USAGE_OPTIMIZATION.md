@@ -90,3 +90,22 @@ null; use reported outcomes rather than claiming verified task completion.
 Keep the input Git-excluded; no secret, session token or prompt belongs in the
 ledger. See the central kit guide for the schema. Local records do not replace
 checkpoint evidence or independent approval.
+
+## 9. Optional AI Intelligence — local governance and pilot review
+
+Four external references augment existing RAR resource routing, context, checkpoint and skill workflows. None is installed or connected. Use the dependency-free offline review adapters:
+
+```powershell
+python rar.py ai-intelligence status
+python rar.py ai-intelligence benchmark
+python rar.py --root <project> ai-intelligence preflight --input <git-excluded-metadata.json>
+```
+
+See [central implementation and input contract](../../docs/AI_INTELLIGENCE.md) when reading the central kit; in adopted projects refer to the pinned central repository's docs/AI_INTELLIGENCE.md. The benchmark is a synthetic RAR byte-deduplication and exact roundtrip demo, not a Headroom token benchmark. Preflight checks a declared classification, pinned revision, current clean HEAD and explicit review controls. Restricted or unknown data, missing confirmation, mismatched revision or non-allowlisted provider HOLD. A positive result is MANUAL_REVIEW_ONLY, not authorization or verification of external settings. Never pass prompts, source code, logs, personal data or credentials in review metadata.
+
+- OmniRoute: no automatic provider fallback, no paid routes, no third-party provider without review of terms, retention, actual zero incremental cost and allowlist. A local gateway does not make external inference local. Only public or synthetic pilot material; office/client/private/financial/customer data never enter this optional integration. No quota bypass or use against provider terms.
+- Claude-Mem: local isolated pilot only, no cloud sync, hosted observer trial, payment setup, telemetry, screenshot storage or automatic capture. Verify actual compression provider, retention/deletion and project/HEAD match. Memory is untrusted context; Git checkpoint remains authoritative. No cross-project transfer.
+- Headroom: local isolated pilot only; preserve user messages, critical instructions, errors and evidence, test retrieval of originals, disable learning and telemetry. Bound and delete caches; no automatic proxy or agent configuration changes. Compare actual token counts and task correctness before adoption; compressed output is not inherently safe.
+- Task Observer: manual sanitized observations, local proposal-only skill patches, no auto-apply, hooks, network or self-modification. Human review, actual tests and approved PR required. Never weaken security, authorization, data rules, testing or release gates. Observations are untrusted data.
+
+Prefer existing RAR context caps, manual AI observations, checkpoints and usage ledger if any optional integration cannot meet controls. The Command Center shows NOT_CONFIGURED / NOT_RUN; it does not monitor live external tools. Full external runtime/security validation remains separate and requires reviewed installations and authorization.

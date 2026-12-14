@@ -459,16 +459,114 @@ def validate(root, a):
     return 0 if result["passed"] else 1
 
 
+def performance_command(root, a):
+    from rar_os.services import performance
+    if a.action in ("benchmark", "compare") and not a.id:
+        raise Stop("--id is required for " + a.action)
+    if a.action not in ("benchmark", "compare") and (a.id or a.baseline):
+        raise Stop("--id/--baseline only for benchmark or compare")
+    if a.run and a.action != "benchmark":
+        raise Stop("--run is only for benchmark")
+    if (a.out or a.apply) and a.action != "report":
+        raise Stop("--out/--apply are only for report")
+    if a.baseline and a.action != "compare":
+        raise Stop("--baseline is only for compare")
+    if a.action == "benchmark":
+        cfg = performance.load_config(root)
+        if a.run:
+            if not a.digest:
+                raise Stop("Benchmark run requires the preview --digest")
+            result = performance.benchmark_run(root, cfg, a.id, a.digest, atomic)
+            emit(result)
+            return 0 if result["status"] == "PASS" else 1
+        if a.digest:
+            raise Stop("--digest needs --run")
+        emit(performance.benchmark_plan(root, cfg, a.id)[0])
+        return 0
+    if a.action == "compare":
+        cfg = performance.load_config(root)
+        bench = next((b for b in (cfg or {}).get("benchmarks", []) if b["id"] == a.id), None)
+        if bench is None:
+            raise Stop("Unknown benchmark id")
+        result = performance.regression(root, cfg, bench, performance.load_receipts(root), baseline=a.baseline)
+        emit(result)
+        return 1 if result["status"] == "FAIL" else 0 if result["status"] == "PASS" else 2
+    report, _ = performance_audit(root)
+    if a.action == "report":
+        if a.out:
+            if a.digest and not a.apply:
+                raise Stop("--digest needs --apply")
+            emit(performance.report_plan(root, report, a.out, a.apply, a.digest, atomic))
+        else:
+            if a.apply or a.digest:
+                raise Stop("--apply needs --out")
+            print(performance.markdown(report))
+        return 0
+    result = report if a.action == "audit" else performance.status_view(report)
+
+    def render(d):
+        sm = d["summary"]
+        OUT.title("Performance Readiness", f"{d['status']} · readiness {sm['readiness_percent'] if sm['readiness_percent'] is not None else 'n/a'}%")
+        OUT.table(["TOTAL", "APPLICABLE", "VERIFIED", "PENDING", "NOT MEASURED", "N/A"],
+                  [[sm["total"], sm["applicable"], sm["verified"], sm["pending"], sm["not_measured"], sm["not_applicable"]]])
+        rows = d.get("techniques") or []
+        if rows:
+            OUT.table(["ID", "TECHNIQUE", "STATUS"], [[x["id"], x["name"], x["status"]] for x in rows])
+        for x in (d.get("roadmap") or d.get("next") or [])[:5]:
+            print(f"  next: {x['id']} {x['name']} ({x['status']}, impact {x['impact']})")
+        print(d["note"])
+    emit(result, render)
+    return 1 if result["status"] == "FAIL" else 0
+
+
+def validation_is_current(root):
+    try:
+        m = manifest(root)
+    except Stop:
+        return False
+    builtin, custom = validation_commands(root, m)
+    return evidence.current(local_evidence(root), state(root), builtin + custom)
+
+
+def performance_dashboard(root):
+    try:
+        return performance_audit(root)[0]
+    except (Stop, OSError, ValueError):
+        return None
+
+
+def performance_audit(root):
+    from rar_os.services import performance
+    try:
+        profile = manifest(root)["profile"]
+    except Stop:
+        profile = discovery.inspect_project(root)["recommended_profile"]
+    cfg = performance.load_config(root)
+    return performance.audit(root, FRAMEWORK.read_text(encoding="utf-8"), profile=profile,
+                             validation_current=validation_is_current(root), config=cfg), cfg
+
+
 def release(root):
     m, s, ev = manifest(root), state(root), local_evidence(root)
     builtin, custom = validation_commands(root, m)
     matched = evidence.current(ev, s, builtin + custom)
+    remaining = ["Verify project-specific tests, remote CI and review",
+                 "Obtain scoped release approval, backup and rollback evidence"]
+    perf = {"status": "NOT_CONFIGURED", "note": "Opt in with .rar-ai/performance.json; see `performance audit`."}
+    perf_blocked = False
+    if safe_path(root, META + "/performance.json").exists():
+        from rar_os.services import performance
+        perf = performance.release_summary(performance_audit(root)[0])
+        perf_blocked = perf["budget_failures"] > 0 or perf["regressions"] > 0
+        if perf_blocked:
+            remaining.append("Resolve failing performance budgets or regressions (performance status)")
+        elif perf["status"] != "PASS":
+            remaining.append("Review pending or unmeasured applicable performance techniques")
     print(json.dumps({"mode": "PREVIEW_ONLY", "profile": m["profile"], "risk": m["risk"],
-                      "state": s, "local_validation_current": matched,
+                      "state": s, "local_validation_current": matched, "performance": perf,
                       "release_authorized": False, "production_ready": False,
-                      "remaining": ["Verify project-specific tests, remote CI and review",
-                                    "Obtain scoped release approval, backup and rollback evidence"]}, indent=2))
-    return 0 if matched else 2
+                      "remaining": remaining}, indent=2))
+    return 0 if matched and not perf_blocked else 2
 
 
 # ---------------------------------------------------------------------------
@@ -893,7 +991,69 @@ def sources(a):
     return 0
 
 
+def design_tools():
+    """Read the managed reference registry without network or tool execution."""
+    start = "<!-- RAR_DESIGN_STUDIO_BEGIN -->"
+    end = "<!-- RAR_DESIGN_STUDIO_END -->"
+    text = SKILL_SOURCES.read_text(encoding="utf-8")
+    if text.count(start) != 1 or text.count(end) != 1:
+        raise Stop("Invalid Design Studio registry markers")
+    block = text.split(start, 1)[1].split(end, 1)[0]
+    stages = {"intelligence", "generation", "system", "interaction", "qa", "performance"}
+    gates = {"reference", "local-review", "service-gated", "stack-gated", "license-gated"}
+    rows, seen = [], set()
+    for line in block.splitlines():
+        if not line.strip():
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells == ["ID", "Stage", "Repository", "Revision", "License metadata", "Gate", "Purpose"] or cells == ["---"] * 7:
+            continue
+        if len(cells) != 7:
+            raise Stop("Invalid Design Studio registry row")
+        ident, stage, repo, rev, license_name, gate, purpose = cells
+        if (not re.fullmatch(r"[a-z0-9-]+", ident) or ident in seen
+                or stage not in stages or gate not in gates
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo)
+                or not re.fullmatch(r"[a-f0-9]{40}", rev)
+                or not license_name or not purpose):
+            raise Stop("Invalid or duplicate Design Studio reference")
+        seen.add(ident)
+        rows.append({"id": ident, "stage": stage, "repository": repo,
+                     "revision": rev, "url": f"https://github.com/{repo}/tree/{rev}",
+                     "license": license_name, "gate": gate, "purpose": purpose,
+                     "status": "CATALOG_ONLY", "execution": "NOT_RUN"})
+    if not rows:
+        raise Stop("Empty Design Studio registry")
+    return rows
+
+
+def design_tool_sources(a):
+    rows = design_tools()
+    if a.stage:
+        rows = [row for row in rows if row["stage"] == a.stage]
+        if not rows:
+            raise Stop("No Design Studio references for stage")
+    data = {"catalog": META + "/SKILL_SOURCES.md", "tools": rows,
+            "note": "Reference only; no installation, network calls or execution. Review license, cost, security and approval before activation."}
+
+    def render(d):
+        OUT.title("RAR Design Studio", f"{len(d['tools'])} optional references")
+        OUT.table(["ID", "STAGE", "GATE", "STATUS"],
+                  [[x["id"], x["stage"], x["gate"], x["status"]] for x in d["tools"]])
+        for x in d["tools"]:
+            print("  " + x["id"] + ": " + x["url"])
+        print(d["note"])
+    emit(data, render)
+    return 0
+
+
 def skills(a):
+    if getattr(a, "design_tools", False):
+        if a.sources or a.name or a.category:
+            raise Stop("--design-tools cannot be combined with --sources, --name or --category")
+        return design_tool_sources(a)
+    if getattr(a, "stage", None):
+        raise Stop("--stage needs --design-tools")
     if a.sources:
         return sources(a)
     if a.category:
@@ -1267,6 +1427,20 @@ def build_parser():
     x.add_argument("--risk", choices=RISK, default="standard")
     x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
     x.add_argument("--ai-node", help="Existing roadmap node ID for new-work readiness review")
+    x = sub.add_parser("performance", help="Evidence-bound performance audit, readiness, benchmarks and regression checks")
+    x.add_argument("action", choices=("audit", "status", "benchmark", "compare", "report"))
+    x.add_argument("--id", help="Benchmark id from .rar-ai/performance.json (benchmark, compare)")
+    x.add_argument("--baseline", help="With compare: receipt name to compare the latest receipt against")
+    x.add_argument("--run", action="store_true", help="With benchmark: execute after preview")
+    x.add_argument("--out", help="With report: project-relative .md output")
+    x.add_argument("--apply", action="store_true", help="With report --out: write after preview")
+    x.add_argument("--digest")
+    x = sub.add_parser("find-skills", help="Find relevant local references and plan safe external skill discovery")
+    x.add_argument("--task", required=True, help="Local task description; never sent externally")
+    x.add_argument("--kind", choices=routing.KINDS)
+    x.add_argument("--profile", choices=PROFILES)
+    x.add_argument("--risk", choices=RISK, default="standard")
+    x.add_argument("--gap", action="store_true", help="Declare an unresolved specialist capability gap; review only")
     x = sub.add_parser("packet", help="Preview or export a provider-neutral local work packet")
     x.add_argument("--ai", choices=bridge.PROVIDERS, default="generic")
     x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
@@ -1283,6 +1457,9 @@ def build_parser():
     x.add_argument("--event", help="Project-relative JSON usage observation; omit to list local receipts")
     x.add_argument("--apply", action="store_true")
     x.add_argument("--digest")
+    x = sub.add_parser("ai-intelligence", help="Offline optional AI tool status, synthetic benchmark and metadata preflight")
+    x.add_argument("action", choices=("status", "benchmark", "preflight"))
+    x.add_argument("--input", help="Project-relative metadata JSON for preflight only")
     x = sub.add_parser("context", help="Bounded, secret-filtered context bundle for any AI")
     x.add_argument("--file", action="append", default=[])
     x.add_argument("--limit", type=int, metavar="1000..64000", default=24000)
@@ -1317,6 +1494,8 @@ def build_parser():
     x.add_argument("--name")
     x.add_argument("--sources", action="store_true", help="Curated map of the public skill directory by category")
     x.add_argument("--category", help="With --sources: show one category (name or slug)")
+    x.add_argument("--design-tools", action="store_true", help="List optional Design Studio reference tools (offline)")
+    x.add_argument("--stage", choices=("intelligence", "generation", "system", "interaction", "qa", "performance"), help="With --design-tools: filter by workflow stage")
     x = sub.add_parser("framework", help="Browse the central Engineering Framework (sections and 20 domains)")
     pick = x.add_mutually_exclusive_group()
     pick.add_argument("--section", type=int, metavar="N", help="Print section N (1-15)")
@@ -1362,6 +1541,13 @@ def main(argv=None):
             return skills(a)
         if a.cmd == "framework":
             return framework(a)
+        if a.cmd == "ai-intelligence" and a.action != "preflight":
+            from rar_os.services import ai_intelligence
+            if a.input is not None:
+                raise Stop("--input is only for preflight")
+            result = ai_intelligence.status() if a.action == "status" else ai_intelligence.benchmark()
+            emit(result)
+            return 1 if result["status"] == "FAIL" else 0
         if a.cmd == "scaffold":
             scaffold_report = scaffold.scaffold(a.target, KIT, a.profile, apply=a.apply,
                                                 expected_digest=a.digest, writer=atomic)
@@ -1369,6 +1555,16 @@ def main(argv=None):
             return 0
         if not root.is_dir() or root == KIT or KIT in root.parents or root in KIT.parents or root == root.parent:
             raise Stop("Choose a separate existing application root")
+        if a.cmd == "performance":
+            return performance_command(root, a)
+        if a.cmd == "find-skills":
+            from rar_os.services import skill_discovery
+            selected = routing.route(root, a.task, profile=a.profile, kind=a.kind, risk=a.risk,
+                                     roles={item["name"] for item in skills_catalog()},
+                                     domains=set(range(1, 21)))
+            result = skill_discovery.plan(selected, skill_sources(), design_tools(), gap=a.gap)
+            emit(result)
+            return 2 if result["status"] == "PROFILE_REVIEW_REQUIRED" else 0
         if a.cmd == "discover":
             print(json.dumps(discovery.inspect_project(root), indent=2))
             return 0
@@ -1486,6 +1682,7 @@ def main(argv=None):
                     "handover": handover_rep,
                     "ai_resource_report": resource_report,
                     "ai_usage_summary": ai_usage_dashboard(root),
+                    "performance_report": performance_dashboard(root),
                 }
             center_result = command_center.export(root, KIT, snapshot, a.out, a.apply, a.digest, atomic,
                                                   options=cc_options, context=cc_context)
@@ -1612,6 +1809,21 @@ def main(argv=None):
             print(json.dumps(bridge.export(value, output=a.out, apply=a.apply,
                                           expected_digest=a.digest, writer=atomic), indent=2, ensure_ascii=True))
             return 0
+        if a.cmd == "ai-intelligence":
+            from rar_os.services import ai_intelligence
+            if not a.input:
+                raise Stop("Preflight requires project-relative --input metadata")
+            path = safe_path(root, a.input)
+            if not path.is_file():
+                raise Stop("AI intelligence metadata missing")
+            with path.open("rb") as stream:
+                raw = stream.read(ai_intelligence.MAX_INPUT + 1)
+            observed = state(root)
+            result = ai_intelligence.preflight(ai_intelligence.parse(raw), observed)
+            if state(root) != observed:
+                raise Stop("Git state changed during intelligence preflight")
+            emit(result)
+            return 2 if result["status"] == "HOLD" else 0
         if a.cmd == "ai-usage":
             return ai_usage_command(root, a)
         if a.cmd == "context":
