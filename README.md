@@ -288,6 +288,17 @@ No external packages, providers or hooks are installed. Public/synthetic pilot d
 
 [12 reusable motion patterns and QA guidance](template/.rar-ai/DESIGN_GUIDE.md#10-rar-motion--interaction-engineering--12-patterns): Easing, Spring, Stagger, Fade up, Scale in, Parallax, Scroll triggered, Pinned section, Marquee, View transition, Hover lift and Reduced motion. Project-specific rules select appropriate effects; static fallbacks and MQ-01–05 evidence are required where applicable. No automatic animation injection, new dependencies or changes to existing PulsoIcon runtime.
 
+### Task-aware skill discovery and project documentation
+
+The [Engineering Framework domain 07 documentation map](template/.rar-ai/ENGINEERING_FRAMEWORK.md#07-readme--technical-documentation) covers all first 15 domains without requiring duplicate files. For specialist capability gaps use [safe Find Skills](template/.rar-ai/SKILL_SOURCES.md#task-aware-find-skills--safe-extensibility):
+
+```powershell
+python rar.py --root <project> find-skills --task "Review responsive UI and accessibility"
+python rar.py --root <project> find-skills --profile flutter --task "Test mobile navigation" --gap
+```
+
+The offline planner reuses project profile/role routing and proposes curated references plus generic public search queries. An agent may use approved public discovery when a real gap exists; no private task content is sent, no automatic installation, and external execution remains NOT_RUN until separately reviewed. No new dependency or subscription is required.
+
 ## ⚡ Quick Start
 
 **প্রয়োজন:** Git এবং Python 3.11 বা নতুন। কোনো `pip install`, server, API key বা subscription লাগে না।

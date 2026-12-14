@@ -92,3 +92,7 @@ For applicable UI tasks use DESIGN_GUIDE.md section 9 with sections 6–8. UI/UX
 ## Motion & interaction routing
 
 For tasks involving animation or transitions, use DESIGN_GUIDE.md section 10. UI/UX chooses justified MOTION-01–12 patterns and defines triggers, final states and fallback; Tech Lead implements native or existing primitives; Speed Engineer measures rendering and interaction costs; QA records MQ-01–05 evidence for normal and reduced motion, interruption and regression. Preserve the project-specific restrictions and mandatory gates; no automatic motion dependency or application-wide effect injection.
+
+## Task-aware skill discovery
+
+Project Manager and relevant specialist identify an actual capability gap; use the find-skills planner and approved generic public search described in SKILL_SOURCES.md. Security Engineer and Tech Lead review source, revision, scripts, licensing, compatibility, privacy and cost before any project-scoped adoption. QA validates actual behavior and Project Manager records approval, decision and rollback. Existing 13 roles and project rules remain authoritative.

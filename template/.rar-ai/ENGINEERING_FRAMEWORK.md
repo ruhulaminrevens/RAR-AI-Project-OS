@@ -326,6 +326,30 @@ Clearly distinguish implemented, planned, experimental and unverified functional
 
 Never document nonexistent features as completed.
 
+#### Project documentation coverage map (domains 01–15)
+
+These are suggested working-project artifacts, not a requirement to generate empty files or duplicate central instructions. For substantive work check existing authoritative documents, map equivalent files and update only relevant sections from actual evidence. Mark missing applicable content PENDING and irrelevant content NOT_APPLICABLE with rationale. Keep root AGENTS.md and README.md at their standard locations; existing project-specific documentation wins over file naming preferences. Do not create numbered duplicates of the same document.
+
+| Domain | Suggested document | Minimum evidence |
+|---|---|---|
+| 01 | docs/PRD.md | Requirements, users, scope and acceptance |
+| 02 | docs/DESIGN.md or existing root DESIGN.md | Tokens, flows, states and design decisions |
+| 03 | docs/ARCHITECTURE.md | Components, boundaries and dependencies |
+| 04 | docs/DATABASE.md | Actual schema, migrations, invariants and access rules |
+| 05 | docs/API.md | Actual endpoints, contracts, authorization and errors |
+| 06 | AGENTS.md | Agent entry point and authoritative project rules |
+| 07 | README.md | Verified setup, usage, status and documentation links |
+| 08 | docs/ROADMAP.md | Milestones, implementation tasks and gates |
+| 09 | docs/SETUP.md | Reproducible environment and safe configuration |
+| 10 | docs/FEATURES.md | Implemented/planned capabilities and acceptance |
+| 11 | docs/SECURITY.md | Threats, permissions, authentication and safeguards |
+| 12 | docs/MCP.md | Approved tool connections, permissions and cost limits |
+| 13 | docs/INTEGRATIONS.md | External contracts, dependencies and failure handling |
+| 14 | docs/TESTING.md | Commands, evidence, limitations and QA |
+| 15 | docs/DEBUGGING.md | Reproducible failures, diagnosis and verified fixes |
+
+Domains 16–20 (performance, deployment, observability, release and continuity) remain applicable according to project profile. Central guidance is not proof that an application has completed any document. Existing PROJECT_STATE.md, DECISIONS.md and task history remain authoritative for current work and handover.
+
 ### 08. Implementation Roadmap & Task Management
 
 Suggested file: `docs/ROADMAP.md`

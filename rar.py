@@ -1329,6 +1329,12 @@ def build_parser():
     x.add_argument("--risk", choices=RISK, default="standard")
     x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
     x.add_argument("--ai-node", help="Existing roadmap node ID for new-work readiness review")
+    x = sub.add_parser("find-skills", help="Find relevant local references and plan safe external skill discovery")
+    x.add_argument("--task", required=True, help="Local task description; never sent externally")
+    x.add_argument("--kind", choices=routing.KINDS)
+    x.add_argument("--profile", choices=PROFILES)
+    x.add_argument("--risk", choices=RISK, default="standard")
+    x.add_argument("--gap", action="store_true", help="Declare an unresolved specialist capability gap; review only")
     x = sub.add_parser("packet", help="Preview or export a provider-neutral local work packet")
     x.add_argument("--ai", choices=bridge.PROVIDERS, default="generic")
     x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
@@ -1443,6 +1449,14 @@ def main(argv=None):
             return 0
         if not root.is_dir() or root == KIT or KIT in root.parents or root in KIT.parents or root == root.parent:
             raise Stop("Choose a separate existing application root")
+        if a.cmd == "find-skills":
+            from rar_os.services import skill_discovery
+            selected = routing.route(root, a.task, profile=a.profile, kind=a.kind, risk=a.risk,
+                                     roles={item["name"] for item in skills_catalog()},
+                                     domains=set(range(1, 21)))
+            result = skill_discovery.plan(selected, skill_sources(), design_tools(), gap=a.gap)
+            emit(result)
+            return 2 if result["status"] == "PROFILE_REVIEW_REQUIRED" else 0
         if a.cmd == "discover":
             print(json.dumps(discovery.inspect_project(root), indent=2))
             return 0
