@@ -257,6 +257,10 @@ Each working agent needs authorized access to its own application repo and read 
 ---
 
 <a id="quick-start"></a>
+### Optional external applications (catalog only)
+
+[See the nine optional application references and activation contract](template/.rar-ai/SKILL_SOURCES.md#optional-external-application-catalog--2026-12-14): Open-Higgsfield, VoiceStudio, OpenSEO, AppFlowy, OpenWhispr, OpenProject, Cal.com (cal.diy), Chatwoot and Cap. These are opt-in references, not installed integrations. Select only for a real task gap, keep Git as the source of truth, and use local or community workflows with no extra cost. OpenSEO and hosted generative models may incur charges; never enable them automatically. Reviewed revision, security and license review, isolated testing and owner authorization are required before activation.
+
 ## ⚡ Quick Start
 
 **প্রয়োজন:** Git এবং Python 3.11 বা নতুন। কোনো `pip install`, server, API key বা subscription লাগে না।
