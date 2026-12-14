@@ -349,6 +349,38 @@ def _render_handover_section(handover):
     )
 
 
+def _render_performance_section(report):
+    head = (f'<section id="performance" tabindex="-1"><div class="sec-head"><div class="sec-title">{_icon("health", 22)}'
+            f'<h2>Performance Readiness</h2></div>')
+    if not report:
+        return head + '<span class="status NOT_CONFIGURED">NOT_CONFIGURED</span></div><p class="muted">Run <code>python rar.py --root PROJECT performance audit</code>. No performance result is assumed.</p></section>'
+    sm = report["summary"]
+    ready = "n/a" if sm["readiness_percent"] is None else f'{sm["readiness_percent"]}%'
+    cards = "".join(f'<div class="stat"><span>{_esc(label)}</span><b>{_esc(value)}</b></div>' for label, value in (
+        ("Total techniques", sm["total"]), ("Applicable", sm["applicable"]), ("Verified", sm["verified"]),
+        ("Pending", sm["pending"]), ("Not measured", sm["not_measured"]), ("Not applicable", sm["not_applicable"]),
+        ("Readiness", ready)))
+    rows = "".join(
+        f'<tr><td><code>{_esc(t["id"])}</code></td><td>{_esc(t["name"])}</td>'
+        f'<td><span class="status {_esc(t["status"])}">{_esc(t["status"].replace("_", " "))}</span></td>'
+        f'<td>{_esc(t["implementation"])}</td></tr>'
+        for t in report["techniques"] if t["status"] != "NOT_APPLICABLE")
+    nxt = "".join(f'<li><code>{_esc(x["id"])}</code> {_esc(x["name"])} — {_esc(x["status"].replace("_", " "))}, impact {_esc(x["impact"])}</li>'
+                  for x in report["roadmap"][:5]) or '<li class="muted">No pending applicable techniques.</li>'
+    gates = "".join(f'<li>Budget <code>{_esc(b["benchmark"])}</code> {_esc(b["statistic"])} &le; {_esc(b["max_ms"])} ms: '
+                    f'<span class="status {_esc(b["status"])}">{_esc(b["status"])}</span></li>' for b in report["budgets"])
+    gates += "".join(f'<li>Regression <code>{_esc(x["benchmark"])}</code>: <span class="status {_esc(x["status"])}">{_esc(x["status"])}</span></li>'
+                     for x in report["regressions"])
+    return (head + f'<span class="status {_esc(report["status"])}">{_esc(report["status"])}</span></div>'
+            f'<p class="muted">Readiness = verified / applicable techniques at <code>{_esc(report["head"][:12])}</code>. '
+            'Static detection is a hint, not proof; lab timings are not real-user or production results.</p>'
+            f'<div class="stats">{cards}</div>'
+            f'<div class="card"><h3>Next optimizations</h3><ul>{nxt}</ul></div>'
+            f'<div class="card"><h3>Budgets &amp; regressions</h3><ul>{gates or "<li class=muted>No benchmarks configured (NOT_MEASURED).</li>"}</ul></div>'
+            f'<div class="table-wrap"><table><thead><tr><th>ID</th><th>Applicable technique</th><th>Status</th><th>Implementation</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div></section>')
+
+
 def render(
     snapshot,
     *,
@@ -361,6 +393,7 @@ def render(
     ai_resource_report=None,
     ai_usage_summary=None,
     demo_banner=None,
+    performance_report=None,
 ):
     checks = snapshot["checks"]
     counts = {
@@ -389,6 +422,7 @@ def render(
         ("checks", "Security & quality", "security", False),
         ("validation", "Validation evidence", "testing", True),
         ("reliability", "Release & reliability", "release", False),
+        ("performance", "Performance", "health", False),
         ("ai-resources", "AI resources", "health", False),
         ("handover", "AI handover", "handover", False),
         ("limitations", "Limitations", "check", False),
@@ -478,6 +512,7 @@ def render(
         f'<section id="reliability" tabindex="-1">'
         f'<div class="sec-head"><div class="sec-title">{_icon("release", 22)}<h2>Release Governance &amp; Reliability</h2></div></div>'
         f'{gov_block}{rows(ops)}<p class="muted">Financial ambiguity: stop retry, reconcile, obtain authorized correction.</p></section>'
+        f'{_render_performance_section(performance_report)}'
         f'{ai_resource_ui.render_section(ai_resource_report, ai_usage_summary, icon_html=_icon("health", 22))}'
         f'{_render_handover_section(handover)}'
         f'<section id="limitations" tabindex="-1">'

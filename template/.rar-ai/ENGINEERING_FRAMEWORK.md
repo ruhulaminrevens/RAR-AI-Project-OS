@@ -646,6 +646,10 @@ Compare actual before/after results under comparable conditions where applicable
 
 Provide a concise audit with root causes and evidence, prioritized roadmap, applicable implemented changes and affected files, before/after measurements, regression/load test evidence, remaining risks and blockers, deployment/rollback instructions and a verified checkpoint. If implementation is not authorized or access is unavailable, provide a scoped proposal or patch and explicitly identify unexecuted work.
 
+#### Automated assessment (RAR Performance Intelligence)
+
+From the central kit, `python rar.py --root <project> performance audit` classifies all 31 techniques for the detected stack (applicable, verified, pending, not measured, not applicable), lists static opportunities by file and line without copying source, and builds an impact/effort/risk roadmap. `performance status` summarizes readiness (verified / applicable). Optional `.rar-ai/performance.json` (schema `performance.v1`) records owner-reviewed applicability, implementation claims, evidence references, benchmarks and budgets. `performance benchmark --id <id>` previews an exact trusted command; `--run --digest <digest>` on a clean `ai/` task branch measures one warm-up plus repeats and keeps a local receipt in Git metadata. `performance compare` checks before/after regressions; `performance report --out docs/PERFORMANCE.md` writes a previewed Markdown report. Static detection is never proof: VERIFIED needs current passing test evidence or a current passing benchmark receipt. Lab timings are not real-user, production or load-test results. `release` includes failing budgets and regressions when the project opts in; `command-center` shows a Performance Readiness section. For remaining gaps use `find-skills --kind performance --gap`.
+
 ### 17. DevOps, CI/CD & Production Deployment
 
 Suggested file: `docs/DEPLOYMENT.md`

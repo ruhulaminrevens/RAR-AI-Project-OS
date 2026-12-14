@@ -459,16 +459,114 @@ def validate(root, a):
     return 0 if result["passed"] else 1
 
 
+def performance_command(root, a):
+    from rar_os.services import performance
+    if a.action in ("benchmark", "compare") and not a.id:
+        raise Stop("--id is required for " + a.action)
+    if a.action not in ("benchmark", "compare") and (a.id or a.baseline):
+        raise Stop("--id/--baseline only for benchmark or compare")
+    if a.run and a.action != "benchmark":
+        raise Stop("--run is only for benchmark")
+    if (a.out or a.apply) and a.action != "report":
+        raise Stop("--out/--apply are only for report")
+    if a.baseline and a.action != "compare":
+        raise Stop("--baseline is only for compare")
+    if a.action == "benchmark":
+        cfg = performance.load_config(root)
+        if a.run:
+            if not a.digest:
+                raise Stop("Benchmark run requires the preview --digest")
+            result = performance.benchmark_run(root, cfg, a.id, a.digest, atomic)
+            emit(result)
+            return 0 if result["status"] == "PASS" else 1
+        if a.digest:
+            raise Stop("--digest needs --run")
+        emit(performance.benchmark_plan(root, cfg, a.id)[0])
+        return 0
+    if a.action == "compare":
+        cfg = performance.load_config(root)
+        bench = next((b for b in (cfg or {}).get("benchmarks", []) if b["id"] == a.id), None)
+        if bench is None:
+            raise Stop("Unknown benchmark id")
+        result = performance.regression(root, cfg, bench, performance.load_receipts(root), baseline=a.baseline)
+        emit(result)
+        return 1 if result["status"] == "FAIL" else 0 if result["status"] == "PASS" else 2
+    report, _ = performance_audit(root)
+    if a.action == "report":
+        if a.out:
+            if a.digest and not a.apply:
+                raise Stop("--digest needs --apply")
+            emit(performance.report_plan(root, report, a.out, a.apply, a.digest, atomic))
+        else:
+            if a.apply or a.digest:
+                raise Stop("--apply needs --out")
+            print(performance.markdown(report))
+        return 0
+    result = report if a.action == "audit" else performance.status_view(report)
+
+    def render(d):
+        sm = d["summary"]
+        OUT.title("Performance Readiness", f"{d['status']} · readiness {sm['readiness_percent'] if sm['readiness_percent'] is not None else 'n/a'}%")
+        OUT.table(["TOTAL", "APPLICABLE", "VERIFIED", "PENDING", "NOT MEASURED", "N/A"],
+                  [[sm["total"], sm["applicable"], sm["verified"], sm["pending"], sm["not_measured"], sm["not_applicable"]]])
+        rows = d.get("techniques") or []
+        if rows:
+            OUT.table(["ID", "TECHNIQUE", "STATUS"], [[x["id"], x["name"], x["status"]] for x in rows])
+        for x in (d.get("roadmap") or d.get("next") or [])[:5]:
+            print(f"  next: {x['id']} {x['name']} ({x['status']}, impact {x['impact']})")
+        print(d["note"])
+    emit(result, render)
+    return 1 if result["status"] == "FAIL" else 0
+
+
+def validation_is_current(root):
+    try:
+        m = manifest(root)
+    except Stop:
+        return False
+    builtin, custom = validation_commands(root, m)
+    return evidence.current(local_evidence(root), state(root), builtin + custom)
+
+
+def performance_dashboard(root):
+    try:
+        return performance_audit(root)[0]
+    except (Stop, OSError, ValueError):
+        return None
+
+
+def performance_audit(root):
+    from rar_os.services import performance
+    try:
+        profile = manifest(root)["profile"]
+    except Stop:
+        profile = discovery.inspect_project(root)["recommended_profile"]
+    cfg = performance.load_config(root)
+    return performance.audit(root, FRAMEWORK.read_text(encoding="utf-8"), profile=profile,
+                             validation_current=validation_is_current(root), config=cfg), cfg
+
+
 def release(root):
     m, s, ev = manifest(root), state(root), local_evidence(root)
     builtin, custom = validation_commands(root, m)
     matched = evidence.current(ev, s, builtin + custom)
+    remaining = ["Verify project-specific tests, remote CI and review",
+                 "Obtain scoped release approval, backup and rollback evidence"]
+    perf = {"status": "NOT_CONFIGURED", "note": "Opt in with .rar-ai/performance.json; see `performance audit`."}
+    perf_blocked = False
+    if safe_path(root, META + "/performance.json").exists():
+        from rar_os.services import performance
+        perf = performance.release_summary(performance_audit(root)[0])
+        perf_blocked = perf["budget_failures"] > 0 or perf["regressions"] > 0
+        if perf_blocked:
+            remaining.append("Resolve failing performance budgets or regressions (performance status)")
+        elif perf["status"] != "PASS":
+            remaining.append("Review pending or unmeasured applicable performance techniques")
     print(json.dumps({"mode": "PREVIEW_ONLY", "profile": m["profile"], "risk": m["risk"],
-                      "state": s, "local_validation_current": matched,
+                      "state": s, "local_validation_current": matched, "performance": perf,
                       "release_authorized": False, "production_ready": False,
-                      "remaining": ["Verify project-specific tests, remote CI and review",
-                                    "Obtain scoped release approval, backup and rollback evidence"]}, indent=2))
-    return 0 if matched else 2
+                      "remaining": remaining}, indent=2))
+    return 0 if matched and not perf_blocked else 2
 
 
 # ---------------------------------------------------------------------------
@@ -1329,6 +1427,14 @@ def build_parser():
     x.add_argument("--risk", choices=RISK, default="standard")
     x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
     x.add_argument("--ai-node", help="Existing roadmap node ID for new-work readiness review")
+    x = sub.add_parser("performance", help="Evidence-bound performance audit, readiness, benchmarks and regression checks")
+    x.add_argument("action", choices=("audit", "status", "benchmark", "compare", "report"))
+    x.add_argument("--id", help="Benchmark id from .rar-ai/performance.json (benchmark, compare)")
+    x.add_argument("--baseline", help="With compare: receipt name to compare the latest receipt against")
+    x.add_argument("--run", action="store_true", help="With benchmark: execute after preview")
+    x.add_argument("--out", help="With report: project-relative .md output")
+    x.add_argument("--apply", action="store_true", help="With report --out: write after preview")
+    x.add_argument("--digest")
     x = sub.add_parser("find-skills", help="Find relevant local references and plan safe external skill discovery")
     x.add_argument("--task", required=True, help="Local task description; never sent externally")
     x.add_argument("--kind", choices=routing.KINDS)
@@ -1449,6 +1555,8 @@ def main(argv=None):
             return 0
         if not root.is_dir() or root == KIT or KIT in root.parents or root in KIT.parents or root == root.parent:
             raise Stop("Choose a separate existing application root")
+        if a.cmd == "performance":
+            return performance_command(root, a)
         if a.cmd == "find-skills":
             from rar_os.services import skill_discovery
             selected = routing.route(root, a.task, profile=a.profile, kind=a.kind, risk=a.risk,
@@ -1574,6 +1682,7 @@ def main(argv=None):
                     "handover": handover_rep,
                     "ai_resource_report": resource_report,
                     "ai_usage_summary": ai_usage_dashboard(root),
+                    "performance_report": performance_dashboard(root),
                 }
             center_result = command_center.export(root, KIT, snapshot, a.out, a.apply, a.digest, atomic,
                                                   options=cc_options, context=cc_context)
