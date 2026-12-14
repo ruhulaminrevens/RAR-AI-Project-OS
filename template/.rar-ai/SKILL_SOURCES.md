@@ -193,3 +193,14 @@ Use `python rar.py skills --design-tools` or `python rar.py --format pretty skil
 ### Frontend five-tool provenance and boundaries
 
 The requested names are matched to the upstreams above by purpose; the original video URL was not supplied. Awesome DESIGN.md is a reference library, not an official brand system. Taste Skill already has a reviewed RAR reference at the same pin (section 7); no duplicate installation. The Vercel Web Design Guidelines skill was inspected at the existing Agent Skills pin; its SKILL.md identifies the bundled rules snapshot at https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md and declares SHA-256 d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234 (upstream declaration only, not independently verified). Review the full rules and applicable license before adoption; do not fetch moving rules at audit time. Playwright CLI skill was inspected at the stated pin; its shell/browser permissions are not adopted by RAR. The selected Image-to-Code skill is in Leonxlnx/imagegen-skills at the stated pin, not the existing Taste Skill revision. Upstream image-generation mandates are not adopted: owner-approved visual source, existing project constraints and zero-extra-cost policy take precedence. No upstream files, rules, hooks, assets or binaries are redistributed or executed.
+
+## Optional AI Intelligence references — 2026-12-14
+
+Repository identity, default-branch revision, license metadata and README claims inspected. Reference pins only, not approved executable releases; no upstream code bundled or run.
+
+- omniroute: https://github.com/cheaper-inference/OmniRoute/tree/07c070231e2c6dd7229b9a2a55bbb17ee395755e ; MIT (repository metadata), provider-routing.
+- claude-mem: https://github.com/thedotmack/claude-mem/tree/eef59132bbe0665bed1629763e57292bd2bed9b3 ; Apache-2.0 (repository metadata), memory.
+- headroom: https://github.com/headroomlabs-ai/headroom/tree/5bb695a68a4775f595914b26ad1a0971eb2939d6 ; Apache-2.0 (repository metadata), compression.
+- task-observer: https://github.com/rebelytics/one-skill-to-rule-them-all/tree/407f62489d7553c67e7579c4f16ecd20f05371c2 ; CC-BY-4.0 (repository metadata), learning.
+
+OmniRoute documents third-party free tiers with changing availability and terms, not a grant of free tokens. Claude-Mem documents optional hosted trial/payment setup, cloud sync, default analytics and screenshot retention; local storage alone does not establish local inference. Headroom describes local compression/retrieval and a learning command that can modify agent files. Task Observer documents local proposals requiring installation approval. These upstream claims are not verified runtime behavior. Apply USAGE_OPTIMIZATION.md section 9 and the explicit review contract in docs/AI_INTELLIGENCE.md. No automatic install, external routing, cloud sync or self-modification.

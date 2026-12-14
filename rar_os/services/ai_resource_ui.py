@@ -100,6 +100,17 @@ def _usage_summary(usage):
             f'<ul>{"".join(rows)}</ul><p class="muted">Reported outcomes only; not provider telemetry or verified task completion.</p></div>')
 
 
+def _intelligence_summary():
+    from . import ai_intelligence
+    rows = ai_intelligence.status()["tools"]
+    items = "".join(f'<li>{_e(row["id"])} — {_e(row["execution"])}</li>' for row in rows)
+    return ('<div class="card"><h3>Optional AI Intelligence</h3>'
+            '<p>NOT_CONFIGURED — local review only; no provider or plugin execution.</p>'
+            f'<ul>{items}</ul><p>Use <code>python rar.py ai-intelligence status</code> or '
+            '<code>python rar.py ai-intelligence benchmark</code>. '
+            'Preflight blocks restricted or unknown data. A review result does not authorize transfer.</p></div>')
+
+
 def render_section(report=None, usage=None, *, icon_html=""):
     sec_status = "NOT_CONFIGURED" if not report else report["status"]
     head = (
@@ -111,7 +122,7 @@ def render_section(report=None, usage=None, *, icon_html=""):
     if not report:
         if usage_block.startswith('<div class="card">'):
             usage_block = f'<div class="cards resource-summary">{usage_block}</div>'
-        return head + '<p class="muted">NOT_CONFIGURED — no explicit manual quota observation provided. No availability assumed.</p>' + usage_block + '</section>'
+        return head + '<p class="muted">NOT_CONFIGURED — no explicit manual quota observation provided. No availability assumed.</p>' + usage_block + _intelligence_summary() + '</section>'
     held = report["status"] == "HOLD"
     pools = []
     for pool, windows in sorted(report["pools"].items()):
@@ -147,4 +158,4 @@ def render_section(report=None, usage=None, *, icon_html=""):
             f'<p>Recommended: <strong>{_e(report["recommended"] or "None")}</strong> · Checkpoint required: <strong>{"Yes" if report["checkpoint_required"] else "No"}</strong></p>'
             f'<p>{_e(report["next"])}</p>{summary_html}{usage_note}<div class="resource-pools">{"".join(pools)}</div>'
             f'<div class="table-wrap"><table><thead><tr><th>Model alias</th><th>Shared pool</th><th>Tier</th><th>State</th><th>Reason</th></tr></thead><tbody>{models}</tbody></table></div>'
-            '<p class="muted">Manual observations, not live account telemetry. No provider execution, switching, release permission or automatic quota reset.</p></section>')
+            '<p class="muted">Manual observations, not live account telemetry. No provider execution, switching, release permission or automatic quota reset.</p>' + _intelligence_summary() + '</section>')

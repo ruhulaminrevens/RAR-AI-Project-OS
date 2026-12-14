@@ -1345,6 +1345,9 @@ def build_parser():
     x.add_argument("--event", help="Project-relative JSON usage observation; omit to list local receipts")
     x.add_argument("--apply", action="store_true")
     x.add_argument("--digest")
+    x = sub.add_parser("ai-intelligence", help="Offline optional AI tool status, synthetic benchmark and metadata preflight")
+    x.add_argument("action", choices=("status", "benchmark", "preflight"))
+    x.add_argument("--input", help="Project-relative metadata JSON for preflight only")
     x = sub.add_parser("context", help="Bounded, secret-filtered context bundle for any AI")
     x.add_argument("--file", action="append", default=[])
     x.add_argument("--limit", type=int, metavar="1000..64000", default=24000)
@@ -1426,6 +1429,13 @@ def main(argv=None):
             return skills(a)
         if a.cmd == "framework":
             return framework(a)
+        if a.cmd == "ai-intelligence" and a.action != "preflight":
+            from rar_os.services import ai_intelligence
+            if a.input is not None:
+                raise Stop("--input is only for preflight")
+            result = ai_intelligence.status() if a.action == "status" else ai_intelligence.benchmark()
+            emit(result)
+            return 1 if result["status"] == "FAIL" else 0
         if a.cmd == "scaffold":
             scaffold_report = scaffold.scaffold(a.target, KIT, a.profile, apply=a.apply,
                                                 expected_digest=a.digest, writer=atomic)
@@ -1676,6 +1686,21 @@ def main(argv=None):
             print(json.dumps(bridge.export(value, output=a.out, apply=a.apply,
                                           expected_digest=a.digest, writer=atomic), indent=2, ensure_ascii=True))
             return 0
+        if a.cmd == "ai-intelligence":
+            from rar_os.services import ai_intelligence
+            if not a.input:
+                raise Stop("Preflight requires project-relative --input metadata")
+            path = safe_path(root, a.input)
+            if not path.is_file():
+                raise Stop("AI intelligence metadata missing")
+            with path.open("rb") as stream:
+                raw = stream.read(ai_intelligence.MAX_INPUT + 1)
+            observed = state(root)
+            result = ai_intelligence.preflight(ai_intelligence.parse(raw), observed)
+            if state(root) != observed:
+                raise Stop("Git state changed during intelligence preflight")
+            emit(result)
+            return 2 if result["status"] == "HOLD" else 0
         if a.cmd == "ai-usage":
             return ai_usage_command(root, a)
         if a.cmd == "context":

@@ -272,6 +272,18 @@ python rar.py --format pretty skills --design-tools --stage qa
 
 Keep the current stack and approved visual system; use actual local/browser/native tests. All external references are disabled for execution by default. No source packages or service credentials are bundled; verify component terms, actual free usage, compatibility and isolated acceptance before activation.
 
+### AI Intelligence — optional local review
+
+[AI Intelligence reference and configuration guide](docs/AI_INTELLIGENCE.md) covers OmniRoute, Claude-Mem, Headroom and Task Observer. Use the existing AI Resource Command Center and new offline commands:
+
+```powershell
+python rar.py ai-intelligence status
+python rar.py ai-intelligence benchmark
+python rar.py --root <project> ai-intelligence preflight --input <git-excluded-metadata.json>
+```
+
+No external packages, providers or hooks are installed. Public/synthetic pilot data only; fail closed on restricted/unknown classification, unreviewed provider, stale checkpoint or missing controls. All review results are advisory; no external action, token savings or release authorization is implied.
+
 ## ⚡ Quick Start
 
 **প্রয়োজন:** Git এবং Python 3.11 বা নতুন। কোনো `pip install`, server, API key বা subscription লাগে না।
