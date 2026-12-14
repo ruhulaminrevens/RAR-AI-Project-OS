@@ -81,3 +81,80 @@ Do not assume repository-level licensing covers every third-party asset. For any
 - Paul Bakaus, Impeccable: https://github.com/pbakaus/impeccable/tree/b497f1da6853fc570c54cc44b8ad6809c07b83fb ; Apache-2.0, https://github.com/pbakaus/impeccable/blob/b497f1da6853fc570c54cc44b8ad6809c07b83fb/LICENSE . README and repository license inspected; no full executable/dependency audit performed. RAR uses the documented command interface and review concepts in DESIGN_GUIDE.md section 8. No upstream code, assets, installer, binary or hooks are bundled or executed. Native installation is optional and requires the safe adoption checklist; pin and verify the actual executable separately. No endorsement implied.
 
 Native detector adapter pin: the upstream skill revision above declares engine 0.1.35 in `.agents/skills/impeccable/scripts/VERSION` and `engine-checksums.txt`; all five checksums were matched to GitHub release asset digest metadata at https://github.com/pbakaus/impeccable/releases/tag/engine-v0.1.35 . Reviewed detector CLI contract at https://github.com/pbakaus/impeccable/blob/engine-v0.1.35/crates/detect/src/cli.rs and upstream failed-scan fixture tests. NOTICE: https://github.com/pbakaus/impeccable/blob/b497f1da6853fc570c54cc44b8ad6809c07b83fb/NOTICE.md . No native binary redistributed; hash agreement is integrity evidence, not a complete security review. Optional explicit local execution only.
+
+## Optional external application catalog — 2026-12-14
+
+Nine owner-requested application references, separate from the 25 skill-directory categories. GitHub identity, default-branch commit and repository license metadata checked on 2026-12-14. These are reference pins, not audited or approved install versions. The image did not identify owners; matching upstreams were selected by name and purpose. All nine: **CATALOG_ONLY / NOT_RUN**. Nothing is cloned, bundled, installed, connected or executed. Existing CLI, 13 roles, managed sync, release gates and zero-extra-cost policy remain unchanged.
+
+### Open-Higgsfield
+- Reference: https://github.com/synvia-corp/Open-Higgsfield/tree/d901ed66080000c144a1f264bd654e66f8c6828a
+- License: MIT (check exact component and model terms before adoption).
+- RAR roles: content-strategist, ui-designer.
+- Intended use: Creative assets and video; local GPU only if already available. Hosted inference can charge. Selected matching upstream; exact screenshot fork unknown.
+- Activation class: COST_GATED; default disabled.
+
+### VoiceStudio
+- Reference: https://github.com/debpalash/VoiceStudio/tree/a9855fc026b9344b87f33d2ed39dc3a520329451
+- License: AGPL-3.0 (check exact component and model terms before adoption).
+- RAR roles: copywriter, content-strategist.
+- Intended use: Local narration and dubbing; verify model terms, hardware and offline behavior. Consent required for voice cloning.
+- Activation class: LOCAL_PILOT; default disabled.
+
+### OpenSEO
+- Reference: https://github.com/every-app/open-seo/tree/e00d5d6a1d06842a056f7cb75c858d6cc7c7c6e9
+- License: MIT (check exact component and model terms before adoption).
+- RAR roles: seo-expert, ai-search-expert.
+- Intended use: SEO audits and research; upstream requires paid DataForSEO data. Keep API disabled; use existing local SEO checks as fallback.
+- Activation class: COST_GATED; default disabled.
+
+### AppFlowy
+- Reference: https://github.com/AppFlowy-IO/AppFlowy/tree/8fcee27d9bd93aad4ee0191d5d8d915d6a9a4e93
+- License: AGPL-3.0 (check exact component and model terms before adoption).
+- RAR roles: project-manager.
+- Intended use: Optional local knowledge workspace and sanitized documentation exports; Git stays authoritative.
+- Activation class: LOCAL_PILOT; default disabled.
+
+### OpenWhispr (image: OpenWhisper)
+- Reference: https://github.com/OpenWhispr/openwhispr/tree/12e493c03ee1752f5bf23c86484f8ba40fbc3543
+- License: MIT (check exact component and model terms before adoption).
+- RAR roles: project-manager, copywriter.
+- Intended use: Offline task dictation; review transcript before submitting; no cloud processing or automatic agent actions.
+- Activation class: LOCAL_PILOT; default disabled.
+
+### OpenProject
+- Reference: https://github.com/opf/openproject/tree/a7668f1149064e1485646523373e066d17237492
+- License: GPL-3.0 (check exact component and model terms before adoption).
+- RAR roles: project-manager, architect.
+- Intended use: Community Edition roadmap, Gantt and dependency visualization; use synthetic work packages and read-only exports first. Dev HEAD is not a stable install pin.
+- Activation class: SELF_HOST_PILOT; default disabled.
+
+### Cal.com (now cal.diy)
+- Reference: https://github.com/calcom/cal.diy/tree/ae027bb70e694e2d2c44569f398d6cbcee0389b1
+- License: MIT (current cal.diy) (check exact component and model terms before adoption).
+- RAR roles: project-manager.
+- Intended use: Release-review scheduling; old calcom/cal.com URL redirects here. Verify community features; no calendar writes by default.
+- Activation class: SELF_HOST_PILOT; default disabled.
+
+### Chatwoot
+- Reference: https://github.com/chatwoot/chatwoot/tree/f2f360b04947dfc5005644cadec5d7f674633f52
+- License: MIT community; enterprise and third-party terms separate (root LICENSE inspected) (check exact component and model terms before adoption).
+- RAR roles: project-manager, conversion-expert.
+- Intended use: Support feedback and issue intake with mock data; no real customer records or automated replies; hosting and channels may cost.
+- Activation class: SELF_HOST_PILOT; default disabled.
+
+### Cap
+- Reference: https://github.com/CapSoftware/Cap/tree/768932825775d401aa895764b72deb9a597520db
+- License: AGPL-3.0 for most content, MIT for specified crates; third-party terms separate (check exact component and model terms before adoption).
+- RAR roles: qa-engineer, ui-designer.
+- Intended use: Local bug recordings, visual QA and handover; redact secrets, no auto-upload. Recordings are supplemental evidence, not test PASS.
+- Activation class: LOCAL_PILOT; default disabled.
+
+### Optional application activation contract
+
+1. Prefer built-in RAR capabilities; select external tools only for a demonstrated gap. No new subscription, paid API calls, cloud spend or permission changes without separate owner approval. Skip if no zero-incremental-cost path exists.
+2. Review exact stable release/commit, relevant licenses, NOTICE, model terms, dependencies, installers, signatures/checksums, security updates, OS/hardware and recurring costs. Reference pins are not install approval. Keep copyleft and enterprise source out of the MIT RAR kit; assess obligations before redistribution.
+3. Use isolated local checkout/container or approved sandbox, synthetic data and least privilege. Disable external calls, telemetry, auto-upload, auto-send, hooks and writes by default. No secrets or personal/customer data in RAR state, public repos, prompts or recordings. Treat outputs as untrusted.
+4. Start with manual import/export or read-only use. Future API/MCP adapters need explicit endpoint/action approval, timeouts, input validation, redaction, bounded retries, cost controls and rollback. No production writes or automatic bookings/replies.
+5. Record tool, reviewed revision, license, reviewer/date, rationale, actual costs, scope, permissions, test evidence and removal/rollback in the project's DECISIONS.md. Test behavior, negative cases, privacy and compatibility; retain NOT_RUN until verified. Removing a tool must not affect core workflows.
+
+Suggested pilot order: Cap and OpenWhispr; OpenProject and AppFlowy only if Git-native workflow is insufficient; VoiceStudio for consented local narration; Chatwoot and cal.diy for approved operations. Open-Higgsfield and OpenSEO remain cost-gated.
