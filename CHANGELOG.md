@@ -3,7 +3,7 @@
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
 ## [3.1.0] — 2026-12-14 · Intelligent Engineering Studio
-Prepared on owner request; publication status is recorded in `docs/v3/RELEASE_GATE.json`. Full notes: `docs/releases/v3.1.0.md`.
+Released by owner authorization (independent review waived by the owner); see `docs/v3/RELEASE_GATE.json`. Full notes: `docs/releases/v3.1.0.md`.
 ### Added
 - **Performance Audit & Readiness Engine** (`performance audit|status|benchmark|compare|report`): stack detection, applicability of the 31 domain-16 techniques, bounded static scanner (paths/lines only), evidence validator, preview/digest-bound benchmark runs with local receipts, budgets, regression detection, impact/effort/risk roadmap, Markdown report, Command Center section, release-readiness input and Find Skills hint. Optional config `.rar-ai/performance.json` (`schemas/performance.v1.json`); guide `docs/PERFORMANCE_ENGINE.md`.
 - **RAR Design Studio**: 20-entry pinned reference registry and selective workflow (Design Guide §9); offline `skills --design-tools [--stage ...]`.

@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "target": "3.1.0",
-  "status": "BLOCKED",
-  "release_authorized": false,
+  "status": "RELEASED",
+  "release_authorized": true,
   "title": "Intelligent Engineering Studio",
   "preparation": {
     "requested_by": "repository owner (ruhulaminrevens)",
@@ -17,12 +17,12 @@
   },
   "gates": {
     "V310-01-implementing-agent-review": "PASS: code, security, privacy, compatibility and regression review of PR #38 and the performance engine; no release-blocking issue found (docs/releases/v3.1.0.md)",
-    "V310-02-independent-human-review": "PENDING_OWNER_DECISION",
-    "V310-03-cross-platform-ci-final-head": "PENDING",
+    "V310-02-independent-human-review": "WAIVED_BY_OWNER (2026-12-14); implementing-agent review recorded, no independent review claimed",
+    "V310-03-cross-platform-ci-final-head": "PASS: 13/13 on 534b534 (run 49211216084); release head re-run recorded in docs/releases/v3.1.0.md",
     "V310-04-existing-project-sync-and-rollback": "PASS: synthetic project adopted with v3.0.0, synced to the candidate (7 managed updates, 0 conflicts) and back to v3.0.0",
     "V310-05-optional-external-runtimes": "NOT_RUN: Design Studio, application, AI Intelligence and Find Skills references are CATALOG_ONLY; no upstream runtime installed or executed",
     "V310-06-runtime-sast-triage": "PASS: Bandit 1.9.4 0 MEDIUM/HIGH; one new LOW false positive (ai_intelligence.py B105) triaged in T360_SAST_TRIAGE.md",
-    "V310-07-final-release-authorization": "PENDING_OWNER_DECISION"
+    "V310-07-final-release-authorization": "GRANTED_BY_OWNER (2026-12-14)"
   },
   "previous_release": {
     "schema": 2,
@@ -47,5 +47,14 @@
     },
     "automated_publication": "held: release.yml has no write token; future releases also need an explicit owner action"
   },
-  "automated_publication": "held: release.yml has no write token; every release needs an explicit owner action"
+  "automated_publication": "held: release.yml has no write token; every release needs an explicit owner action",
+  "authorization": {
+    "by": "repository owner (ruhulaminrevens)",
+    "date": "2026-12-14",
+    "method": "explicit owner decision in the engineering session (decision card: waive independent review and authorize merge, tag and GitHub release)",
+    "binding": "git tag v3.1.0 on the post-merge main commit and the CI runs recorded in docs/releases/v3.1.0.md"
+  },
+  "evidence": {
+    "ci": "13/13 jobs passed on candidate 534b534 (run 49211216084): test matrix windows/macos/ubuntu x Python 3.11/3.12/3.13, browser-smoke, php-smoke, sast-smoke, candidate-smoke"
+  }
 }

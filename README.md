@@ -67,7 +67,7 @@
 > [!IMPORTANT]
 > **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
-> **Release status:** v3.1.0 — Intelligent Engineering Studio (2026-12-14) adds the Performance Audit & Readiness Engine, RAR Design Studio, AI Intelligence review, Motion patterns and task-aware Find Skills; its publication is recorded in the [release gate](docs/v3/RELEASE_GATE.json) and [release notes](docs/releases/v3.1.0.md). v3.0.0 (2026-12-09) was released by owner authorization after 13/13 cross-platform CI (Windows, macOS, Linux × Python 3.11–3.13, plus browser, PHP, SAST and candidate lanes). Independent human review was waived by the owner and is recorded in the release gate. Python/Node scratch-to-stage is out of scope for 3.0 (static staging only). See [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), and [upgrade guide](docs/v3/MIGRATION_GUIDE.md).
+> **Release status:** v3.1.0 — Intelligent Engineering Studio (2026-12-14) adds the Performance Audit & Readiness Engine, RAR Design Studio, AI Intelligence review, Motion patterns and task-aware Find Skills; released by owner authorization with independent review waived (recorded in the [release gate](docs/v3/RELEASE_GATE.json)) and [release notes](docs/releases/v3.1.0.md). v3.0.0 (2026-12-09) was released by owner authorization after 13/13 cross-platform CI (Windows, macOS, Linux × Python 3.11–3.13, plus browser, PHP, SAST and candidate lanes). Independent human review was waived by the owner and is recorded in the release gate. Python/Node scratch-to-stage is out of scope for 3.0 (static staging only). See [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), and [upgrade guide](docs/v3/MIGRATION_GUIDE.md).
 
 ### Engineering workflow (v3.0 / v3.1)
 
@@ -118,7 +118,7 @@ Status snapshot, 2026-12-14. Always verify current GitHub release, PR state and 
 
 | Baseline | Status | Usage |
 |---|---|---|
-| [v3.1.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.1.0) | Stable once published (see release gate) | Default for existing and new projects |
+| [v3.1.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.1.0) | Published stable | Default for existing and new projects |
 | [v3.0.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.0.0) | Previous stable | Rollback target; see [migration guide](docs/v3/MIGRATION_GUIDE.md) |
 | [v2.4.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v2.4.0) | Older stable | Rollback target for v2 manifests |
 
