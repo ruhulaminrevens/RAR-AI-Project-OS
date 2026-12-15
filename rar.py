@@ -441,15 +441,16 @@ def validate(root, a):
         if not exe:
             results.append({"command": command, "status": "NOT RUN", "reason": "tool unavailable"})
             continue
-        outcome = run_trusted([str(Path(exe).absolute()), *command[1:]], root, a.timeout)
+        outcome = run_trusted([str(Path(exe).absolute()), *command[1:]], root, a.timeout, VALIDATE_OUTPUT_BYTES)
         empty = command[0] == "python" and "-m" in command and "unittest" in command and re.search(rb"Ran\s+0\s+tests?", outcome.output)
         row = {"command": command, "status": "FAIL" if empty else outcome.status,
                "exit": outcome.exit_code}
         if outcome.reason or empty:
             row["reason"] = "empty test suite" if empty else outcome.reason
+        if outcome.reason == "output budget exceeded":
+            row["output_limit_bytes"] = VALIDATE_OUTPUT_BYTES
         results.append(row)
-        print("Check " + str(len(results)) + ": " + row["status"] +
-              " (raw output withheld; " + str(outcome.captured_bytes) + " bytes captured)")
+        print(validate_line(len(results), row, outcome.captured_bytes))
     after = state(root)
     result = {"utc": utc(), "head": s["head"], "branch": s["branch"],
               "clean": not s["dirty"] and not after["dirty"] and after["head"] == s["head"] and after["branch"] == s["branch"],
@@ -457,6 +458,24 @@ def validate(root, a):
     write_evidence(root, result)
     print(json.dumps(result, indent=2))
     return 0 if result["passed"] else 1
+
+
+VALIDATE_OUTPUT_BYTES = 65536
+
+
+def validate_line(n, row, captured):
+    """One terminal line per check: status, why it failed, and how much output was withheld."""
+    line = "Check " + str(n) + ": " + row["status"]
+    if row["status"] != "PASS":
+        why = row.get("reason")
+        if row.get("exit") is not None and why in (None, "nonzero exit"):
+            why = "exit code " + str(row["exit"])
+        if why == "output budget exceeded":
+            why = ("output budget exceeded: the check printed more than " + str(VALIDATE_OUTPUT_BYTES) +
+                   " bytes and was stopped; make it quieter (for example unittest -b or a terse reporter)")
+        if why:
+            line += " - " + why
+    return line + " (raw output withheld; " + str(captured) + " bytes captured)"
 
 
 def performance_command(root, a):
@@ -557,9 +576,9 @@ def release(root):
     if safe_path(root, META + "/performance.json").exists():
         from rar_os.services import performance
         perf = performance.release_summary(performance_audit(root)[0])
-        perf_blocked = perf["budget_failures"] > 0 or perf["regressions"] > 0
+        perf_blocked = perf["budget_failures"] > 0 or perf["regressions"] > 0 or perf["benchmark_failures"] > 0
         if perf_blocked:
-            remaining.append("Resolve failing performance budgets or regressions (performance status)")
+            remaining.append("Resolve failing performance budgets, benchmark runs or regressions (performance status)")
         elif perf["status"] != "PASS":
             remaining.append("Review pending or unmeasured applicable performance techniques")
     print(json.dumps({"mode": "PREVIEW_ONLY", "profile": m["profile"], "risk": m["risk"],
@@ -1641,13 +1660,15 @@ def main(argv=None):
                 cc_options["ai_risk"] = effective_risk
             cc_context = None
             if a.apply:
-                rm_proj = None
+                rm_proj, rm_error = None, None
                 try:
                     rm_data = roadmap_svc.load(root)
                     if rm_data is not None:
                         rm_proj = progress_svc.project_progress(root, rm_data, max_age_seconds=a.max_age)
-                except (Stop, OSError, ValueError):
-                    rm_proj = None
+                except Stop as exc:
+                    rm_proj, rm_error = None, str(exc) or "progress stopped"
+                except (OSError, ValueError):
+                    rm_proj, rm_error = None, "roadmap or evidence could not be read"
                 sec_rep = security.scan(root)
                 gov_rep = lifecycle.evaluate_release_governance(
                     root,
@@ -1675,6 +1696,7 @@ def main(argv=None):
                     )
                 cc_context = {
                     "roadmap_projection": rm_proj,
+                    "roadmap_error": rm_error,
                     "github_evidence": gh_rep,
                     "portfolio": port_rep,
                     "security_report": sec_rep,

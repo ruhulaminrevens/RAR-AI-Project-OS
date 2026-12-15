@@ -81,6 +81,7 @@ T = [
 ]
 SIGNALS = [re.compile(x[6], re.I) if x[6] else None for x in T]
 DEPS = {"package.json", "composer.json", "pyproject.toml", "requirements.txt", "pubspec.yaml", "Pipfile", "go.mod", "Gemfile"}
+CLIENT_ROUTING = re.compile(r"""(?:addEventListener\(\s*["'](?:hashchange|popstate)["']|\bon(?:hashchange|popstate)\s*=)""")
 TRAIT_TEXT = {
     "spa": re.compile(r"[\"'](react|react-dom|vue|svelte|@angular/core|preact|solid-js|next|nuxt|@sveltejs/kit)[\"']\s*:"),
     "react": re.compile(r"[\"'](react|preact|next)[\"']\s*:"),
@@ -293,6 +294,11 @@ def scan(root, files):
                         traits.add("spa")
         if TEST.search(rel):
             continue
+        if (suffix in (".js", ".mjs", ".ts") and not name.endswith(".min.js") and "spa" not in traits
+                and CLIENT_ROUTING.search(text)):
+            # Framework-free single-page apps route on hashchange/popstate; no framework
+            # dependency is declared, so the dependency rule above cannot see them.
+            traits.add("spa")
         if suffix in (".html", ".htm", ".php", ".twig", ".jsx", ".tsx", ".vue", ".svelte", ".astro"):
             for n, line in enumerate(text.splitlines(), 1):
                 if re.search(r"<script[^>]*src=[\"']https?://", line, re.I) and not re.search(r"\b(async|defer)\b", line):
@@ -468,8 +474,10 @@ def audit(root, framework_text, *, profile, validation_current, config=None, rec
         item["priority"] = n
     budgets = evaluate_budgets(cfg, receipts)
     regressions = [regression(root, cfg, b, receipts) for b in cfg["benchmarks"]]
+    benchmarks = [benchmark_summary(bid, _latest(receipts, bid), bench_state[bid]) for bid in benches]
     readiness = round(100 * counts["VERIFIED"] / applicable) if applicable else None
-    failing = [b for b in budgets if b["status"] == "FAIL"] + [r for r in regressions if r["status"] == "FAIL"]
+    failing = ([b for b in budgets if b["status"] == "FAIL"] + [r for r in regressions if r["status"] == "FAIL"]
+               + [b for b in benchmarks if b["status"] == "FAIL"])
     overall = ("FAIL" if failing else "PASS" if applicable and counts["VERIFIED"] == applicable else "REVIEW")
     from .skill_discovery import STACK, QUERIES
     prefix = STACK.get(profile, "")
@@ -481,7 +489,7 @@ def audit(root, framework_text, *, profile, validation_current, config=None, rec
                     "pending": counts["PENDING"], "not_measured": counts["NOT_MEASURED"],
                     "not_applicable": counts["NOT_APPLICABLE"], "readiness_percent": readiness},
         "techniques": rows, "roadmap": roadmap, "findings": inv["findings"],
-        "budgets": budgets, "regressions": regressions,
+        "benchmarks": benchmarks, "budgets": budgets, "regressions": regressions,
         "scan": {"files_scanned": inv["files_scanned"], "bytes_scanned": inv["bytes_scanned"], "truncated": inv["truncated"]},
         "skill_discovery": {
             "suggested": bool(roadmap),
@@ -494,6 +502,28 @@ def audit(root, framework_text, *, profile, validation_current, config=None, rec
                  "database, network, browser and production metrics need separate authorized access and evidence."),
     }
     return result
+
+
+def benchmark_summary(bench_id, receipt, evidence_state):
+    """Latest-run view of one benchmark, so a failed run is visible instead of reading as NOT_MEASURED."""
+    if receipt is None:
+        return {"benchmark": bench_id, "status": "NOT_MEASURED", "evidence_state": evidence_state, "receipt": None}
+    failure = receipt.get("failure") if isinstance(receipt.get("failure"), dict) else None
+    row = {"benchmark": bench_id, "status": receipt.get("status") if receipt.get("status") in ("PASS", "FAIL") else "UNKNOWN",
+           "evidence_state": evidence_state, "receipt": receipt.get("receipt"), "execution": receipt.get("execution"),
+           "reason": receipt.get("reason") or None}
+    if failure:
+        row["failure"] = {k: failure.get(k) for k in ("run", "phase", "of_measured", "exit_code", "runner_reason",
+                                                       "completed_measured_runs", "captured_bytes")}
+    return row
+
+
+def _describe_failure(b):
+    f = b.get("failure") or {}
+    if not f:
+        return b.get("reason") or "latest run failed"
+    where = "warm-up run" if f.get("phase") == "warm-up" else f"measured run {f.get('run')} of {f.get('of_measured')}"
+    return f"{where} failed: {f.get('runner_reason') or 'unknown'} (exit code {f.get('exit_code')})"
 
 
 def _percentile(samples, q):
@@ -513,6 +543,11 @@ def evaluate_budgets(cfg, receipts):
     for g in cfg["budgets"]:
         r = _latest(receipts, g["benchmark"])
         key = {"p50": "p50_ms", "p95": "p95_ms", "max": "max_ms"}[g["statistic"]]
+        if r is not None and r.get("execution") == "FAIL":
+            # A failed latest run is a failed gate, not a missing measurement.
+            out.append({**g, "status": "FAIL", "observed_ms": None, "run_failed": True,
+                        "reason": "Latest run failed: " + str(r.get("reason") or "unknown"), "receipt": r.get("receipt")})
+            continue
         if r is None or r.get("execution") != "PASS" or not isinstance(r.get("stats"), dict):
             out.append({**g, "status": "NOT_MEASURED", "observed_ms": None})
             continue
@@ -586,13 +621,21 @@ def benchmark_run(root, cfg, bench_id, expected, writer):
     if not plan["available"]:
         raise Stop("Benchmark executable unavailable")
     argv = [plan["executable"], *bench["argv"][1:]]
-    samples, execution, reason = [], "PASS", ""
+    samples, execution, reason, failure = [], "PASS", "", None
     for n in range(bench["repeats"] + 1):
         start = time.perf_counter_ns()
         outcome = run_trusted(argv, cwd, bench["timeout"])
         elapsed = (time.perf_counter_ns() - start) / 1e6
         if outcome.status != "PASS":
             execution, reason = "FAIL", outcome.reason or ("exit code " + str(outcome.exit_code))
+            # Enough to tell a crash, a timeout and an output overflow apart without
+            # storing the raw output: it stays withheld, only its size and digest are kept.
+            failure = {"run": n, "phase": "warm-up" if n == 0 else "measured", "of_measured": bench["repeats"],
+                       "exit_code": outcome.exit_code, "runner_reason": outcome.reason,
+                       "elapsed_ms": round(elapsed, 3), "completed_measured_runs": len(samples),
+                       "captured_bytes": outcome.captured_bytes,
+                       "output_sha256": hashlib.sha256(outcome.output).hexdigest(),
+                       "output": "withheld"}
             break
         if n:
             samples.append(elapsed)
@@ -605,7 +648,7 @@ def benchmark_run(root, cfg, bench_id, expected, writer):
                "repeats": bench["repeats"], "execution": execution,
                "samples_ms": [round(x, 3) for x in samples] if execution == "PASS" else [],
                "stats": stats(samples) if execution == "PASS" else None,
-               "reason": reason, "lab_only": True}
+               "reason": reason, "failure": failure, "lab_only": True}
     own = {"budgets": [g for g in cfg["budgets"] if g["benchmark"] == bench_id]}
     gate = evaluate_budgets(own, [dict(receipt, receipt="(this run)")])
     receipt["budgets"] = [{k: g[k] for k in ("statistic", "max_ms", "status", "observed_ms")} for g in gate]
@@ -620,7 +663,8 @@ def benchmark_run(root, cfg, bench_id, expected, writer):
 
 
 def status_view(report):
-    keep = ("schema", "status", "configured", "profile", "head", "summary", "budgets", "regressions", "release_authorized")
+    keep = ("schema", "status", "configured", "profile", "head", "summary", "benchmarks", "budgets", "regressions",
+            "release_authorized")
     view = {k: report[k] for k in keep}
     view["kind"] = "RAR_PERFORMANCE_STATUS"
     view["next"] = report["roadmap"][:5]
@@ -633,6 +677,7 @@ def release_summary(report):
     return {"status": report["status"], "readiness_percent": s["readiness_percent"],
             "verified": s["verified"], "applicable": s["applicable"],
             "budget_failures": sum(b["status"] == "FAIL" for b in report["budgets"]),
+            "benchmark_failures": sum(b["status"] == "FAIL" for b in report.get("benchmarks", [])),
             "regressions": sum(r["status"] == "FAIL" for r in report["regressions"])}
 
 
@@ -658,8 +703,12 @@ def markdown(report):
     else:
         lines.append("No pending applicable techniques.")
     lines += ["", "## Budgets and regressions", ""]
+    for b in report.get("benchmarks", []):
+        if b["status"] == "FAIL":
+            lines.append(f"- Benchmark `{b['benchmark']}` latest run **FAIL**: {_describe_failure(b)} (receipt {b['receipt']})")
     for b in report["budgets"]:
-        lines.append(f"- Budget `{b['benchmark']}` {b['statistic']} ≤ {b['max_ms']} ms: **{b['status']}** (observed {b['observed_ms']})")
+        detail = b["reason"] if b.get("run_failed") else f"observed {b['observed_ms']}"
+        lines.append(f"- Budget `{b['benchmark']}` {b['statistic']} ≤ {b['max_ms']} ms: **{b['status']}** ({detail})")
     for r in report["regressions"]:
         lines.append(f"- Regression `{r['benchmark']}`: **{r['status']}** {r.get('reason') or ''}".rstrip())
     if not report["budgets"] and not report["regressions"]:

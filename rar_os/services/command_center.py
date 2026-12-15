@@ -84,7 +84,19 @@ def _icon(slot, size=18):
     return icons.render_svg(slot, size=size)
 
 
-def _render_roadmap_section(rm):
+def _unavailable(section_id, icon, title, error):
+    return (
+        f'<section id="{section_id}" tabindex="-1"><div class="sec-head"><div class="sec-title">'
+        f'{_icon(icon, 22)}<h2>{title}</h2></div>'
+        f'<span class="status UNAVAILABLE">UNAVAILABLE</span></div>'
+        f'<p class="muted"><code>.rar-ai/roadmap.json</code> exists, but progress could not be computed: {_esc(error)}. '
+        f'Run <code>python rar.py --root &lt;project&gt; progress</code> to see the error. No progress is assumed.</p></section>'
+    )
+
+
+def _render_roadmap_section(rm, error=None):
+    if error:
+        return _unavailable("roadmap", "roadmap", "Interactive Roadmap &amp; Dependency DAG", error)
     if not rm:
         return (
             f'<section id="roadmap" tabindex="-1"><div class="sec-head"><div class="sec-title">'
@@ -177,7 +189,9 @@ def _render_roadmap_section(rm):
     )
 
 
-def _render_tasks_section(rm):
+def _render_tasks_section(rm, error=None):
+    if error:
+        return _unavailable("tasks", "tasks", "Milestones, Kanban &amp; Timeline", error)
     if not rm:
         return (
             f'<section id="tasks" tabindex="-1"><div class="sec-head"><div class="sec-title">'
@@ -367,8 +381,11 @@ def _render_performance_section(report):
         for t in report["techniques"] if t["status"] != "NOT_APPLICABLE")
     nxt = "".join(f'<li><code>{_esc(x["id"])}</code> {_esc(x["name"])} — {_esc(x["status"].replace("_", " "))}, impact {_esc(x["impact"])}</li>'
                   for x in report["roadmap"][:5]) or '<li class="muted">No pending applicable techniques.</li>'
-    gates = "".join(f'<li>Budget <code>{_esc(b["benchmark"])}</code> {_esc(b["statistic"])} &le; {_esc(b["max_ms"])} ms: '
-                    f'<span class="status {_esc(b["status"])}">{_esc(b["status"])}</span></li>' for b in report["budgets"])
+    from .performance import _describe_failure
+    gates = "".join(f'<li>Benchmark <code>{_esc(b["benchmark"])}</code> latest run: <span class="status FAIL">FAIL</span> '
+                    f'{_esc(_describe_failure(b))}</li>' for b in report.get("benchmarks", []) if b["status"] == "FAIL")
+    gates += "".join(f'<li>Budget <code>{_esc(b["benchmark"])}</code> {_esc(b["statistic"])} &le; {_esc(b["max_ms"])} ms: '
+                     f'<span class="status {_esc(b["status"])}">{_esc(b["status"])}</span></li>' for b in report["budgets"])
     gates += "".join(f'<li>Regression <code>{_esc(x["benchmark"])}</code>: <span class="status {_esc(x["status"])}">{_esc(x["status"])}</span></li>'
                      for x in report["regressions"])
     return (head + f'<span class="status {_esc(report["status"])}">{_esc(report["status"])}</span></div>'
@@ -394,10 +411,20 @@ def render(
     ai_usage_summary=None,
     demo_banner=None,
     performance_report=None,
+    roadmap_error=None,
 ):
     checks = snapshot["checks"]
+    # The header counts every probe this report shows, including the security scan
+    # and the performance audit; leaving them out showed "FAIL 0" beside a failing scan.
+    probes = [x["status"] for x in checks]
+    if security_report:
+        probes.append(security_report.get("status", "UNKNOWN"))
+    if performance_report:
+        probes.append(performance_report.get("status", "UNKNOWN"))
+    if roadmap_error:
+        probes.append("UNAVAILABLE")
     counts = {
-        s: sum(x["status"] == s for x in checks)
+        s: sum(p == s for p in probes)
         for s in ("PASS", "FAIL", "STALE", "REVIEW", "UNAVAILABLE", "NOT_RUN", "NOT_CONFIGURED")
     }
     cards = "".join(
@@ -439,16 +466,29 @@ def render(
     if security_report:
         sec_status = security_report.get("status", "UNKNOWN")
         sec_findings = security_report.get("findings", [])
+        sec_findings = [f for f in sec_findings if isinstance(f, dict)] if isinstance(sec_findings, list) else []
+        # High findings first, so a long review list cannot hide them.
+        sec_findings.sort(key=lambda f: 0 if str(f.get("severity", "")).lower() == "high" else 1)
+        shown = sec_findings[:20]
+
+        def where(f):
+            path = f.get("path") or "[path withheld]"
+            return f'{path}:{f["line"]}' if f.get("line") else path
+
         sec_rows = "".join(
-            f'<li><code>{_esc(f.get("path", ""))}:{_esc(f.get("line", ""))}</code> — {_esc(f.get("rule", f.get("kind", "finding")))} ({_esc(f.get("severity", "INFO"))})</li>'
-            for f in (sec_findings[:20] if isinstance(sec_findings, list) else [])
+            f'<li><code>{_esc(where(f))}</code> — {_esc(f.get("rule", f.get("kind", "finding")))} ({_esc(f.get("severity", "INFO"))})</li>'
+            for f in shown
         ) or '<li class="muted">No findings reported in this scoped scan.</li>'
+        high_n, review_n = security_report.get("high"), security_report.get("review")
+        sec_total = (f'<p class="muted">{_esc(high_n)} high · {_esc(review_n)} review · showing {len(shown)} '
+                     f'(high first). Run <code>python rar.py --root PROJECT security</code> for the full list.</p>'
+                     if isinstance(high_n, int) and isinstance(review_n, int) else "")
         sec_block = (
             f'<div class="card" style="margin-bottom:14px">'
             f'<div class="sec-head"><h3>{_icon("security_alert", 16)} Scoped Security Scan</h3>'
             f'<span class="status {_esc(sec_status)}">{_esc(sec_status)}</span></div>'
             f'<p class="muted">Locations and rule IDs only; raw secret values are never rendered.</p>'
-            f'<ul>{sec_rows}</ul></div>'
+            f'{sec_total}<ul>{sec_rows}</ul></div>'
         )
 
     gov_block = ""
@@ -499,8 +539,8 @@ def render(
         f'<div class="stats">{cards}</div>'
         f'<p class="muted">Counts reflect only the probes in this report; no production readiness score or automatic release approval.</p>'
         f'</section>'
-        f'{_render_roadmap_section(roadmap_projection)}'
-        f'{_render_tasks_section(roadmap_projection)}'
+        f'{_render_roadmap_section(roadmap_projection, roadmap_error)}'
+        f'{_render_tasks_section(roadmap_projection, roadmap_error)}'
         f'{_render_portfolio_section(portfolio)}'
         f'{_render_github_section(github_evidence)}'
         f'<section id="checks" tabindex="-1">'

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from ..core import git
-from ..core.paths import safe_path
+from ..core.paths import Stop, safe_path
 from . import dependencies, roadmap as roadmap_svc
 
 STATUSES = (
@@ -31,13 +31,16 @@ def _parse_utc(value):
 
 def _load_task_records(root):
     records = {}
-    task_dir = safe_path(Path(root), ".rar-ai/task-state")
+    # The task-state folder is a directory: safe_path must be told so, or it rejects
+    # the folder as an "Unexpected path type" as soon as one task record exists.
+    task_dir = safe_path(Path(root), ".rar-ai/task-state", directory=True)
     if not task_dir.is_dir():
         return records
     for path in sorted(task_dir.glob("*.json")):
         try:
+            path = safe_path(Path(root), f".rar-ai/task-state/{path.name}")
             item = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (Stop, OSError, ValueError):
             continue
         if isinstance(item, dict) and isinstance(item.get("id"), str):
             records[item["id"]] = item

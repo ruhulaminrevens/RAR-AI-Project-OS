@@ -8,10 +8,17 @@ from ..core.git import git, state
 from ..core.paths import Stop, safe_path
 from ..core.journal import digest
 
+# Vendor token prefixes are case-sensitive in the real formats, so this part of the
+# pattern stays case-sensitive inside the otherwise case-insensitive rules below and
+# must start at a word boundary. Without that, ordinary words ("asian_...", "task-...")
+# and base64 blobs ("...AKIAqg...") were reported as high-severity secrets.
+TOKEN_PREFIX = (r"(?-i:(?<![A-Za-z0-9])(?:(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]{12,}"
+                r"|sk-[A-Za-z0-9_-]{12,}|(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Za-z0-9])|xox[baprs]-[A-Za-z0-9-]{10,}))")
+
 # Sensitive classes excluded even if tracked. Metadata is projected, not dumped.
 DENY_PATH = re.compile(r"(^|[._/ -])(env|secrets?|credentials?|passwords?|private|keys?|tokens?|dump|backup|customers?|clients?|employees?|payroll|ledger|invoices?|transactions?|records?|data|logs?|exports?|fixtures?|testdata)([._/ -]|$)|\.(pem|key|p12|pfx|sql|sqlite3?|db|xlsx?|csv|tsv|zip|log|jsonl|pdf|docx?)$", re.I)
 DENY_TEXT = re.compile(
-    r"-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|sk-|AKIA|ASIA|xox[baprs]-)[A-Za-z0-9_-]{12,}"
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----|" + TOKEN_PREFIX +
     r"|(?:password|passwd|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|secret|authorization)['\"]?\s*[:=]\s*['\"]?[^\s'\",;]{4,}"
     r"|Bearer\s+[A-Za-z0-9._-]{8,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"
     r"|[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@"

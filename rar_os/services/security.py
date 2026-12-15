@@ -5,10 +5,10 @@ import re
 import shutil
 from ..core.git import git, state
 from ..core.paths import Stop, safe_path
-from .context import DENY_PATH, DENY_TEXT
+from .context import DENY_PATH, DENY_TEXT, TOKEN_PREFIX
 
 SECRET = re.compile(
-    r"-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|sk-|AKIA|ASIA|xox[baprs]-)[A-Za-z0-9_-]{12,}"
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----|" + TOKEN_PREFIX +
     r"|(?:password|passwd|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|secret)['\"]?\s*[:=]\s*['\"][^'\"\r\n]{6,}"
     r"|Bearer\s+[A-Za-z0-9._-]{8,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}", re.I)
 MAX_FILES = 4000
@@ -29,6 +29,11 @@ def scan(root):
             high += 1
         else:
             review += 1
+        if len(findings) >= MAX_FINDINGS and severity == "high":
+            # Keep high findings when the list is full: drop the last review finding instead.
+            drop = next((i for i in range(len(findings) - 1, -1, -1) if findings[i]["severity"] != "high"), None)
+            if drop is not None:
+                findings.pop(drop)
         if len(findings) < MAX_FINDINGS:
             findings.append({"path_id": hashlib.sha256(rel.encode("utf-8", "replace")).hexdigest()[:16],
                              "path": None if DENY_PATH.search(rel) or DENY_TEXT.search(rel) else rel,
