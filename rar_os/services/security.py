@@ -29,6 +29,11 @@ def scan(root):
             high += 1
         else:
             review += 1
+        if len(findings) >= MAX_FINDINGS and severity == "high":
+            # Keep high findings when the list is full: drop the last review finding instead.
+            drop = next((i for i in range(len(findings) - 1, -1, -1) if findings[i]["severity"] != "high"), None)
+            if drop is not None:
+                findings.pop(drop)
         if len(findings) < MAX_FINDINGS:
             findings.append({"path_id": hashlib.sha256(rel.encode("utf-8", "replace")).hexdigest()[:16],
                              "path": None if DENY_PATH.search(rel) or DENY_TEXT.search(rel) else rel,

@@ -1641,13 +1641,15 @@ def main(argv=None):
                 cc_options["ai_risk"] = effective_risk
             cc_context = None
             if a.apply:
-                rm_proj = None
+                rm_proj, rm_error = None, None
                 try:
                     rm_data = roadmap_svc.load(root)
                     if rm_data is not None:
                         rm_proj = progress_svc.project_progress(root, rm_data, max_age_seconds=a.max_age)
-                except (Stop, OSError, ValueError):
-                    rm_proj = None
+                except Stop as exc:
+                    rm_proj, rm_error = None, str(exc) or "progress stopped"
+                except (OSError, ValueError):
+                    rm_proj, rm_error = None, "roadmap or evidence could not be read"
                 sec_rep = security.scan(root)
                 gov_rep = lifecycle.evaluate_release_governance(
                     root,
@@ -1675,6 +1677,7 @@ def main(argv=None):
                     )
                 cc_context = {
                     "roadmap_projection": rm_proj,
+                    "roadmap_error": rm_error,
                     "github_evidence": gh_rep,
                     "portfolio": port_rep,
                     "security_report": sec_rep,

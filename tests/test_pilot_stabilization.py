@@ -230,5 +230,95 @@ class PlainJsSpaTraitTests(unittest.TestCase):
         self.assertNotIn("spa", traits)
 
 
+def _snapshot():
+    from rar_os.services import observability
+    return {"observed_utc": "2026-12-15T00:00:00Z", "head": "a" * 40, "max_age_seconds": 3600,
+            "checks": [observability.row("git", "PASS", "Clean"), observability.row("validation", "PASS", "Current"),
+                       observability.row("local_stage", "NOT_CONFIGURED", "No stage")],
+            "note": "Synthetic snapshot"}
+
+
+def _count(doc, label):
+    import re
+    m = re.search(r'<div class="stat"><span>' + label + r'</span><b>(\d+)</b></div>', doc)
+    return int(m.group(1))
+
+
+class CommandCenterHonestyTests(unittest.TestCase):
+    """D5: header counts left out the security scan, highs were hidden behind review rows,
+    and a progress error looked like an unconfigured roadmap."""
+
+    def _security(self):
+        review = [{"path_id": f"r{i}", "path": None, "line": 0, "kind": "sensitive-path-review", "severity": "review"}
+                  for i in range(25)]
+        high = [{"path_id": "h1", "path": "src/app.js", "line": 7, "kind": "potential-credential", "severity": "high"}]
+        return {"status": "FAIL", "high": 1, "review": 25, "findings": review + high}
+
+    def test_header_counts_include_security_and_performance(self):
+        doc = command_center.render(_snapshot(), security_report=self._security(),
+                                    performance_report=None)
+        self.assertEqual(_count(doc, "FAIL"), 1)
+        self.assertEqual(_count(doc, "PASS"), 2)
+
+    def test_high_findings_listed_first_and_withheld_paths_named(self):
+        doc = command_center.render(_snapshot(), security_report=self._security())
+        block = doc[doc.index("Scoped Security Scan"):]
+        block = block[:block.index("</ul>")]
+        self.assertIn("src/app.js:7", block)
+        self.assertLess(block.index("src/app.js:7"), block.index("[path withheld]"))
+        self.assertNotIn("None:0", block)
+        self.assertIn("1 high · 25 review · showing 20", block)
+
+    def test_progress_error_is_unavailable_not_unconfigured(self):
+        doc = command_center.render(_snapshot(), roadmap_error="Unexpected path type")
+        for sec_id in ("roadmap", "tasks"):
+            section = doc[doc.index(f'<section id="{sec_id}"'):]
+            section = section[:section.index("</section>")]
+            self.assertIn("UNAVAILABLE", section)
+            self.assertNotIn("NOT_CONFIGURED", section)
+            self.assertIn("Unexpected path type", section)
+        self.assertEqual(_count(doc, "UNAVAILABLE"), 1)
+
+    def test_scan_keeps_high_findings_when_the_list_is_full(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            _init_repo(root)
+            logs = root / "logs"
+            logs.mkdir()
+            for i in range(security.MAX_FINDINGS + 5):
+                (logs / f"run{i:03d}.log").write_text("ok\n", encoding="utf-8")
+            (root / "zz.js").write_text("const k = 'ghp_" + "a" * 20 + "';\n", encoding="utf-8")
+            _git(root, "add", "-A")
+            _git(root, "commit", "-m", "many")
+            result = security.scan(root)
+            self.assertEqual(result["high"], 1)
+            self.assertTrue(result["findings_truncated"])
+            self.assertEqual(sum(f["severity"] == "high" for f in result["findings"]), 1)
+            self.assertEqual(len(result["findings"]), security.MAX_FINDINGS)
+
+    def test_cli_command_center_reports_progress_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve() / "proj"
+            root.mkdir()
+            _init_repo(root)
+            rc, out, err = _run(root, "roadmap", "init", "--repository", "owner/proj")
+            digest = json.loads(out)["plan_digest"]
+            rc, out, err = _run(root, "roadmap", "init", "--repository", "owner/proj", "--apply", "--digest", digest)
+            self.assertEqual(rc, 0, err)
+            (root / ".rar-ai" / "task-state").write_text("not a folder", encoding="utf-8")
+            _git(root, "add", "-A")
+            _git(root, "commit", "-m", "broken task-state")
+            dest = Path(tmp).resolve() / "out" / "cc.html"
+            dest.parent.mkdir()
+            rc, out, err = _run(root, "command-center", "--out", str(dest))
+            self.assertEqual(rc, 0, err)
+            digest = json.loads(out)["plan_digest"]
+            rc, out, err = _run(root, "command-center", "--out", str(dest), "--apply", "--digest", digest)
+            self.assertEqual(rc, 0, err)
+            doc = dest.read_text(encoding="utf-8")
+            section = doc[doc.index('<section id="roadmap"'):]
+            self.assertIn("UNAVAILABLE", section[:section.index("</section>")])
+
+
 if __name__ == "__main__":
     unittest.main()
