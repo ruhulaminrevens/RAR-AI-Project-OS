@@ -320,5 +320,37 @@ class CommandCenterHonestyTests(unittest.TestCase):
             self.assertIn("UNAVAILABLE", section[:section.index("</section>")])
 
 
+class ValidateReasonTests(unittest.TestCase):
+    """C1: validate printed 'FAIL (raw output withheld; 65536 bytes captured)' with no reason."""
+
+    def _project(self, tmp, checks):
+        root = Path(tmp).resolve()
+        _init_repo(root)
+        rc, _, err = _run(root, "adopt", "--profile", "generic", "--apply")
+        self.assertEqual(rc, 0, err)
+        path = root / ".rar-ai" / "project.json"
+        m = json.loads(path.read_text(encoding="utf-8"))
+        m["checks"] = checks
+        path.write_text(json.dumps(m), encoding="utf-8")
+        _git(root, "add", "-A")
+        _git(root, "commit", "-m", "checks")
+        return root
+
+    def test_output_budget_and_exit_code_are_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._project(tmp, [["python", "-c", "print('x' * 200000)"],
+                                       ["python", "-c", "import sys; sys.exit(4)"],
+                                       ["python", "-c", "print('quiet')"]])
+            rc, out, err = _run(root, "validate", "--custom", "--run")
+            self.assertEqual(rc, 1)
+            lines = [x for x in out.splitlines() if x.startswith("Check ")]
+            self.assertIn("FAIL - output budget exceeded: the check printed more than 65536 bytes", lines[0])
+            self.assertIn("FAIL - exit code 4", lines[1])
+            self.assertTrue(lines[2].startswith("Check 3: PASS (raw output withheld;"), lines[2])
+            self.assertNotIn("xxxx", out)
+            result, _ = json.JSONDecoder().raw_decode(out[out.index("{\n  \"utc\""):])
+            self.assertEqual(result["checks"][0]["output_limit_bytes"], 65536)
+
+
 if __name__ == "__main__":
     unittest.main()
