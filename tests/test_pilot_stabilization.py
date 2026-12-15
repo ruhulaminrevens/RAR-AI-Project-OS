@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 import rar
-from rar_os.services import progress, roadmap
+from rar_os.services import context, progress, roadmap, security
 
 
 def _git(path, *args):
@@ -82,6 +82,40 @@ class TaskStateDirectoryTests(unittest.TestCase):
             self.assertEqual(rc, 0, err)
             proj = json.loads(out)
             self.assertIn("T1", [n["id"] for n in proj["nodes"]])
+
+
+class CredentialPatternTests(unittest.TestCase):
+    """D2: case-insensitive vendor prefixes flagged ordinary words and base64 as high secrets."""
+
+    FAKE_AWS = "AKIA" + "ABCDEFGHIJKLMNOP"  # synthetic, split so this file is not itself flagged
+
+    def test_ordinary_text_is_not_a_credential(self):
+        for text in ("const region = 'asian_and_pacific_markets';",
+                     "img = 'data:image/png;base64,R0lGODlhAKIAqgCyAAAAAAAAACH5BAEAAAAALAAAAAA'",
+                     "see task-management-overview-notes for details",
+                     "GHP_" + "a" * 20):
+            with self.subTest(text=text):
+                self.assertIsNone(security.SECRET.search(text))
+                self.assertIsNone(context.DENY_TEXT.search(text))
+
+    def test_real_token_shapes_are_still_flagged(self):
+        for text in ("aws = '" + self.FAKE_AWS + "'", "ghp_" + "a" * 20, "github_pat_" + "b" * 20,
+                     "sk-" + "c" * 20, "xoxb-" + "1" * 12):
+            with self.subTest(text=text[:8]):
+                self.assertIsNotNone(security.SECRET.search(text))
+                self.assertIsNotNone(context.DENY_TEXT.search(text))
+
+    def test_scan_counts_only_the_real_token(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            _init_repo(root)
+            (root / "app.js").write_text("const r = 'asian_and_pacific_markets';\nconst k = '" + self.FAKE_AWS + "';\n",
+                                         encoding="utf-8")
+            _git(root, "add", "app.js")
+            _git(root, "commit", "-m", "app")
+            result = security.scan(root)
+            self.assertEqual(result["high"], 1)
+            self.assertEqual([f["line"] for f in result["findings"] if f["severity"] == "high"], [2])
 
 
 if __name__ == "__main__":
