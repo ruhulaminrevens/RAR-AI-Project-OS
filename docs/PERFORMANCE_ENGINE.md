@@ -6,12 +6,13 @@ Turns Engineering Framework domain 16 (31 optimization techniques) from guidance
 
 | Module | Implementation |
 |---|---|
-| Project detection | Bounded inventory of tracked files (≤3,000 text files, ≤256 KiB each, ≤24 MiB): traits `web`, `spa`, `react`, `api`, `db`, `ai`, `images`, `fonts`, `deps`, `mobile`. Vendor/build folders and test files are excluded from implementation signals. |
+| Project detection | Bounded inventory of tracked files (≤3,000 text files, ≤256 KiB each, ≤24 MiB): traits `web`, `spa`, `react`, `api`, `db`, `ai`, `images`, `fonts`, `deps`, `mobile`. `spa` also comes from a `hashchange`/`popstate` listener in non-test, non-minified JavaScript, so framework-free single-page apps are detected. Vendor/build folders and test files are excluded from implementation signals. |
 | Applicability engine | Each technique has required traits; infrastructure techniques (CDN, Redis, queues, OpenTelemetry, server location, SSR, virtualization, pooling, load balancing, RUM, optimistic UI, debouncing, third-party scripts) are conditional and only apply when a signal, a static opportunity or the owner shows a need. Owner overrides win; `not_applicable` needs a reason. |
 | Performance scanner | Static implementation signals and opportunities (`SELECT *`, query inside a loop, blocking third-party scripts, images without `loading`, large images/scripts). Reports paths and line numbers only, never source text. |
 | Evidence validator | VERIFIED requires an implementation (detected or owner-claimed) **and** valid evidence: a tracked test file with current passing `validate --run` evidence at the same commit, or a passing benchmark receipt that is within `max_evidence_age_days`, recorded at an ancestor of HEAD, and made with the same argv/unit/repeats. Detection alone gives NOT_MEASURED. |
 | Benchmark engine | `performance benchmark --id ID` previews; `--run --digest D` on a clean `ai/` branch runs one warm-up plus 3–30 repeats via the bounded trusted runner (no shells, minimal environment, timeout, output cap). Receipts live in Git metadata (`<git-common-dir>/rar-performance/`), never committed. |
-| Performance budget | `budgets` cap p50/p95/max milliseconds per benchmark; evaluated on the latest receipt. |
+| Performance budget | `budgets` cap p50/p95/max milliseconds per benchmark; evaluated on the latest receipt. A failed latest run fails the budget (`run_failed: true`) instead of reading as NOT_MEASURED. |
+| Failed runs | A failed receipt records `failure`: which run failed (`warm-up` or measured run n of N), exit code, runner reason (nonzero exit, timeout, output budget), elapsed time, completed measured runs, and the size and SHA-256 of the captured output. Raw output stays withheld. The audit lists each benchmark's latest run under `benchmarks`. |
 | Regression detector | `performance compare --id ID [--baseline RECEIPT]` compares p50 of two receipts with the same command and host fingerprint; change above `regression_threshold_percent` is FAIL; different command/host is NOT_COMPARABLE. |
 | Optimization planner | Pending and unmeasured applicable techniques ranked by impact, effort, risk and detected opportunities. |
 | Find-skills integration | Audit output suggests `find-skills --kind performance --gap` with a generic controlled-vocabulary query; external search stays NOT_RUN. |
@@ -55,7 +56,7 @@ Benchmarks must name an executable (`python` resolves to the running interpreter
 
 ## Readiness
 
-`readiness_percent = verified / applicable`. Overall status: FAIL on a failing budget or regression, PASS when every applicable technique is verified, otherwise REVIEW. This is an engineering readiness signal, not a production performance certification.
+`readiness_percent = verified / applicable`. Overall status: FAIL on a failing budget, regression or latest benchmark run, PASS when every applicable technique is verified, otherwise REVIEW. This is an engineering readiness signal, not a production performance certification.
 
 ## Limits (NOT_RUN unless separately evidenced)
 

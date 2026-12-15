@@ -2,6 +2,16 @@
 
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
+## [Unreleased]
+Engine stabilization from the first external pilot (NABIAD, Issue #36). Not released; a version needs separate owner authorization.
+### Fixed
+- `progress` and `roadmap init` stopped with "Unexpected path type" once `.rar-ai/task-state/` held a task record (D1).
+- Credential detection matched vendor token prefixes case-insensitively, so words such as `asian_...`, `task-...` and base64 data were high findings. Prefixes are now case-sensitive and word-bounded; AWS key ids need the real shape (D2).
+- A failed benchmark run read as NOT_MEASURED with overall REVIEW. Receipts now say which run failed and why (raw output still withheld); the audit, budgets, release check, report and Command Center show the failure (D3).
+- Framework-free single-page apps (hash/popstate routing) were not given the `spa` trait (D4).
+- Command Center header counts left out the security scan and performance audit; high findings could be hidden behind review rows shown as `None:0`; a progress error looked like NOT_CONFIGURED. `security` keeps high findings when its list is full (D5).
+- `validate` printed a FAIL line without the reason; it now names an output-budget overrun (with its limit) or the exit code (C1).
+
 ## [3.1.0] — 2026-12-14 · Intelligent Engineering Studio
 Released by owner authorization (independent review waived by the owner); see `docs/v3/RELEASE_GATE.json`. Full notes: `docs/releases/v3.1.0.md`.
 ### Added
