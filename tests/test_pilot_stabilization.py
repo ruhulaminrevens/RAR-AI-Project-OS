@@ -206,5 +206,29 @@ class FailedBenchmarkVisibilityTests(unittest.TestCase):
             self.assertEqual(receipt["failure"]["completed_measured_runs"], 0)
 
 
+class PlainJsSpaTraitTests(unittest.TestCase):
+    """D4: a framework-free hash-routed app was not detected as an SPA."""
+
+    def _traits(self, files):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel, text in files.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text, encoding="utf-8")
+            return set(performance.scan(root, sorted(files))["traits"])
+
+    def test_hash_routed_plain_js_app_is_spa(self):
+        traits = self._traits({"index.html": "<div id=app></div>",
+                               "src/app.js": "function route(){}\nwindow.addEventListener('hashchange', route);\n"})
+        self.assertIn("spa", traits)
+        self.assertIn("web", traits)
+
+    def test_static_site_and_tests_and_vendored_code_are_not_spa(self):
+        traits = self._traits({"index.html": "<p>hi</p>", "src/site.js": "console.log(history.length);\n",
+                               "tests/route.test.js": "addEventListener('popstate', f)\n",
+                               "vendor/lib.min.js": "addEventListener('popstate', f)\n"})
+        self.assertNotIn("spa", traits)
+
+
 if __name__ == "__main__":
     unittest.main()

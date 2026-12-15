@@ -81,6 +81,7 @@ T = [
 ]
 SIGNALS = [re.compile(x[6], re.I) if x[6] else None for x in T]
 DEPS = {"package.json", "composer.json", "pyproject.toml", "requirements.txt", "pubspec.yaml", "Pipfile", "go.mod", "Gemfile"}
+CLIENT_ROUTING = re.compile(r"""(?:addEventListener\(\s*["'](?:hashchange|popstate)["']|\bon(?:hashchange|popstate)\s*=)""")
 TRAIT_TEXT = {
     "spa": re.compile(r"[\"'](react|react-dom|vue|svelte|@angular/core|preact|solid-js|next|nuxt|@sveltejs/kit)[\"']\s*:"),
     "react": re.compile(r"[\"'](react|preact|next)[\"']\s*:"),
@@ -293,6 +294,11 @@ def scan(root, files):
                         traits.add("spa")
         if TEST.search(rel):
             continue
+        if (suffix in (".js", ".mjs", ".ts") and not name.endswith(".min.js") and "spa" not in traits
+                and CLIENT_ROUTING.search(text)):
+            # Framework-free single-page apps route on hashchange/popstate; no framework
+            # dependency is declared, so the dependency rule above cannot see them.
+            traits.add("spa")
         if suffix in (".html", ".htm", ".php", ".twig", ".jsx", ".tsx", ".vue", ".svelte", ".astro"):
             for n, line in enumerate(text.splitlines(), 1):
                 if re.search(r"<script[^>]*src=[\"']https?://", line, re.I) and not re.search(r"\b(async|defer)\b", line):
