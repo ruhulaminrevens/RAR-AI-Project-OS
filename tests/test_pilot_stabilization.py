@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 import rar
-from rar_os.services import context, progress, roadmap, security
+from rar_os.services import command_center, context, performance, progress, roadmap, security
 
 
 def _git(path, *args):
@@ -116,6 +116,94 @@ class CredentialPatternTests(unittest.TestCase):
             result = security.scan(root)
             self.assertEqual(result["high"], 1)
             self.assertEqual([f["line"] for f in result["findings"] if f["severity"] == "high"], [2])
+
+
+FLAKY_BENCH = """import hashlib, os, pathlib, sys, tempfile
+marker = pathlib.Path(tempfile.gettempdir()) / ("rar-d3-" + hashlib.sha256(os.getcwd().encode()).hexdigest()[:16])
+n = int(marker.read_text()) if marker.exists() else 0
+marker.write_text(str(n + 1))
+print("synthetic benchmark output line")
+sys.exit(3 if n == FAIL_AT else 0)
+"""
+
+
+class FailedBenchmarkVisibilityTests(unittest.TestCase):
+    """D3: a failed run recorded only 'nonzero exit' and read as NOT_MEASURED with overall REVIEW."""
+
+    def _project(self, tmp, fail_at):
+        root = Path(tmp).resolve() / "proj"
+        root.mkdir()
+        _init_repo(root)
+        (root / "bench").mkdir()
+        (root / "bench" / "work.py").write_text(FLAKY_BENCH.replace("FAIL_AT", str(fail_at)), encoding="utf-8")
+        (root / ".rar-ai").mkdir()
+        (root / ".rar-ai" / "performance.json").write_text(json.dumps({
+            "schema": 1,
+            "benchmarks": [{"id": "work", "argv": ["python", "bench/work.py"], "repeats": 3, "timeout": 60}],
+            "budgets": [{"benchmark": "work", "statistic": "p95", "max_ms": 60000}],
+            "techniques": {"PERF-11": {"implementation": "implemented", "evidence": ["benchmark:work"]}}}), encoding="utf-8")
+        _git(root, "add", "-A")
+        _git(root, "commit", "-m", "bench")
+        return root
+
+    def _bench(self, root):
+        rc, out, err = _run(root, "performance", "benchmark", "--id", "work")
+        self.assertEqual(rc, 0, err)
+        digest = json.loads(out)["plan_digest"]
+        rc, out, err = _run(root, "performance", "benchmark", "--id", "work", "--run", "--digest", digest)
+        return rc, json.loads(out)
+
+    def _cleanup_marker(self, root):
+        import hashlib
+        marker = Path(tempfile.gettempdir()) / ("rar-d3-" + hashlib.sha256(str(root).encode()).hexdigest()[:16])
+        self.addCleanup(lambda: marker.unlink(missing_ok=True))
+
+    def test_measured_run_failure_is_recorded_and_fails_the_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._project(tmp, fail_at=2)  # warm-up 0, measured 1 pass, measured 2 fails
+            self._cleanup_marker(root)
+            rc, receipt = self._bench(root)
+            self.assertEqual(receipt["status"], "FAIL")
+            failure = receipt["failure"]
+            self.assertEqual((failure["run"], failure["phase"], failure["exit_code"]), (2, "measured", 3))
+            self.assertEqual(failure["completed_measured_runs"], 1)
+            self.assertEqual(failure["runner_reason"], "nonzero exit")
+            self.assertEqual(failure["output"], "withheld")
+            self.assertGreater(failure["captured_bytes"], 0)
+            self.assertNotIn("synthetic benchmark output", json.dumps(receipt))
+
+            rc, out, _ = _run(root, "performance", "audit")
+            report = json.loads(out)
+            self.assertEqual(report["status"], "FAIL")
+            self.assertEqual(report["benchmarks"][0]["status"], "FAIL")
+            self.assertEqual(report["benchmarks"][0]["failure"]["run"], 2)
+            self.assertEqual(report["budgets"][0]["status"], "FAIL")
+            self.assertTrue(report["budgets"][0]["run_failed"])
+            self.assertEqual(performance.release_summary(report)["benchmark_failures"], 1)
+            md = performance.markdown(report)
+            self.assertIn("measured run 2 of 3 failed: nonzero exit (exit code 3)", md)
+            html = command_center._render_performance_section(report)
+            self.assertIn("measured run 2 of 3 failed", html)
+
+            rc, out, _ = _run(root, "performance", "status")
+            self.assertEqual(json.loads(out)["benchmarks"][0]["status"], "FAIL")
+
+            # A later passing run replaces the failure as the latest evidence.
+            import time
+            time.sleep(1.1)
+            rc, receipt = self._bench(root)
+            self.assertEqual(receipt["status"], "PASS", receipt)
+            self.assertIsNone(receipt["failure"])
+            rc, out, _ = _run(root, "performance", "audit")
+            self.assertEqual(json.loads(out)["benchmarks"][0]["status"], "PASS")
+
+    def test_warm_up_failure_is_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._project(tmp, fail_at=0)
+            self._cleanup_marker(root)
+            rc, receipt = self._bench(root)
+            self.assertEqual(receipt["failure"]["phase"], "warm-up")
+            self.assertEqual(receipt["failure"]["completed_measured_runs"], 0)
 
 
 if __name__ == "__main__":

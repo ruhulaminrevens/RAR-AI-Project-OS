@@ -557,9 +557,9 @@ def release(root):
     if safe_path(root, META + "/performance.json").exists():
         from rar_os.services import performance
         perf = performance.release_summary(performance_audit(root)[0])
-        perf_blocked = perf["budget_failures"] > 0 or perf["regressions"] > 0
+        perf_blocked = perf["budget_failures"] > 0 or perf["regressions"] > 0 or perf["benchmark_failures"] > 0
         if perf_blocked:
-            remaining.append("Resolve failing performance budgets or regressions (performance status)")
+            remaining.append("Resolve failing performance budgets, benchmark runs or regressions (performance status)")
         elif perf["status"] != "PASS":
             remaining.append("Review pending or unmeasured applicable performance techniques")
     print(json.dumps({"mode": "PREVIEW_ONLY", "profile": m["profile"], "risk": m["risk"],

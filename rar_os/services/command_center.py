@@ -367,8 +367,11 @@ def _render_performance_section(report):
         for t in report["techniques"] if t["status"] != "NOT_APPLICABLE")
     nxt = "".join(f'<li><code>{_esc(x["id"])}</code> {_esc(x["name"])} — {_esc(x["status"].replace("_", " "))}, impact {_esc(x["impact"])}</li>'
                   for x in report["roadmap"][:5]) or '<li class="muted">No pending applicable techniques.</li>'
-    gates = "".join(f'<li>Budget <code>{_esc(b["benchmark"])}</code> {_esc(b["statistic"])} &le; {_esc(b["max_ms"])} ms: '
-                    f'<span class="status {_esc(b["status"])}">{_esc(b["status"])}</span></li>' for b in report["budgets"])
+    from .performance import _describe_failure
+    gates = "".join(f'<li>Benchmark <code>{_esc(b["benchmark"])}</code> latest run: <span class="status FAIL">FAIL</span> '
+                    f'{_esc(_describe_failure(b))}</li>' for b in report.get("benchmarks", []) if b["status"] == "FAIL")
+    gates += "".join(f'<li>Budget <code>{_esc(b["benchmark"])}</code> {_esc(b["statistic"])} &le; {_esc(b["max_ms"])} ms: '
+                     f'<span class="status {_esc(b["status"])}">{_esc(b["status"])}</span></li>' for b in report["budgets"])
     gates += "".join(f'<li>Regression <code>{_esc(x["benchmark"])}</code>: <span class="status {_esc(x["status"])}">{_esc(x["status"])}</span></li>'
                      for x in report["regressions"])
     return (head + f'<span class="status {_esc(report["status"])}">{_esc(report["status"])}</span></div>'
