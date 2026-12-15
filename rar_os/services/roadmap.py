@@ -273,14 +273,17 @@ def _require_clean_task_branch(root):
 
 def _seed_nodes_from_tasks(root):
     """Read existing .rar-ai/task-state/*.json to create initial reference nodes without duplicating task status."""
-    task_dir = safe_path(Path(root), ".rar-ai/task-state")
+    task_dir = safe_path(Path(root), ".rar-ai/task-state", directory=True)
     if not task_dir.is_dir():
         return []
     nodes = []
     for f in sorted(task_dir.glob("*.json")):
         try:
+            f = safe_path(Path(root), f".rar-ai/task-state/{f.name}")
             item = json.loads(f.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (Stop, OSError, ValueError):
+            continue
+        if not isinstance(item, dict):
             continue
         tid = item.get("id")
         if not isinstance(tid, str) or not ID_RE.fullmatch(tid):
