@@ -82,6 +82,7 @@
 | Local packaging / staging | `build-artifact`, `release-plan`, `stage-init`, `stage`, `stage-rollback` |
 | Recovery and health | `observe`, `recover`, `command-center` (`--include-portfolio`, `--github-repo`) |
 | Opt-in roadmap & lifecycle | `roadmap init/validate/show/views`, `progress`, `github-evidence`, `lifecycle` |
+| [System Design review](#system-design) (unreleased) | `framework --domain 3`, `system-design --markdown`, `system-design --focus transactions` |
 | Performance audit & readiness (v3.1) | `performance audit`, `performance status`, `performance benchmark --id ID`, `performance compare --id ID`, `performance report` |
 | Design, AI intelligence & skill discovery (v3.1) | `skills --design-tools`, `ai-intelligence status`, `find-skills --task "..."` |
 | Windows offline acceptance | `scripts\run_windows_acceptance.cmd` (`scripts/windows_acceptance.ps1`) |
@@ -230,6 +231,7 @@ Zero additional cost. No unauthorized deployment or release.
 
 | আপনার নির্দেশ | Applicable role / workflow |
 |---|---|
+| System Design review ও scaling plan | Architect, domain 03, [২৫টি concept ও CLI](#system-design) |
 | UI professional ও modern করুন | UI/UX Designer; approved design references; CRAFT and Impeccable guidance when available |
 | Animated icons ও smooth transitions | Project-specific motion; candidate PulsoIcon; reduced motion and interaction tests |
 | App slow / 50–60 concurrent users | Speed Engineer, measured baseline, isolated load testing; no unsupported capacity claim |
@@ -300,6 +302,23 @@ python rar.py --root <project> find-skills --profile flutter --task "Test mobile
 ```
 
 The offline planner reuses project profile/role routing and proposes curated references plus generic public search queries. An agent may use approved public discovery when a real gap exists; no private task content is sent, no automatic installation, and external execution remains NOT_RUN until separately reviewed. No new dependency or subscription is required.
+
+<a id="system-design"></a>
+### System Design review (unreleased)
+
+নতুন project বা existing feature-এর data flow, traffic ও failure handling পর্যালোচনার জন্য [Engineering Framework domain 03](template/.rar-ai/ENGINEERING_FRAMEWORK.md#system-design-review)-এ ২৫টি concept আছে। প্রতিটির সঙ্গে ব্যবহারের কারণ, trade-off ও যাচাইয়ের পদ্ধতি দেওয়া হয়েছে। Agent-কে কাজ দিতে [System Design prompt](template/.rar-ai/PROMPTS.md#১৪-system-design-review) ব্যবহার করুন।
+
+Run from a checkout containing this change. Replace `<project>` with a separate Git repository root with at least one commit.
+
+```powershell
+python rar.py framework --domain 3
+python rar.py --root <project> system-design --markdown
+python rar.py --root <project> --format json system-design --focus transactions --focus events
+```
+
+**Review first** prioritizes matches from the bounded scan of tracked working files and any explicit `--focus` options. **Conditional** keeps the remaining concepts visible for risks the scan cannot infer. For example, a ledger review can start with SQL Transactions and Idempotency Key. Check for independent commits before considering a Saga. Use `system-design --help` for all focus areas.
+
+The offline Command Center shows both groups using detected traits only. CLI focus flags are temporary. Markdown includes a decision log for recording evidence, alternatives and rollback. No checks run automatically, no infrastructure is installed and release gates stay unchanged. Existing adopters can preview the managed guide and Architect updates with `python rar.py --root <project> sync` before approved apply.
 
 ### Performance Audit & Readiness Engine (v3.1.0)
 

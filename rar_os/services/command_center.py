@@ -34,6 +34,9 @@ h1{font-size:clamp(1.45rem,2.6vw,2.15rem)}h2{font-size:1.25rem}h3{font-size:1.02
 .node-meta{font-size:.82rem;color:var(--muted);margin-top:6px;display:grid;gap:4px}
 .kanban{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin-top:10px}
 .k-col{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}.k-item{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:7px;font-size:.86rem}
+#system-design summary{cursor:pointer;padding:9px 0;color:var(--accent)}
+#system-design .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0 0 12px}
+#system-design .card p:last-child{margin-bottom:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
 .card{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px}
 .check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.check:last-child{border-bottom:0}.check p{grid-column:1/-1;margin:0;overflow-wrap:anywhere}
@@ -363,6 +366,30 @@ def _render_handover_section(handover):
     )
 
 
+def _render_system_design(report):
+    head = (f'<section id="system-design" tabindex="-1"><div class="sec-head"><div class="sec-title">'
+            f'{_icon("roadmap", 22)}<h2>System Design</h2></div></div>')
+    if not report:
+        return (head + '<p class="muted">Review unavailable. Run '
+                '<code>python rar.py --root PROJECT system-design</code> for details.</p></section>')
+    groups = []
+    for priority, title in (("REVIEW_FIRST", "Review first"), ("CONDITIONAL", "Conditional")):
+        rows = [r for r in report["concepts"] if r["priority"] == priority]
+        if not rows:
+            continue
+        opened = " open" if priority == "REVIEW_FIRST" else ""
+        cards = "".join(
+            f'<article class="card"><h3><code>{_esc(r["id"])}</code> {_esc(r["name"])}</h3>'
+            f'<p>{_esc(r["trigger"])}</p><p class="muted">{_esc(r["check"])}</p></article>'
+            for r in rows)
+        groups.append(f'<details{opened}><summary><strong>{title} ({len(rows)})</strong></summary>'
+                      f'<div class="cards">{cards}</div></details>')
+    hint = "Scan limit reached. " if report["truncated"] else ""
+    return (head + f'<p>{hint}{_esc(report["note"])}</p>'
+            f'<p class="muted">Project traits — {_esc(", ".join(report["traits"]) or "none detected")} '
+            '· Checks NOT_RUN</p>' + "".join(groups) + '</section>')
+
+
 def _render_performance_section(report):
     head = (f'<section id="performance" tabindex="-1"><div class="sec-head"><div class="sec-title">{_icon("health", 22)}'
             f'<h2>Performance Readiness</h2></div>')
@@ -411,6 +438,7 @@ def render(
     ai_usage_summary=None,
     demo_banner=None,
     performance_report=None,
+    system_design_report=None,
     roadmap_error=None,
 ):
     checks = snapshot["checks"]
@@ -449,6 +477,7 @@ def render(
         ("checks", "Security & quality", "security", False),
         ("validation", "Validation evidence", "testing", True),
         ("reliability", "Release & reliability", "release", False),
+        ("system-design", "System Design", "roadmap", False),
         ("performance", "Performance", "health", False),
         ("ai-resources", "AI resources", "health", False),
         ("handover", "AI handover", "handover", False),
@@ -552,6 +581,7 @@ def render(
         f'<section id="reliability" tabindex="-1">'
         f'<div class="sec-head"><div class="sec-title">{_icon("release", 22)}<h2>Release Governance &amp; Reliability</h2></div></div>'
         f'{gov_block}{rows(ops)}<p class="muted">Financial ambiguity: stop retry, reconcile, obtain authorized correction.</p></section>'
+        f'{_render_system_design(system_design_report)}'
         f'{_render_performance_section(performance_report)}'
         f'{ai_resource_ui.render_section(ai_resource_report, ai_usage_summary, icon_html=_icon("health", 22))}'
         f'{_render_handover_section(handover)}'

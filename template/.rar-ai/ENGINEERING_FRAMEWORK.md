@@ -204,6 +204,44 @@ Organize files logically while preserving framework conventions and existing wor
 
 Avoid unnecessary architectural migrations, dependencies, microservices and abstractions.
 
+#### System Design review
+
+For a new system or a change to service boundaries, storage, traffic or failure handling, map the affected request or event from client to source of truth. Mark trust boundaries, owners, retries and what happens after a timeout. Capture expected peak load, latency target, data growth, allowed staleness, recovery objectives and cost constraints. Label estimates and unknowns. Compare the simplest existing option with the proposed change.
+
+Use the review below during planning and revisit the selected checks during validation. The central kit's read-only `system-design` command suggests a starting order from tracked project traits and optional focus areas. A focus match only prompts investigation. Check the actual trigger before adding infrastructure. Keep other rows conditional, including when scan coverage is limited.
+
+| ID | Concept | When to consider it | Trade-off and validation | Focus |
+|---|---|---|---|---|
+| SD-01 | Caching | Repeated reads dominate latency or origin cost. | Bound staleness and isolate keys by access scope. Measure hit rate and test updates, expiry and cold starts. | web api db mobile |
+| SD-02 | Load Balancer | One healthy instance cannot handle measured peaks or outages. | Account for session state and health checks. Drain one instance under load and check errors and tail latency. | scale distributed |
+| SD-03 | CDN | Distant clients wait for cacheable assets. | Compare regional cold and warm timings. Test invalidation and ensure private responses stay private. | web files |
+| SD-04 | Database Index | A frequent query scans too many rows. | Compare query plans on representative data and measure the extra write cost and storage. | db |
+| SD-05 | Read Replicas | Read traffic saturates the primary after query tuning. | Measure lag and test read-after-write paths against a delayed replica and fallback to the primary. | scale distributed |
+| SD-06 | Sharding | A single database approaches measured storage or write limits. | Check key skew, cross-shard operations and how to move data back. Rehearse rebalancing with a hot tenant. | scale |
+| SD-07 | Consistent Hashing | Adding or losing nodes moves too many keys. | Measure remapping and load skew during churn. Check hot keys separately. | scale distributed |
+| SD-08 | Message Queue | Slow work can finish after the request returns. | Bound queue age and retries. Crash a worker before acknowledgement and verify safe redelivery and dead-letter handling. | api events |
+| SD-09 | Pub/Sub | Independent consumers need the same event. | Define delivery and ordering per subscriber. Test duplicates, missed events and one slow subscriber. | events distributed |
+| SD-10 | Stream Processing | Continuous events need low-latency aggregation or windowing. | Specify late-event rules. Replay out-of-order events from a checkpoint and compare totals under backpressure. | events realtime |
+| SD-11 | WebSockets | Clients need persistent two-way updates beyond polling or server-sent events. | Budget connections and bound buffers. Test reconnect, gap recovery and revoked access. | realtime |
+| SD-12 | Rate Limiting | Bursts or one client can exhaust shared resources. | Choose per-client and shared limits. Exercise bursts, retry hints and fairness for other clients. | api scale |
+| SD-13 | API Gateway | Several services need common routing or access policies. | Compare added latency and outage impact. Test route isolation, policy bypass prevention and failover. | distributed |
+| SD-14 | Circuit Breaker | A slow dependency repeatedly exhausts callers. | Set deadlines and recovery probes. Simulate timeout, open and half-open states and check safe fallback behavior. | api distributed |
+| SD-15 | Replication | Data must survive a node or site failure. | Trade write latency against possible data loss. Measure failover and loss against objectives. Test independent backup restores too. | db distributed |
+| SD-16 | Leader Election | Multiple nodes compete to run an exclusive operation. | Test lease expiry, partition and recovery. Verify the resource rejects writes from a stale leader using fencing. | distributed |
+| SD-17 | CAP Theorem | Replicas may lose contact during a network partition. | For each operation choose whether to reject requests or risk stale results. Partition the test cluster and check invariants after healing. | distributed |
+| SD-18 | SQL Transactions | Related writes must preserve an invariant such as a balanced ledger. | Choose isolation and constraints for the invariant. Race concurrent writes and inject a mid-write failure to check rollback. | db transactions |
+| SD-19 | NoSQL | Document, key-value or other access patterns strain the current model. | Compare with the existing database. Test required queries, consistency, schema evolution and hot partitions. | db scale |
+| SD-20 | Saga Pattern | One business action spans independently committed services. | Define compensations and irreversible steps. Fail each step, replay and reconcile incomplete actions. | transactions distributed |
+| SD-21 | Object Storage | Large uploads or media need independent storage and retention. | Estimate transfer costs. Test private access, expiry, interrupted upload cleanup and recovery. | files |
+| SD-22 | Search Index | Ranked or full-text queries outgrow existing search. | Compare relevance and freshness with database search. Test deletions, permission changes and rebuilds. | search |
+| SD-23 | Bloom Filter | Many expensive lookups miss and a probabilistic precheck could help. | Measure false positives and memory. Verify positives at the source and bypass an incomplete or stale filter. | search scale |
+| SD-24 | Idempotency Key | Retried writes could duplicate an order, payment or message effect. | Bind key to caller, operation and payload. Atomically record the outcome and test concurrent retries, mismatched payloads and lost responses. | api transactions events |
+| SD-25 | Monitoring | A failure or slowdown could affect users or data integrity. | Define user-facing indicators, thresholds and an owner. Inject a safe failure and verify detection, redaction and recovery signals. | always |
+
+Record significant choices in the existing architecture document or decision log. Include the concept ID, evidence or assumption, decision (use, retain, defer or reject), alternative and cost, failure mode, validation result, rollback, owner and revisit trigger. Keep unexecuted checks marked NOT_RUN. Coordinate with domains 04, 05, 11, 14, 16 and 18 where relevant. Use synthetic data and an isolated test environment.
+
+Example for a single ledger database with retried requests. Keep SD-18 and SD-24 in the same transaction. Enforce a unique key per tenant and operation, compare payloads on replay and return the recorded result. Test two simultaneous requests and a lost response for exactly one balanced posting. Defer SD-20 until a second independent commit boundary exists. If the outcome is ambiguous, stop retries and reconcile before any correction.
+
 ### 04. Database Architecture & Data Integrity
 
 Suggested file: `docs/DATABASE.md`

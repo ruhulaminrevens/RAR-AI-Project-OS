@@ -4,6 +4,10 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 
 ## [Unreleased]
 Engine stabilization from the first external pilot (NABIAD, Issue #36). Not released; a version needs separate owner authorization.
+
+### Added
+- System Design review for 25 concepts in domain 03, a read-only `system-design` CLI with optional workload focus and Markdown decision log, and a Command Center section. English and Bangla system design requests route to Architect. No version or release gate change.
+
 ### Fixed
 - `progress` and `roadmap init` stopped with "Unexpected path type" once `.rar-ai/task-state/` held a task record (D1).
 - Credential detection matched vendor token prefixes case-insensitively, so words such as `asian_...`, `task-...` and base64 data were high findings. Prefixes are now case-sensitive and word-bounded; AWS key ids need the real shape (D2).
