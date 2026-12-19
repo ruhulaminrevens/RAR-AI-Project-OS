@@ -25,7 +25,18 @@ class FinalGates(unittest.TestCase):
         if hold["status"]=="BLOCKED":
             self.assertFalse(hold["release_authorized"])
         else:
-            self.assertEqual(hold["status"],"RELEASED")
+            if hold["status"] == "AUTHORIZED":
+                # Authorization is conditional. The read-only publication hold still applies.
+                self.assertTrue(hold["release_authorized"])
+                auth = hold["authorization"]
+                self.assertEqual(auth["tag"], "v" + hold["target"])
+                self.assertEqual(auth["required_successful_jobs"], 13)
+                self.assertEqual((auth["workflow"], auth["event"], auth["branch"]),
+                                 ("validate.yml", "push", "main"))
+                self.assertIn("REQUIRED", hold["gates"]["V320-04-ci"])
+                self.assertIn("REQUIRED", hold["gates"]["V320-06-archive"])
+            else:
+                self.assertEqual(hold["status"],"RELEASED")
             self.assertTrue(hold["authorization"]["by"])
             self.assertEqual(hold["target"],(ROOT/"VERSION").read_text(encoding="utf-8").strip())
             self.assertTrue(all(v for v in hold["gates"].values()))

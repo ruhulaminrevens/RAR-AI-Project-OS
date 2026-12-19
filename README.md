@@ -3,16 +3,17 @@
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
   <p>
-    <img alt="Version 3.1.0" src="https://img.shields.io/badge/version-3.1.0-5eead4?style=flat-square">
+    <img alt="Version 3.2.0" src="https://img.shields.io/badge/version-3.2.0-5eead4?style=flat-square">
     <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-818cf8?style=flat-square">
     <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-34d399?style=flat-square">
     <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square">
     <img alt="Validation workflow" src="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions/workflows/validate.yml/badge.svg">
   </p>
-  <p><strong>v3.1.0 — Intelligent Engineering Studio</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><strong>v3.2.0 — System Design Review</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system। সাথে আছে একটি dependency-free CLI, যা project-এর health দেখায়, secret খোঁজে, task-এর history রাখে এবং যেকোনো AI-এর জন্য ready prompt বানায়।</p>
   <p>
     <a href="#agent-workflow">🤖 Agent Workflow & Prompts</a> ·
+    <a href="#system-design">System Design · 25 concepts</a> ·
     <a href="#quick-start">⚡ Quick Start</a> ·
     <a href="#সহজ-ব্যবহার-নির্দেশিকা">🚀 বাংলা Start Guide</a> ·
     <a href="#cli">🖥️ CLI Commands</a> ·
@@ -67,9 +68,13 @@
 > [!IMPORTANT]
 > **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
-> **Release status:** v3.1.0 — Intelligent Engineering Studio (2026-12-14) adds the Performance Audit & Readiness Engine, RAR Design Studio, AI Intelligence review, Motion patterns and task-aware Find Skills; released by owner authorization with independent review waived (recorded in the [release gate](docs/v3/RELEASE_GATE.json)) and [release notes](docs/releases/v3.1.0.md). v3.0.0 (2026-12-09) was released by owner authorization after 13/13 cross-platform CI (Windows, macOS, Linux × Python 3.11–3.13, plus browser, PHP, SAST and candidate lanes). Independent human review was waived by the owner and is recorded in the release gate. Python/Node scratch-to-stage is out of scope for 3.0 (static staging only). See [Final acceptance](docs/v3/T360_FINAL_ACCEPTANCE.md), [capability matrix](docs/v3/SUPPORTED_CAPABILITIES.md), and [upgrade guide](docs/v3/MIGRATION_GUIDE.md).
+**v3.2.0-এ নতুন কী**
 
-### Engineering workflow (v3.0 / v3.1)
+কোনও feature তৈরির আগে [System Design review](#system-design) চালালে project-এর সঙ্গে প্রাসঙ্গিক বিষয়গুলো আগে দেখাবে। ২৫টি concept-এর প্রতিটিতে কখন ব্যবহার করবেন, কী trade-off আছে আর কীভাবে যাচাই করবেন তা পাবেন। এই সংস্করণে roadmap, performance benchmark, security findings ও validation report-এর ত্রুটিও ঠিক করা হয়েছে।
+
+[Release notes](docs/releases/v3.2.0.md) · [Published releases](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases) · [Upgrade guide](docs/v3/MIGRATION_GUIDE.md) · [Release conditions](docs/v3/RELEASE_GATE.json)
+
+### Engineering workflow
 
 | Goal | Command (after `python rar.py --root PROJECT`) |
 |---|---|
@@ -82,7 +87,7 @@
 | Local packaging / staging | `build-artifact`, `release-plan`, `stage-init`, `stage`, `stage-rollback` |
 | Recovery and health | `observe`, `recover`, `command-center` (`--include-portfolio`, `--github-repo`) |
 | Opt-in roadmap & lifecycle | `roadmap init/validate/show/views`, `progress`, `github-evidence`, `lifecycle` |
-| [System Design review](#system-design) (unreleased) | `framework --domain 3`, `system-design --markdown`, `system-design --focus transactions` |
+| [System Design review](#system-design) (v3.2) | `framework --domain 3`, `system-design --markdown`, `system-design --focus transactions` |
 | Performance audit & readiness (v3.1) | `performance audit`, `performance status`, `performance benchmark --id ID`, `performance compare --id ID`, `performance report` |
 | Design, AI intelligence & skill discovery (v3.1) | `skills --design-tools`, `ai-intelligence status`, `find-skills --task "..."` |
 | Windows offline acceptance | `scripts\run_windows_acceptance.cmd` (`scripts/windows_acceptance.ps1`) |
@@ -115,11 +120,12 @@ flowchart TD
 
 ### 1. Stable vs. development candidate
 
-Status snapshot, 2026-12-14. Always verify current GitHub release, PR state and exact revision before adoption; this table is not a release authorization.
+For stable installations, check [Latest release](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest) and use its published tag. A checkout of `main` can include changes awaiting publication.
 
 | Baseline | Status | Usage |
 |---|---|---|
-| [v3.1.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.1.0) | Published stable | Default for existing and new projects |
+| [v3.2.0](docs/releases/v3.2.0.md) | System Design Review | Use after the tag appears in Releases. Includes the pilot fixes. |
+| [v3.1.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.1.0) | Intelligent Engineering Studio | Rollback target for v3.2.0 |
 | [v3.0.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.0.0) | Previous stable | Rollback target; see [migration guide](docs/v3/MIGRATION_GUIDE.md) |
 | [v2.4.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v2.4.0) | Older stable | Rollback target for v2 manifests |
 
@@ -182,12 +188,12 @@ Start by verifying the current baseline and existing RAR OS adoption. Carry out 
 
 ### 4. Safe adopt / sync — agent execution reference
 
-Central kit ও working checkout আলাদা folder-এ রাখুন; agent যেন verified stable tag/commit ব্যবহার করে। নিচে v3.1.0 উদাহরণ; existing checkout dirty হলে থামুন, reset/clean করবেন না। Commands চালানোর আগে working repo-এর clean named task branch, correct identity ও approved scope নিশ্চিত করুন।
+Central kit ও working project আলাদা folder-এ রাখুন। GitHub Releases-এ v3.2.0 প্রকাশিত হলে নিচের উদাহরণ ব্যবহার করুন। তার আগে সর্বশেষ প্রকাশিত tag বেছে নিন। Working repo-তে সঠিক task branch ও অনুমোদিত scope যাচাই করুন। Uncommitted কাজ থাকলে থামুন।
 
 ~~~~powershell
 # From a clean central kit checkout, select the approved revision.
 git fetch origin --tags
-git switch --detach v3.1.0
+git switch --detach v3.2.0
 git rev-parse HEAD
 python rar.py --version
 
@@ -304,19 +310,36 @@ python rar.py --root <project> find-skills --profile flutter --task "Test mobile
 The offline planner reuses project profile/role routing and proposes curated references plus generic public search queries. An agent may use approved public discovery when a real gap exists; no private task content is sent, no automatic installation, and external execution remains NOT_RUN until separately reviewed. No new dependency or subscription is required.
 
 <a id="system-design"></a>
-### System Design review (unreleased)
+### System Design review (v3.2.0)
 
 নতুন project বা existing feature-এর data flow, traffic ও failure handling পর্যালোচনার জন্য [Engineering Framework domain 03](template/.rar-ai/ENGINEERING_FRAMEWORK.md#system-design-review)-এ ২৫টি concept আছে। প্রতিটির সঙ্গে ব্যবহারের কারণ, trade-off ও যাচাইয়ের পদ্ধতি দেওয়া হয়েছে। Agent-কে কাজ দিতে [System Design prompt](template/.rar-ai/PROMPTS.md#১৪-system-design-review) ব্যবহার করুন।
 
-Run from a checkout containing this change. Replace `<project>` with a separate Git repository root with at least one commit.
+Central kit folder থেকে চালান। প্রথম command-এ পুরো checklist দেখবেন। পরের দুটিতে নিজের project-এর Git root দিন। অন্তত একটি commit থাকতে হবে।
 
 ```powershell
 python rar.py framework --domain 3
-python rar.py --root <project> system-design --markdown
-python rar.py --root <project> --format json system-design --focus transactions --focus events
+python rar.py --root "C:/Projects/PROJECT" system-design --markdown
+python rar.py --root "C:/Projects/PROJECT" --format json system-design --focus transactions --focus events
 ```
 
-**Review first** prioritizes matches from the bounded scan of tracked working files and any explicit `--focus` options. **Conditional** keeps the remaining concepts visible for risks the scan cannot infer. For example, a ledger review can start with SQL Transactions and Idempotency Key. Check for independent commits before considering a Saga. Use `system-design --help` for all focus areas.
+| ফলাফল | কীভাবে ব্যবহার করবেন |
+|---|---|
+| **Review first** | Tracked files ও নির্বাচিত `--focus` থেকে পাওয়া ইঙ্গিতের সঙ্গে প্রকৃত চাহিদা মিলিয়ে নিন। |
+| **Conditional** | Traffic, data volume বা service boundary বদলালে প্রাসঙ্গিক concept আবার দেখুন। |
+| **Decision log** | Markdown report-এ সিদ্ধান্ত, বিকল্প, test result, rollback ও দায়িত্বপ্রাপ্ত ব্যক্তির নাম লিখুন। |
+
+**উদাহরণ** — একই payment request দুবার এলে একটি posting নিশ্চিত করতে SD-18 SQL Transactions ও SD-24 Idempotency Key দেখুন। একই সময়ে দুটি request এবং response হারানোর পর retry দিয়ে test করুন। ভিন্ন service-এ স্বতন্ত্র commit থাকলে SD-20 Saga Pattern বিবেচনা করুন।
+
+**Agent-কে দেওয়ার prompt**
+
+```text
+এই feature-এর System Design review করুন। বর্তমান data flow ও source of truth দেখান।
+Domain 03 থেকে প্রাসঙ্গিক concept বাছুন। প্রতিটি সিদ্ধান্তের কারণ, ঝুঁকি,
+failure test ও rollback লিখুন। মাপা তথ্য ও অনুমান আলাদা রাখুন।
+যে পরীক্ষা চালানো হয়নি তার পাশে NOT_RUN লিখুন।
+```
+
+See `python rar.py system-design --help` for all focus areas.
 
 The offline Command Center shows both groups using detected traits only. CLI focus flags are temporary. Markdown includes a decision log for recording evidence, alternatives and rollback. No checks run automatically, no infrastructure is installed and release gates stay unchanged. Existing adopters can preview the managed guide and Architect updates with `python rar.py --root <project> sync` before approved apply.
 
@@ -344,8 +367,9 @@ Static detection is a hint, never proof: a technique is VERIFIED only with curre
 ```powershell
 git clone https://github.com/ruhulaminrevens/RAR-AI-Project-OS.git C:/AI/RAR-AI-Project-OS
 cd C:/AI/RAR-AI-Project-OS
-git pull --ff-only origin main
-python rar.py --version        # RAR AI Project OS 3.1.0
+git fetch origin --tags
+git switch --detach v3.2.0     # after publication, on a clean checkout
+python rar.py --version        # RAR AI Project OS 3.2.0
 ```
 
 **UI Engineering (v2.4.0):** Design taste, interaction/page grammar and optional Playwright local visual evidence are integrated into the existing 13 roles and 20 domains. See [Design Guide §6](template/.rar-ai/DESIGN_GUIDE.md#6-ui-engineering-pipeline--design-taste-interaction-and-visual-evidence) and [release notes](docs/releases/v2.4.0.md). Core Python CLI remains dependency-free; browser tooling is explicitly opt-in. For existing projects, preview managed sync on a clean task branch before applying.
@@ -1125,7 +1149,7 @@ Central repository-তে reusable template, skills ও reference থাকে�
 | `docs/HYBRID_PLATFORM.md` | পূর্ণ CLI operating guide |
 | `tests/` | 43 offline tests: installer, hybrid CLI, v2 features, Engineering Framework, skill sources |
 | `.github/workflows/validate.yml` | CI: Windows · macOS · Ubuntu × Python 3.11–3.13, CLI smoke test |
-| `.github/workflows/release.yml` | `VERSION` বদলে main-এ merge হলে GitHub Release (notes + source zip + SHA-256); পুরোনো tag কখনো overwrite হয় না |
+| `.github/workflows/release.yml` | Manual validation only. Publication stays disabled in this workflow. Verify the owner-approved version, final CI, ZIP and checksum before a separate release. |
 | `template/AGENTS.md` | Universal AI entry point |
 | `template/CLAUDE.md`, `template/GEMINI.md` | Platform-specific entry points |
 | `template/.rar-ai/PROTOCOL.md` | Working rules and safety boundaries |
@@ -1496,6 +1520,7 @@ Provider execution is never automatic; recommendations are advisory.
 
 | Version | Date | Highlights |
 |---|---|---|
+| [v3.2.0 — System Design Review](docs/releases/v3.2.0.md) | 2026-12-20 | 25 architecture concepts, CLI, decision log, Command Center, Architect routing and pilot fixes |
 | [v3.1.0 — Intelligent Engineering Studio](docs/releases/v3.1.0.md) | 2026-12-14 | Performance Audit & Readiness Engine, RAR Design Studio registry, AI Intelligence review, 12 motion patterns, task-aware Find Skills, documentation coverage map |
 | [v3.0.0](docs/releases/v3.0.0.md) | 2026-12-09 | Engineering Command Center, roadmap DAG, Multi-AI resources, Design Craft, MIT license |
 | [v2.4.0](docs/releases/v2.4.0.md) | 2026-12-04 | Design taste, interaction rules, optional Playwright capture and QA integration |
@@ -1512,6 +1537,6 @@ The release workflow stays held; changing `VERSION` on `main` does not publish a
 
 <div align="center">
 
-Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Licensed under [MIT](LICENSE) · RAR AI Project OS v3.1.0
+Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Licensed under [MIT](LICENSE) · RAR AI Project OS v3.2.0
 
 </div>
