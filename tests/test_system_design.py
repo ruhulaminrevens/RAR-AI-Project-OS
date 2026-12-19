@@ -70,9 +70,12 @@ class SystemDesignTests(unittest.TestCase):
         app = Fixture({"app.py": "import sqlite3"})
         self.addCleanup(app.close)
         with tempfile.TemporaryDirectory() as tmp:
-            dest = Path(tmp) / "review.html"
+            # macOS may expose its temporary directory through the /var symlink.
+            dest = Path(tmp).resolve() / "review.html"
             args = ["--root", str(app.root), "command-center", "--out", str(dest)]
-            preview = json.loads(cli(*args)[1])
+            code, out = cli(*args)
+            self.assertEqual(code, 0, out)
+            preview = json.loads(out)
             with patch("rar_os.services.performance.MAX_SCAN_FILES", 0), \
                     patch.object(system_design, "inspect", side_effect=AssertionError("second scan")):
                 code, out = cli(*args, "--apply", "--digest", preview["plan_digest"])
