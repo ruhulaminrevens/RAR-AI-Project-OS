@@ -5,7 +5,8 @@ import re
 import time
 import unittest
 
-from rar_os.services import command_center, observability, progress
+from rar import FRAMEWORK
+from rar_os.services import command_center, observability, progress, system_design
 from tests.test_roadmap_core import sample_roadmap, NOW, HEAD
 
 
@@ -109,12 +110,15 @@ class UnifiedCommandCenterTests(unittest.TestCase):
             security_report=sec,
             release_governance=gov,
             handover=handover,
+            system_design_report=system_design.review(
+                FRAMEWORK.read_text(encoding="utf-8"),
+                dict(head=HEAD, dirty=False, traits=["api", "db"], files_scanned=2, truncated=False)),
         )
         elapsed = time.perf_counter() - t0
         self.assertLess(elapsed, 1.0, "HTML render should complete well under 1 second")
         self.assertLess(len(doc.encode("utf-8")), 250 * 1024, "Unified HTML export should remain lightweight (<250 KB)")
         # All unified sections present
-        for sec_id in ("overview", "roadmap", "tasks", "portfolio", "github", "checks", "validation", "reliability", "ai-resources", "handover", "limitations"):
+        for sec_id in ("overview", "roadmap", "tasks", "portfolio", "github", "checks", "validation", "reliability", "system-design", "ai-resources", "handover", "limitations"):
             self.assertIn(f'id="{sec_id}"', doc)
         # Strict XSS and offline CSP guarantees
         self.assertNotIn("<img src=x", doc)
@@ -138,6 +142,9 @@ class UnifiedCommandCenterTests(unittest.TestCase):
             security_report=sec,
             release_governance=gov,
             handover=handover,
+            system_design_report=system_design.review(
+                FRAMEWORK.read_text(encoding="utf-8"),
+                dict(head=HEAD, dirty=False, traits=["api", "db"], files_scanned=2, truncated=False)),
         )
 
         def luminance(rgb):
@@ -236,6 +243,13 @@ class UnifiedCommandCenterTests(unittest.TestCase):
                 self.assertEqual(menu.get_attribute("aria-expanded"), "true")
                 mobile.keyboard.press("Escape")
                 self.assertEqual(menu.get_attribute("aria-expanded"), "false")
+                menu.click()
+                mobile.locator('nav a[href="#system-design"]').click()
+                mobile.wait_for_selector('nav a[href="#system-design"][aria-current="location"]', state="attached")
+                self.assertEqual(menu.get_attribute("aria-expanded"), "false")
+                mobile.locator("#system-design summary").last.focus()
+                mobile.keyboard.press("Enter")
+                self.assertEqual(mobile.locator("#system-design article:visible").count(), 25)
                 self.assertLessEqual(mobile.evaluate("document.documentElement.scrollWidth"), 390)
                 mobile.close()
             finally:

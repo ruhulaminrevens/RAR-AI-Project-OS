@@ -54,7 +54,7 @@ from rar_os.services import discovery, scaffold, onboarding, routing, coordinati
 from rar_os.services import context as secure_context
 from rar_os.services import quality, security, benchmark, pilots, visual, audit
 from rar_os.services import artifacts, promotion, staging, migration
-from rar_os.services import observability, recovery, command_center, native_stage
+from rar_os.services import observability, recovery, command_center, native_stage, system_design
 from rar_os.services import roadmap as roadmap_svc, progress as progress_svc, github_sync, lifecycle
 
 
@@ -1446,6 +1446,10 @@ def build_parser():
     x.add_argument("--risk", choices=RISK, default="standard")
     x.add_argument("--ai-observations", help="Optional project-relative manual quota JSON; advisory only")
     x.add_argument("--ai-node", help="Existing roadmap node ID for new-work readiness review")
+    x = sub.add_parser("system-design", help="Review 25 architecture concepts against tracked project traits")
+    x.add_argument("--focus", choices=system_design.FOCUS, action="append", default=[],
+                   help="Add a planned workload or concern (repeatable)")
+    x.add_argument("--markdown", action="store_true", help="Print a Markdown review and decision log")
     x = sub.add_parser("performance", help="Evidence-bound performance audit, readiness, benchmarks and regression checks")
     x.add_argument("action", choices=("audit", "status", "benchmark", "compare", "report"))
     x.add_argument("--id", help="Benchmark id from .rar-ai/performance.json (benchmark, compare)")
@@ -1574,6 +1578,13 @@ def main(argv=None):
             return 0
         if not root.is_dir() or root == KIT or KIT in root.parents or root in KIT.parents or root == root.parent:
             raise Stop("Choose a separate existing application root")
+        if a.cmd == "system-design":
+            design_review = system_design.inspect(root, FRAMEWORK.read_text(encoding="utf-8"), a.focus)
+            if a.markdown:
+                print(system_design.markdown(design_review))
+            else:
+                emit(design_review, lambda result: print(system_design.markdown(result)))
+            return 0
         if a.cmd == "performance":
             return performance_command(root, a)
         if a.cmd == "find-skills":
@@ -1694,6 +1705,13 @@ def main(argv=None):
                         expected_head=snapshot.get("head"),
                         live=a.github_live,
                     )
+                perf = performance_dashboard(root)
+                try:
+                    framework_text = FRAMEWORK.read_text(encoding="utf-8")
+                    design_review = (system_design.review(framework_text, perf) if perf else
+                                     system_design.inspect(root, framework_text))
+                except (Stop, OSError, ValueError):
+                    design_review = None
                 cc_context = {
                     "roadmap_projection": rm_proj,
                     "roadmap_error": rm_error,
@@ -1704,7 +1722,8 @@ def main(argv=None):
                     "handover": handover_rep,
                     "ai_resource_report": resource_report,
                     "ai_usage_summary": ai_usage_dashboard(root),
-                    "performance_report": performance_dashboard(root),
+                    "performance_report": perf,
+                    "system_design_report": design_review,
                 }
             center_result = command_center.export(root, KIT, snapshot, a.out, a.apply, a.digest, atomic,
                                                   options=cc_options, context=cc_context)

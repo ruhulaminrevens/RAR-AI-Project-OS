@@ -31,13 +31,18 @@ RULES = (
 KINDS = ("development",) + tuple(x[0] for x in RULES)
 
 
+SYSTEM_DESIGN = re.compile(r"\bsystem[\s-]+design\b|সিস্টেম\s*ডিজাইন", re.I)
+
+
 def route(root, task, *, profile=None, kind=None, risk="standard", roles, domains):
     if not isinstance(task, str) or not 1 <= len(task) <= 2000:
         raise Stop("Task description must be 1..2000 characters")
     if risk not in {"standard", "high", "critical"} or kind not in (None, *KINDS):
         raise Stop("Invalid routing inputs")
     inv = inspect_project(root)
-    matches = [row for row in RULES if (row[0] == kind if kind else re.search(row[1], task, re.I))]
+    # Keep explicit UI keywords in mixed tasks while routing system design to architecture.
+    intent = SYSTEM_DESIGN.sub(" architecture ", task)
+    matches = [row for row in RULES if (row[0] == kind if kind else re.search(row[1], intent, re.I))]
     selected = profile or inv["recommended_profile"]
     if selected not in ADAPTERS:
         raise Stop("Unknown adapter profile")

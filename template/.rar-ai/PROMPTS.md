@@ -212,3 +212,16 @@ Read project instructions, latest verified checkpoint, Engineering Framework dom
 ```text
 Follow the adopted RAR AI PROJECT OS. Read current checkpoint, project instructions, DESIGN_GUIDE.md sections 6–10 and relevant Engineering Framework domains. Inspect existing UI, stack and critical workflows. Use the optional Design Studio registry only for demonstrated gaps; do not install or connect external tools without specific review and approval. Select coherent design direction, semantic tokens, compatible components and interaction states. When relevant follow section 9's five-tool workflow: existing Taste Skill, Awesome DESIGN.md reference, owner-supplied Image-to-Code source, scoped Vercel guidelines review, and optional Playwright CLI or existing browser QA. Preserve approved DESIGN.md and never auto-generate or upload mockups. For animation tasks use section 10: choose only justified motion patterns, define normal and reduced-motion behavior, preserve focus and final state, and record MQ-01–05 evidence. Preserve existing brand, features, data, permissions and business logic. Implement scoped changes, inspect actual trusted synthetic browser or native output, test responsive layout, keyboard, focus, accessibility, reduced motion, performance and regression. Fix verified defects. Zero extra cost; no automatic uploads or deployment. Record exact references, changes, test evidence, NOT_RUN checks, limitations and next action.
 ```
+
+## ১৪. System Design Review
+
+```text
+Review system design for [feature or request flow] using Engineering Framework domain 03.
+Trace the current flow and source of truth. Separate measured constraints from assumptions.
+Use the central kit's system-design command if available. Check SD-01 through SD-25
+against the workload and explain only the relevant choices and high-risk deferrals.
+Compare the simplest existing option with the proposed change. Show the affected
+boundaries, data consistency rules, failure paths, recovery and operational cost.
+Record decisions, owners, rollback, revisit triggers and actual test evidence.
+Mark missing evidence NOT_RUN. Stay within the approved task and project rules.
+```
