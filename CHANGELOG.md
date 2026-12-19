@@ -3,10 +3,13 @@
 All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](https://semver.org/); each release has full notes in `docs/releases/`.
 
 ## [Unreleased]
-Engine stabilization from the first external pilot (NABIAD, Issue #36). Not released; a version needs separate owner authorization.
+
+## [3.2.0] — 2026-12-20 · System Design Review
+
+[Release notes](docs/releases/v3.2.0.md) · [Owner authorization and conditions](docs/v3/RELEASE_GATE.json). Includes the first external pilot fixes tracked in #36 and the architecture review in #41.
 
 ### Added
-- System Design review for 25 concepts in domain 03, a read-only `system-design` CLI with optional workload focus and Markdown decision log, and a Command Center section. English and Bangla system design requests route to Architect. No version or release gate change.
+- System Design review for 25 concepts in domain 03, a read-only `system-design` CLI with optional workload focus and Markdown decision log, and a Command Center section. English and Bangla system design requests route to Architect.
 
 ### Fixed
 - `progress` and `roadmap init` stopped with "Unexpected path type" once `.rar-ai/task-state/` held a task record (D1).
