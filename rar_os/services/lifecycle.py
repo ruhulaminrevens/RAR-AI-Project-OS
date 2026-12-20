@@ -102,7 +102,10 @@ def evaluate_release_governance(root, *, roadmap_projection=None, security_summa
         gates.append({
             "gate": "security_scan",
             "status": security_summary.get("status", "UNKNOWN"),
-            "detail": f"High={security_summary.get('high', 0)}, Medium/Review={security_summary.get('review', 0)}",
+            "detail": (f"High={security_summary.get('high', 0)}, Medium/Review={security_summary.get('review', 0)}"
+                       + (f"; raw {security_summary['raw_status']}, triage {security_summary.get('triage_state', 'UNTRIAGED')}"
+                          + (", owner signed off" if security_summary.get("owner_signoff") else "")
+                          if security_summary.get("raw_status") else "")),
         })
     else:
         gates.append({"gate": "security_scan", "status": "NOT_RUN", "detail": "Security scan not run in this snapshot"})
@@ -189,7 +192,7 @@ def inspect_project_lifecycle(root, kit, *, max_age_seconds=86400, stage_target=
     obs = observability.snapshot(root_path, kit, max_age=max_age_seconds, stage=stage_target)
     sec_error = None
     try:
-        sec = security.scan(root_path)
+        sec = security.scan_with_triage(root_path)
     except Exception as exc:
         sec_error = str(exc)
         sec = {"status": "UNAVAILABLE", "high": 0, "review": 0, "findings": []}
@@ -201,18 +204,15 @@ def inspect_project_lifecycle(root, kit, *, max_age_seconds=86400, stage_target=
     try:
         rm_data = roadmap_svc.load(root_path)
         if rm_data is not None:
-            rm_projection = progress.project_progress(root_path, rm_data, max_age_seconds=max_age_seconds)
+            rm_projection = progress.project_progress(root_path, rm_data, max_age_seconds=max_age_seconds,
+                                                      security_report=None if sec_error else sec)
     except Exception as exc:
         rm_error = str(exc)
 
     governance = evaluate_release_governance(
         root_path,
         roadmap_projection=rm_projection,
-        security_summary={
-            "status": sec.get("status"),
-            "high": len(sec.get("high", [])) if isinstance(sec.get("high"), list) else sec.get("high", 0),
-            "review": len(sec.get("review", [])) if isinstance(sec.get("review"), list) else sec.get("review", 0),
-        },
+        security_summary=security.summary(sec),
         obs_snapshot=obs,
         stage_target=stage_target,
     )
@@ -255,7 +255,9 @@ def inspect_project_lifecycle(root, kit, *, max_age_seconds=86400, stage_target=
             "other": sum(1 for c in obs["checks"] if c["status"] not in ("PASS", "FAIL", "STALE")),
         },
         "security": {
-            "status": sec.get("status"),
+            "status": security.effective_status(sec),
+            "raw_status": sec.get("status"),
+            "triage_state": (sec.get("triage") or {}).get("state", "UNTRIAGED"),
             "findings_count": len(sec.get("findings", [])) if isinstance(sec.get("findings"), list) else 0,
         },
         "handover": handover,
