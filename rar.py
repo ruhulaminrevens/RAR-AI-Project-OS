@@ -52,7 +52,7 @@ from rar_os.core import journal, evidence
 from rar_os.core.runner import run_trusted
 from rar_os.services import discovery, scaffold, onboarding, routing, coordination, bridge
 from rar_os.services import context as secure_context
-from rar_os.services import quality, security, benchmark, pilots, visual, audit
+from rar_os.services import quality, security, benchmark, pilots, visual, audit, review_records
 from rar_os.services import artifacts, promotion, staging, migration
 from rar_os.services import observability, recovery, command_center, native_stage, system_design
 from rar_os.services import roadmap as roadmap_svc, progress as progress_svc, github_sync, lifecycle
@@ -1415,7 +1415,9 @@ def build_parser():
     x.add_argument("--run", action="store_true")
     x.add_argument("--digest")
     x.add_argument("--timeout", type=int, default=120)
-    sub.add_parser("security", help="Read-only scoped security heuristic scan")
+    x = sub.add_parser("security", help="Read-only scoped security heuristic scan with committed triage")
+    x.add_argument("--triage-template", action="store_true",
+                   help="Print a preview skeleton for .rar-ai/security-triage.json; writes nothing")
     x = sub.add_parser("security-audit", help="Preview or run an optional reviewed scanner")
     x.add_argument("--tool", choices=audit.TOOLS, required=True)
     x.add_argument("--unit", default=".")
@@ -1672,23 +1674,20 @@ def main(argv=None):
             cc_context = None
             if a.apply:
                 rm_proj, rm_error = None, None
+                sec_rep = security.scan_with_triage(root)
                 try:
                     rm_data = roadmap_svc.load(root)
                     if rm_data is not None:
-                        rm_proj = progress_svc.project_progress(root, rm_data, max_age_seconds=a.max_age)
+                        rm_proj = progress_svc.project_progress(root, rm_data, max_age_seconds=a.max_age,
+                                                                security_report=sec_rep)
                 except Stop as exc:
                     rm_proj, rm_error = None, str(exc) or "progress stopped"
                 except (OSError, ValueError):
                     rm_proj, rm_error = None, "roadmap or evidence could not be read"
-                sec_rep = security.scan(root)
                 gov_rep = lifecycle.evaluate_release_governance(
                     root,
                     roadmap_projection=rm_proj,
-                    security_summary={
-                        "status": sec_rep.get("status"),
-                        "high": len(sec_rep.get("high", [])) if isinstance(sec_rep.get("high"), list) else sec_rep.get("high", 0),
-                        "review": len(sec_rep.get("review", [])) if isinstance(sec_rep.get("review"), list) else sec_rep.get("review", 0),
-                    },
+                    security_summary=security.summary(sec_rep),
                     obs_snapshot=snapshot,
                     stage_target=a.stage_target,
                 )
@@ -1778,9 +1777,13 @@ def main(argv=None):
             print(json.dumps(audit_result, indent=2))
             return 0 if audit_result["status"] in {"PASS", "PREVIEW"} else 1 if audit_result["status"] == "FAIL" else 2
         if a.cmd == "security":
-            security_result = security.scan(root)
+            security_result = security.scan_with_triage(root)
+            if a.triage_template:
+                print(json.dumps(review_records.triage_template(security_result), indent=2))
+                return 0
             print(json.dumps(security_result, indent=2))
-            return 1 if security_result["status"] == "FAIL" else 2 if security_result["status"] == "REVIEW" else 0
+            effective = security.effective_status(security_result)
+            return 1 if effective == "FAIL" else 2 if effective == "REVIEW" else 0
         if a.cmd in ("benchmark", "visual-regression", "reconcile-fixture"):
             if not a.run:
                 print(json.dumps({"status": "NOT_RUN", "note": "Explicit --run on trusted synthetic fixture only"}))

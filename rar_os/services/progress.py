@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ..core import git
 from ..core.paths import Stop, safe_path
-from . import dependencies, roadmap as roadmap_svc
+from . import dependencies, review_records, roadmap as roadmap_svc, security as security_svc
 
 STATUSES = (
     "NOT_STARTED",
@@ -103,6 +103,7 @@ def project_progress(
     task_records=None,
     now=None,
     max_age_seconds=86400,
+    security_report=None,
 ):
     """Project observed evidence and task records onto roadmap nodes with honest weight accounting."""
     roadmap_svc.validate_roadmap(roadmap_data)
@@ -150,6 +151,23 @@ def project_progress(
                 "environment": "local",
                 "detail": "Local validation evidence (rar-validation.json); not remote CI.",
             })
+
+    # Issue #36 W2: the scoped security scan (with its committed triage) and committed
+    # owner reviews become gate evidence. Explicit evidence_records override both, as
+    # they override local validation.
+    review_info = None
+    if evidence_records is None and root_path is not None and head:
+        try:
+            sec = security_report if security_report is not None else security_svc.scan_with_triage(root_path)
+            ev_list.append(review_records.security_evidence(root_path, sec, repo, head))
+        except (Stop, OSError, ValueError):
+            pass
+        try:
+            owner_records, review_info = review_records.owner_review_evidence(root_path, repo, head)
+            ev_list.extend(owner_records)
+        except (Stop, OSError, ValueError):
+            review_info = {"source": review_records.OWNER_REVIEW_PATH, "record": "UNAVAILABLE",
+                           "detail": "Owner review record could not be read", "reviews": 0}
 
     # Index evidence by check_id and optional node_id
     by_node_ev = {}
@@ -214,7 +232,9 @@ def project_progress(
 
         # Check every required gate declared on the node
         for gate in required_gates:
-            matching = [r for r in by_node_ev.get(nid, []) if r.get("check_id") == gate] or by_check_ev.get(gate, [])
+            # Evidence bound to another node never satisfies this node's gate.
+            matching = [r for r in by_node_ev.get(nid, []) if r.get("check_id") == gate] or [
+                r for r in by_check_ev.get(gate, []) if not r.get("node_id")]
             if not matching:
                 evaluated.append({"check_id": gate, "status": "MISSING", "reason": f"Required gate '{gate}' has no observed evidence", "source": "none"})
                 has_unknown_or_missing = True
@@ -338,7 +358,8 @@ def project_progress(
     # Evaluate project-level required release gates independently of completion %
     project_gates = []
     for gate in roadmap_data.get("required_gates", []):
-        recs = by_check_ev.get(gate, [])
+        # Project gates read project-wide evidence only, not records bound to one node.
+        recs = [r for r in by_check_ev.get(gate, []) if not r.get("node_id")]
         if not recs:
             project_gates.append({"gate": gate, "status": "MISSING", "reason": "No observed evidence for mandatory gate"})
             continue
@@ -390,4 +411,5 @@ def project_progress(
             "note": "Completion percentage never waives mandatory release gates; explicit independent review and owner authorization are always required.",
         },
         "revision_history": roadmap_data.get("revision_history", []),
+        "owner_review_record": review_info,
     }

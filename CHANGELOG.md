@@ -4,6 +4,15 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 
 ## [Unreleased]
 
+### Added
+- Security triage record (W1): committed `.rar-ai/security-triage.json` with a reviewed disposition per finding and an owner sign-off bound to the findings digest. `security` keeps the raw status and reports `triage.effective_status` separately; only a matching owner sign-off can change it. `security --triage-template` prints a preview skeleton. Guide: `docs/REVIEW_EVIDENCE.md`.
+- Security and owner review as roadmap gate evidence (W2): `progress`, `lifecycle` and the Command Center feed the scan's effective status into `security` gates and committed `.rar-ai/owner-review.json` decisions into `owner_review` gates. A review counts only for its reviewed commit or a descendant where only the review record changed. Neither satisfies `independent_review`.
+
+### Changed
+- The `security` exit code, Command Center header and release governance use the effective security status; the raw status stays visible.
+- Evidence bound to one roadmap node no longer satisfies another node's gate, and project gates read only project-wide evidence.
+- Documented the Command Center output path and `--github-allow-repo` requirement (C2).
+
 ## [3.2.0] — 2026-12-20 · System Design Review
 
 [Release notes](docs/releases/v3.2.0.md) · [Owner authorization and conditions](docs/v3/RELEASE_GATE.json). Includes the first external pilot fixes tracked in #36 and the architecture review in #41.

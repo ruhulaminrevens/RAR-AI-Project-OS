@@ -446,7 +446,8 @@ def render(
     # and the performance audit; leaving them out showed "FAIL 0" beside a failing scan.
     probes = [x["status"] for x in checks]
     if security_report:
-        probes.append(security_report.get("status", "UNKNOWN"))
+        probes.append(((security_report.get("triage") or {}).get("effective_status")
+                       or security_report.get("status", "UNKNOWN")))
     if performance_report:
         probes.append(performance_report.get("status", "UNKNOWN"))
     if roadmap_error:
@@ -494,6 +495,8 @@ def render(
     sec_block = ""
     if security_report:
         sec_status = security_report.get("status", "UNKNOWN")
+        triage = security_report.get("triage") or {}
+        eff_status = triage.get("effective_status") or sec_status
         sec_findings = security_report.get("findings", [])
         sec_findings = [f for f in sec_findings if isinstance(f, dict)] if isinstance(sec_findings, list) else []
         # High findings first, so a long review list cannot hide them.
@@ -505,19 +508,35 @@ def render(
             return f'{path}:{f["line"]}' if f.get("line") else path
 
         sec_rows = "".join(
-            f'<li><code>{_esc(where(f))}</code> — {_esc(f.get("rule", f.get("kind", "finding")))} ({_esc(f.get("severity", "INFO"))})</li>'
+            f'<li><code>{_esc(where(f))}</code> — {_esc(f.get("rule", f.get("kind", "finding")))} ({_esc(f.get("severity", "INFO"))})'
+            + (f' · <span class="pill">{_esc(f["disposition"].replace("_", " "))}</span>' if f.get("disposition") else "")
+            + '</li>'
             for f in shown
         ) or '<li class="muted">No findings reported in this scoped scan.</li>'
         high_n, review_n = security_report.get("high"), security_report.get("review")
         sec_total = (f'<p class="muted">{_esc(high_n)} high · {_esc(review_n)} review · showing {len(shown)} '
                      f'(high first). Run <code>python rar.py --root PROJECT security</code> for the full list.</p>'
                      if isinstance(high_n, int) and isinstance(review_n, int) else "")
+        triage_html = ""
+        if triage:
+            signoff = triage.get("owner_signoff") or {}
+            sign_txt = (f'owner sign-off by {_esc(signoff.get("by"))} on {_esc(signoff.get("date"))}'
+                        + ("" if signoff.get("matches_current_findings") else " (does not match the current findings)")
+                        if signoff else "no owner sign-off")
+            triage_html = (
+                f'<p class="muted">Triage <code>{_esc(triage.get("state", "UNTRIAGED"))}</code> · '
+                f'raw scan <span class="status {_esc(sec_status)}">{_esc(sec_status)}</span> · '
+                f'effective <span class="status {_esc(eff_status)}">{_esc(eff_status)}</span> · '
+                f'{_esc(triage.get("triaged_high", 0))} high and {_esc(triage.get("triaged_review", 0))} review dispositioned, '
+                f'{_esc(triage.get("untriaged_high", 0))} high and {_esc(triage.get("untriaged_review", 0))} review open · {sign_txt}. '
+                f'Source: committed <code>{_esc(triage.get("source"))}</code> ({_esc(triage.get("record"))}).</p>'
+            )
         sec_block = (
             f'<div class="card" style="margin-bottom:14px">'
             f'<div class="sec-head"><h3>{_icon("security_alert", 16)} Scoped Security Scan</h3>'
-            f'<span class="status {_esc(sec_status)}">{_esc(sec_status)}</span></div>'
+            f'<span class="status {_esc(eff_status)}">{_esc(eff_status)}</span></div>'
             f'<p class="muted">Locations and rule IDs only; raw secret values are never rendered.</p>'
-            f'{sec_total}<ul>{sec_rows}</ul></div>'
+            f'{triage_html}{sec_total}<ul>{sec_rows}</ul></div>'
         )
 
     gov_block = ""

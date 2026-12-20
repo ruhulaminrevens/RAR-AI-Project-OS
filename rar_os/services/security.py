@@ -82,6 +82,29 @@ def scan(root):
              for t in ("bandit", "semgrep", "pip-audit", "npm", "composer")]
     return {"schema": 1, "status": status, "head": before["head"], "coverage": coverage,
             "high": high, "review": review, "findings": findings,
+            "scan_limits": {"skipped_files": bool(coverage["skipped"]), "truncated": bool(coverage["truncated"]),
+                            "changed_during_scan": changed, "dirty_worktree": bool(before["dirty"]),
+                            "no_tracked_files": not paths},
             "findings_truncated": high + review > len(findings), "external_tools": tools,
             "full_security_gate": "NOT_RUN",
             "note": "Heuristic tracked working-tree scan only; no history, dependency vulnerability database or complete SAST/PII guarantee. Values withheld."}
+
+
+def scan_with_triage(root):
+    """Raw scan plus the separately reported committed triage (Issue #36 W1)."""
+    from . import review_records
+    return review_records.apply_triage(root, scan(root))
+
+
+def effective_status(report):
+    return ((report or {}).get("triage") or {}).get("effective_status") or (report or {}).get("status", "UNKNOWN")
+
+
+def summary(report):
+    """Compact gate summary; status is the effective status, the raw status stays visible."""
+    report = report or {}
+    triage = report.get("triage") or {}
+    return {"status": effective_status(report), "raw_status": report.get("status", "UNKNOWN"),
+            "high": report.get("high", 0), "review": report.get("review", 0),
+            "triage_state": triage.get("state", "UNTRIAGED"),
+            "owner_signoff": bool((triage.get("owner_signoff") or {}).get("matches_current_findings"))}

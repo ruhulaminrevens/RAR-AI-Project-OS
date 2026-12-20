@@ -83,7 +83,7 @@
 | Existing project | `adopt --profile python`, review, then `--apply` |
 | Optional manifest upgrade | `migrate`, review digest, then `--apply --digest DIGEST` |
 | Route / transfer work | `route --task "fix UI" --profile static-web`, `packet --ai claude --task "fix UI" --profile static-web` |
-| Test and review | `quality --profile static-web`, `security`, optional `security-audit` |
+| Test and review | `quality --profile static-web`, `security` ([triage and owner review](docs/REVIEW_EVIDENCE.md)), optional `security-audit` |
 | Local packaging / staging | `build-artifact`, `release-plan`, `stage-init`, `stage`, `stage-rollback` |
 | Recovery and health | `observe`, `recover`, `command-center` (`--include-portfolio`, `--github-repo`) |
 | Opt-in roadmap & lifecycle | `roadmap init/validate/show/views`, `progress`, `github-evidence`, `lifecycle` |
