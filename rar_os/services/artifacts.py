@@ -1,4 +1,7 @@
-"""Deterministic static artifact from explicit committed regular Git blobs.
+"""Deterministic artifact from explicit committed regular Git blobs.
+
+Profiles: ``static-web`` (explicit file list with index.html) and ``python`` /
+``node`` (only the exact reviewed RAR starter files, never general application code).
 
 Local trusted repositories only. No build scripts, network, dependency install
 or arbitrary archive extraction. File inventory is not a dependency SBOM.
@@ -24,6 +27,14 @@ MAX_FILES = 64
 MAX_ARCHIVE = 5000000
 MANIFEST = "RAR-ARTIFACT.json"
 SUFFIXES = {".html", ".css", ".js", ".mjs", ".svg", ".txt", ".webmanifest"}
+PROFILE_SUFFIXES = {
+    "static-web": SUFFIXES,
+    "python": {".py", ".md", ".toml"},
+    "node": {".mjs", ".md", ".json"},
+}
+PROFILE_REQUIRED = {"static-web": ("index.html",), "python": ("app.py", "tests/test_app.py"),
+                    "node": ("app.mjs", "test/app.test.mjs", "package.json")}
+ALL_SUFFIXES = set().union(*PROFILE_SUFFIXES.values())
 VERSION = re.compile(r"(?:0|[1-9]\d{0,7})\.(?:0|[1-9]\d{0,7})\.(?:0|[1-9]\d{0,7})")
 HEX = re.compile(r"[0-9a-f]{64}")
 
@@ -65,22 +76,26 @@ def read_archive(path):
     return raw
 
 
-def valid_name(name):
+def valid_name(name, profile="static-web"):
+    suffixes = ALL_SUFFIXES if profile is None else PROFILE_SUFFIXES.get(profile, ())
     if (not isinstance(name, str) or len(name) > 240 or
         not re.fullmatch(r"[A-Za-z0-9_/-][A-Za-z0-9_./-]*", name) or
         any(not p or p.startswith(".") or p.endswith(".") or
             p.split(".")[0].upper() in {"CON","NUL","PRN","AUX",*(f"COM{i}" for i in range(1,10)),*(f"LPT{i}" for i in range(1,10))}
             for p in name.split("/")) or name.startswith("/") or
-        Path(name).suffix.lower() not in SUFFIXES or DENY_PATH.search(name) or sensitive(name)):
+        Path(name).suffix.lower() not in suffixes or DENY_PATH.search(name) or sensitive(name)):
         raise Stop("Unsupported or sensitive artifact path")
 
 
-def validate_files(files):
-    if not isinstance(files, dict) or not 1 <= len(files) <= MAX_FILES or "index.html" not in files:
-        raise Stop("Explicit static file list including index.html required")
+def validate_files(files, profile="static-web"):
+    if profile not in PROFILE_SUFFIXES:
+        raise Stop("Unsupported artifact profile")
+    if not isinstance(files, dict) or not 1 <= len(files) <= MAX_FILES or any(r not in files for r in PROFILE_REQUIRED[profile]):
+        raise Stop("Explicit static file list including index.html required" if profile == "static-web"
+                   else "Exact reviewed starter file set required")
     names = set()
     for name, data in files.items():
-        valid_name(name)
+        valid_name(name, profile)
         if name.casefold() in names or not isinstance(data, bytes) or len(data) > MAX_FILE:
             raise Stop("Duplicate path or oversized file")
         names.add(name.casefold())
@@ -106,6 +121,47 @@ def static_smoke(files):
         return False
 
 
+def starter_files(kit, profile):
+    """Runtime files of the exact reviewed RAR starter (dotfiles such as .gitignore excluded)."""
+    if profile not in ("python", "node"):
+        raise Stop("Only reviewed Python and Node starters are supported")
+    from . import scaffold
+    return {rel: data for rel, _, data in scaffold.plan(kit, profile)
+            if not any(part.startswith(".") for part in rel.split("/"))}
+
+
+def matches_starter(files, kit, profile):
+    """Committed bytes must equal the trusted starter; Git may have normalized CRLF."""
+    trusted = starter_files(kit, profile)
+    return set(files) == set(trusted) and all(
+        files[rel].replace(b"\r\n", b"\n") == trusted[rel].replace(b"\r\n", b"\n") for rel in trusted)
+
+
+def native_smoke(folder, profile):
+    """Run the starter's own tests and entrypoint inside a verified stage slot.
+
+    Trusted reviewed starter bytes only; no install, network or server. Not a sandbox.
+    """
+    from ..core.runner import run_trusted
+    import shutil
+    exe = sys.executable if profile == "python" else shutil.which("node")
+    if not exe:
+        return {"status": "NOT_RUN", "reason": "Native tool unavailable"}
+    exe = str(Path(exe).absolute())
+    if profile == "python":
+        tests = run_trusted([exe, "-B", "-m", "unittest", "discover", "-s", "tests", "-v"], folder, 60)
+        counted = bool(re.search(rb"Ran [1-9][0-9]* tests?", tests.output))
+        smoke = run_trusted([exe, "-I", "-B", "app.py"], folder, 30)
+    else:
+        tests = run_trusted([exe, "--test"], folder, 60)
+        counted = bool(re.search(rb"(?:# tests|tests) [1-9][0-9]*", tests.output))
+        smoke = run_trusted([exe, "--input-type=module", "-e",
+                             "import {greet} from './app.mjs'; console.log(greet())"], folder, 30)
+    checks = {"native_tests": "PASS" if tests.status == "PASS" and counted else "FAIL",
+              "entrypoint_smoke": "PASS" if smoke.status == "PASS" and smoke.output.strip() == b"Hello, world!" else "FAIL"}
+    return {"status": "PASS" if all(v == "PASS" for v in checks.values()) else "FAIL", "checks": checks}
+
+
 def committed_blob(root, oid):
     size = int(git(root, "cat-file", "-s", oid))
     if not 0 <= size <= MAX_FILE:
@@ -123,12 +179,12 @@ def committed_blob(root, oid):
     return p.stdout
 
 
-def source(root, paths, head):
+def source(root, paths, head, profile="static-web"):
     if not 1 <= len(paths) <= MAX_FILES or len(set(paths)) != len(paths):
         raise Stop("Explicit unique static file paths required")
     files = {}
     for name in sorted(paths):
-        valid_name(name)
+        valid_name(name, profile)
         safe_path(root,name)
         raw = git(root,"ls-tree","-z",head,"--",":(literal)"+name)
         m = re.fullmatch(r"100(?:644|755) blob ([0-9a-f]{40})\t([^\0]+)\0",raw)
@@ -137,19 +193,28 @@ def source(root, paths, head):
         files[name] = committed_blob(root,m.group(1))
         if sum(map(len,files.values())) > MAX_TOTAL:
             raise Stop("Artifact total size exceeds limit")
-    validate_files(files)
+    validate_files(files, profile)
     return files
 
 
-def make(root, paths, version):
+def make(root, paths, version, profile="static-web", kit=None):
     if not isinstance(version,str) or not VERSION.fullmatch(version):
         raise Stop("Explicit stable semantic version label required")
     s = require_branch(root,clean=True)
-    files = source(root,paths,s["head"])
+    if profile in ("python", "node"):
+        if kit is None:
+            raise Stop("Starter profiles need the framework kit")
+        starter = sorted(starter_files(kit, profile))
+        if paths and sorted(paths) != starter:
+            raise Stop("Starter profiles package exactly the reviewed starter files")
+        paths = starter
+    files = source(root,paths,s["head"],profile)
+    if profile in ("python", "node") and not matches_starter(files, kit, profile):
+        raise Stop("Starter differs from trusted fixture; general staging not supported")
     if state(root)!=s:
         raise Stop("Source changed during artifact preparation")
     inventory = [{"path":p,"size":len(d),"sha256":digest(d)} for p,d in files.items()]
-    manifest = {"schema":1,"profile":"static-web","version":version,"head":s["head"],
+    manifest = {"schema":1,"profile":profile,"version":version,"head":s["head"],
                 "files":inventory,"toolchain":{"python":sys.version.split()[0],"format":"zip-stored-v1"},
                 "provenance":"local committed blob inventory; unsigned",
                 "dependency_sbom":"NOT_RUN"}
@@ -178,13 +243,16 @@ def inspect(raw, expected):
                 raise Stop("Archive size exceeds limit")
             for x in rows:
                 if x.filename!=MANIFEST:
-                    valid_name(x.filename)
+                    valid_name(x.filename, None)
             manifest=json.loads(z.read(MANIFEST))
             files={x.filename:z.read(x) for x in rows if x.filename!=MANIFEST}
-        validate_files(files)
+        profile=manifest.get("profile") if isinstance(manifest,dict) else None
+        if profile not in PROFILE_SUFFIXES:
+            raise Stop("Invalid artifact manifest")
+        validate_files(files, profile)
         required={"schema","profile","version","head","files","toolchain","provenance","dependency_sbom"}
         if (not isinstance(manifest,dict) or set(manifest)!=required or type(manifest["schema"]) is not int or
-            manifest["schema"]!=1 or manifest["profile"]!="static-web" or
+            manifest["schema"]!=1 or manifest["profile"] not in PROFILE_SUFFIXES or
             not isinstance(manifest["version"],str) or not VERSION.fullmatch(manifest["version"]) or
             not isinstance(manifest["head"],str) or not re.fullmatch(r"[0-9a-f]{40}",manifest["head"]) or
             manifest["files"]!=[{"path":p,"size":len(d),"sha256":digest(d)} for p,d in sorted(files.items())] or
@@ -198,11 +266,11 @@ def inspect(raw, expected):
         raise Stop("Malformed artifact; no extraction performed") from None
 
 
-def build(root, kit, paths, version, output, apply, expected_digest, writer):
+def build(root, kit, paths, version, output, apply, expected_digest, writer, profile="static-web"):
     target=external_path(output,root,kit)
     if target.exists():
         raise Stop("Output already exists")
-    raw,m=make(root,paths,version)
+    raw,m=make(root,paths or [],version,profile,kit)
     report={"status":"PREVIEW","artifact_sha256":digest(raw),"manifest":m,"output":str(target),
             "reproducibility":"deterministic ZIP on same toolchain; unsigned local provenance"}
     report["plan_digest"]=fingerprint(report)

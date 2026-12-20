@@ -5,6 +5,7 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 ## [Unreleased]
 
 ### Added
+- Python/Node scratch-to-stage for the reviewed RAR starters (T360-P0-02): `build-artifact --profile python|node` packages the exact starter files, `release-plan` checks them against the trusted fixture, and `stage`/`stage-rollback` keep persistent slots whose native tests and entrypoint smoke must pass before the pointer moves. One stage holds one profile. No general application staging.
 - Security triage record (W1): committed `.rar-ai/security-triage.json` with a reviewed disposition per finding and an owner sign-off bound to the findings digest. `security` keeps the raw status and reports `triage.effective_status` separately; only a matching owner sign-off can change it. `security --triage-template` prints a preview skeleton. Guide: `docs/REVIEW_EVIDENCE.md`.
 - Security and owner review as roadmap gate evidence (W2): `progress`, `lifecycle` and the Command Center feed the scan's effective status into `security` gates and committed `.rar-ai/owner-review.json` decisions into `owner_review` gates. A review counts only for its reviewed commit or a descendant where only the review record changed. Neither satisfies `independent_review`.
 

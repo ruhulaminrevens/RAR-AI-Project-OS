@@ -84,7 +84,7 @@
 | Optional manifest upgrade | `migrate`, review digest, then `--apply --digest DIGEST` |
 | Route / transfer work | `route --task "fix UI" --profile static-web`, `packet --ai claude --task "fix UI" --profile static-web` |
 | Test and review | `quality --profile static-web`, `security` ([triage and owner review](docs/REVIEW_EVIDENCE.md)), optional `security-audit` |
-| Local packaging / staging | `build-artifact`, `release-plan`, `stage-init`, `stage`, `stage-rollback` |
+| Local packaging / staging | `build-artifact` (`--profile static-web\|python\|node`), `release-plan`, `stage-init`, `stage`, `stage-rollback` |
 | Recovery and health | `observe`, `recover`, `command-center` (`--include-portfolio`, `--github-repo`) |
 | Opt-in roadmap & lifecycle | `roadmap init/validate/show/views`, `progress`, `github-evidence`, `lifecycle` |
 | [System Design review](#system-design) (v3.2) | `framework --domain 3`, `system-design --markdown`, `system-design --focus transactions` |
