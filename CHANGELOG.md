@@ -7,6 +7,7 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 ### Added
 - Security triage record (W1): committed `.rar-ai/security-triage.json` with a reviewed disposition per finding and an owner sign-off bound to the findings digest. `security` keeps the raw status and reports `triage.effective_status` separately; only a matching owner sign-off can change it. `security --triage-template` prints a preview skeleton. Guide: `docs/REVIEW_EVIDENCE.md`.
 - Security and owner review as roadmap gate evidence (W2): `progress`, `lifecycle` and the Command Center feed the scan's effective status into `security` gates and committed `.rar-ai/owner-review.json` decisions into `owner_review` gates. A review counts only for its reviewed commit or a descendant where only the review record changed. Neither satisfies `independent_review`.
+- Cross-platform UI design standard (DS-01–06): four new pinned Design Studio entries (Unslop, Hallmark, Hairline, 21st.dev), reuse of Astryx, managed agent guidance and task-aware offline discovery; no external runtime installed.
 
 ### Changed
 - The `security` exit code, Command Center header and release governance use the effective security status; the raw status stays visible.

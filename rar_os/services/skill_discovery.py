@@ -25,6 +25,9 @@ QUERIES = {
 }
 DESIGN_STAGES = {"design": {"intelligence", "system", "generation", "interaction", "qa"},
                  "performance": {"performance"}, "debug": {"qa"}}
+# Prioritize the cross-platform design standard for UI tasks. These are
+# references only, even for native projects; they are not install candidates.
+DESIGN_STANDARD = ("unslop", "hallmark", "astryx", "hairline", "21st-dev")
 
 
 def plan(route, categories, design, *, gap=False):
@@ -49,8 +52,12 @@ def plan(route, categories, design, *, gap=False):
         stages.update(DESIGN_STAGES.get(kind, ()))
     dirs = [{"category": row["category"], "url": row["url"]} for row in categories
             if row["url"].rsplit("/", 1)[-1] in slugs]
+    candidates = [row for row in design if row["stage"] in stages]
+    if "design" in kinds:
+        priority = {ident: index for index, ident in enumerate(DESIGN_STANDARD)}
+        candidates.sort(key=lambda row: priority.get(row["id"], len(priority)))
     refs = [{"id": row["id"], "url": row["url"], "status": "REFERENCE_ONLY"}
-            for row in design if row["stage"] in stages][:8]
+            for row in candidates[:8]]
     ambiguous = route.get("status") != "PLANNED"
     return {"schema": 1, "status": "PROFILE_REVIEW_REQUIRED" if ambiguous else
             "DISCOVERY_REVIEW_REQUIRED" if gap else "USE_EXISTING_FIRST",

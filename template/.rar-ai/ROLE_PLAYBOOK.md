@@ -89,7 +89,7 @@ For relevant web UI tasks, UI Designer and UX Designer apply DESIGN_GUIDE.md sec
 
 ## Design Studio routing
 
-For applicable UI tasks use DESIGN_GUIDE.md section 9 with sections 6–8. UI/UX roles select the design direction and compatible components; Tech Lead implements minimal scope; QA owns actual interaction, responsive and accessibility evidence; Speed Engineer measures performance; Security Engineer checks optional external tools, data scope and dependencies. Project Manager records decisions and checkpoint. Use the registry in SKILL_SOURCES.md for selective discovery, never automatic installation. Retain the existing 13 roles.
+For applicable UI tasks use DESIGN_GUIDE.md section 9 with sections 6–8. UI/UX roles select the design direction and compatible components; Tech Lead implements minimal scope; QA owns actual interaction, responsive and accessibility evidence; Speed Engineer measures performance; Security Engineer checks optional external tools, data scope and dependencies. Project Manager records decisions and checkpoint. Use the registry in SKILL_SOURCES.md for selective discovery, never automatic installation. Retain the existing 13 roles. For new or materially changed UI, follow the section 9 cross-platform UI design standard: UI/UX handles DS-01–02, Tech Lead implements DS-03–05 with native primitives, QA and Speed Engineer verify DS-06, and Security reviews any proposed external adoption.
 
 ## Motion & interaction routing
 

@@ -35,6 +35,23 @@ class SkillDiscoveryTests(unittest.TestCase):
                 self.assertEqual(result["external_search"], "NOT_RUN")
                 self.assertEqual(result["installation"], "NOT_RUN")
 
+    def test_design_standard_is_prioritized_without_activation(self):
+        for profile in ("flutter", "static-web", "wordpress", "node", "financial-tally"):
+            route = {"profile": profile, "categories": ["design"], "roles": ["ui-designer"],
+                     "domains": [2], "status": "PLANNED"}
+            result = skill_discovery.plan(route, rar.skill_sources(), rar.design_tools())
+            refs = result["curated_references"]
+            self.assertEqual([r["id"] for r in refs[:5]], list(skill_discovery.DESIGN_STANDARD))
+            self.assertLessEqual(len(refs), 8)
+            self.assertTrue(all(r["status"] == "REFERENCE_ONLY" for r in refs))
+            self.assertEqual(result["installation"], "NOT_RUN")
+            self.assertFalse(result["network"])
+            self.assertFalse(result["authorization"])
+        route = {"profile": "python", "categories": ["architecture"],
+                 "roles": ["architect"], "domains": [3], "status": "PLANNED"}
+        self.assertEqual(skill_discovery.plan(route, rar.skill_sources(), rar.design_tools())
+                         ["curated_references"], [])
+
     def test_all_profiles_and_categories(self):
         self.assertEqual(set(skill_discovery.STACK), set(routing.ADAPTERS))
         self.assertEqual(set(skill_discovery.QUERIES), set(routing.KINDS))
