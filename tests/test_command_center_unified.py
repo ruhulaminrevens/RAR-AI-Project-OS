@@ -129,6 +129,62 @@ class UnifiedCommandCenterTests(unittest.TestCase):
         self.assertIn("b13f966ab491", doc)
         self.assertIn("release_authorized=false", doc)
 
+    def test_motion_polish_is_progressive_and_respects_reduced_motion(self):
+        doc = command_center.render(*rich_fixtures()[:1])
+        # Reveal hides sections only after JavaScript opts in, and print/reduced motion always show them.
+        self.assertIn("html.js-motion section.reveal{opacity:0", doc)
+        self.assertIn("@media print{html.js-motion section.reveal{opacity:1", doc)
+        self.assertIn(":root[data-reduced-motion=true] section.reveal{opacity:1!important", doc)
+        self.assertIn("@media(prefers-reduced-motion:reduce){html.js-motion section.reveal{opacity:1", doc)
+        # Wheel glide gives way to native scrolling for zoom, trackpads and inner scrollers.
+        self.assertIn("e.ctrlKey||e.metaKey", doc)
+        self.assertIn("Number.isInteger(e.deltaY)", doc)
+        self.assertIn("ownScroller(e.target)", doc)
+        self.assertNotRegex(doc, r"https?://(?!www\.w3\.org)")
+
+    @unittest.skipUnless(os.environ.get("RAR_BROWSER_SMOKE") == "1", "optional Chromium fixture")
+    def test_chromium_motion_reveal_glide_and_reduced_motion(self):
+        from playwright.sync_api import sync_playwright
+
+        snap, rm_proj, gh, portfolio, sec, gov, handover = rich_fixtures()
+        doc = command_center.render(snap, roadmap_projection=rm_proj, github_evidence=gh, portfolio=portfolio,
+                                    security_report=sec, release_governance=gov, handover=handover)
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            try:
+                page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+                errors = []
+                page.on("pageerror", lambda e: errors.append(str(e)))
+                page.set_content(doc)
+                self.assertEqual(page.locator("html.js-motion").count(), 1)
+                self.assertEqual(page.locator("#overview.reveal").count(), 0)
+                last = page.locator("main section").last
+                self.assertEqual(last.evaluate("el=>el.classList.contains('in')"), False)
+                last.scroll_into_view_if_needed()
+                page.wait_for_function("()=>document.querySelector('main section:last-of-type').classList.contains('in')")
+                # One wheel notch glides: not there on the next frame, there within a second.
+                page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+                page.mouse.move(700, 400)
+                page.mouse.wheel(0, 100)
+                page.wait_for_function("()=>Math.abs(window.scrollY-100)<1", timeout=2000)
+                # Reduce motion shows every section at once and turns the glide off.
+                page.locator("#motion-toggle").click()
+                hidden = page.evaluate("()=>[...document.querySelectorAll('section.reveal')].filter(s=>getComputedStyle(s).opacity!=='1').length")
+                self.assertEqual(hidden, 0)
+                before = page.evaluate("window.scrollY")
+                page.mouse.move(700, 400)  # off the sidebar button, back over the page
+                page.mouse.wheel(0, 100)
+                page.wait_for_function(f"()=>Math.abs(window.scrollY-{before}-100)<1", timeout=2000)
+                self.assertEqual(errors, [])
+
+                reduced = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+                reduced.set_content(doc)
+                self.assertEqual(reduced.locator("html.js-motion").count(), 0)
+                self.assertEqual(reduced.locator("section.reveal").count(), 0)
+                reduced.close()
+            finally:
+                browser.close()
+
     @unittest.skipUnless(os.environ.get("RAR_BROWSER_SMOKE") == "1", "optional Chromium fixture")
     def test_chromium_unified_interactions_tabs_filters_motion_and_contrast(self):
         from playwright.sync_api import sync_playwright
