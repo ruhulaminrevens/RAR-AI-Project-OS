@@ -172,6 +172,7 @@ class UnifiedCommandCenterTests(unittest.TestCase):
                 hidden = page.evaluate("()=>[...document.querySelectorAll('section.reveal')].filter(s=>getComputedStyle(s).opacity!=='1').length")
                 self.assertEqual(hidden, 0)
                 before = page.evaluate("window.scrollY")
+                page.mouse.move(700, 400)  # off the sidebar button, back over the page
                 page.mouse.wheel(0, 100)
                 page.wait_for_function(f"()=>Math.abs(window.scrollY-{before}-100)<1", timeout=2000)
                 self.assertEqual(errors, [])
