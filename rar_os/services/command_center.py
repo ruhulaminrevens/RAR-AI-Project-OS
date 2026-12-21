@@ -59,6 +59,24 @@ code{overflow-wrap:anywhere;background:var(--surface-2);padding:1px 5px;border-r
 @media(max-width:860px){html{scroll-padding-top:72px}.layout{display:block;padding:12px}.mobile{display:flex;position:sticky;top:0;z-index:15;background:var(--bg);padding:8px 0;gap:10px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:12px}
 aside{display:none;position:fixed;top:62px;left:12px;right:12px;max-height:calc(100dvh - 76px);z-index:20;box-shadow:0 12px 32px rgba(0,0,0,.35)}aside.open{display:block}section{padding:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Apple-style motion polish (owner request 2026-12-21): progressive enhancement only. */
+html.js-motion section.reveal{opacity:0;transform:translateY(14px)}
+html.js-motion section.reveal.in{opacity:1;transform:none;transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+.card,.stat,.node-card,.k-item,.stage-col{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s cubic-bezier(.22,1,.36,1),border-color .2s ease}
+@media(hover:hover){.card:hover,.stat:hover,.node-card:hover,.k-item:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--accent)}}
+nav a{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+.chip,.tab-btn,button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease}
+.chip:active,.tab-btn:active,button:active{transform:scale(.97)}
+.tab-panel:not([hidden]){animation:rar-fade-up .32s cubic-bezier(.22,1,.36,1)}
+.meter>span{transform-origin:left center;animation:rar-grow .9s cubic-bezier(.22,1,.36,1)}
+aside.open{animation:rar-drop .28s cubic-bezier(.22,1,.36,1)}
+@keyframes rar-fade-up{from{opacity:0;transform:translateY(6px)}}
+@keyframes rar-grow{from{transform:scaleX(0)}}
+@keyframes rar-drop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+@media print{html.js-motion section.reveal{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html.js-motion section.reveal{opacity:1;transform:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+:root[data-reduced-motion=true] section.reveal{opacity:1!important;transform:none!important}
+:root[data-reduced-motion=true] *,:root[data-reduced-motion=true] *::before,:root[data-reduced-motion=true] *::after{animation:none!important;transition:none!important}
 """
 
 JS = """
@@ -75,6 +93,47 @@ let scheduled=false;function schedule(){if(!scheduled){scheduled=true;requestAni
 window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);spy();
 document.getElementById('theme').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=dark?'light':'dark';});
 const motionBtn=document.getElementById('motion-toggle');
+(function(){
+  /* Apple-style motion: section reveal on scroll and an eased mouse-wheel glide. Off when the OS asks for
+     reduced motion or the Reduce motion button is pressed; everything stays readable without JavaScript. */
+  const root=document.documentElement;
+  const mq=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+  const reduced=()=>Boolean((mq&&mq.matches)||root.dataset.reducedMotion==='true');
+  const revealAll=()=>document.querySelectorAll('section.reveal').forEach(s=>s.classList.add('in'));
+  if('IntersectionObserver' in window&&!reduced()){
+    const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px',threshold:0.04});
+    document.querySelectorAll('main section').forEach((s,i)=>{if(i===0)return;s.classList.add('reveal');io.observe(s);});
+    root.classList.add('js-motion');
+    window.addEventListener('beforeprint',revealAll);
+  }
+  let target=0,pos=0,frame=0,last=0;
+  const stop=()=>{if(frame)cancelAnimationFrame(frame);frame=0;};
+  const tick=now=>{
+    if(Math.abs(window.scrollY-Math.round(pos))>3){stop();return;}
+    const next=pos+(target-pos)*(1-Math.exp(-Math.max(0,now-last)/90));
+    pos=Math.abs(target-next)<0.5?target:next;last=now;
+    window.scrollTo({top:pos,behavior:'instant'});
+    frame=pos===target?0:requestAnimationFrame(tick);
+  };
+  const ownScroller=node=>{let el=node instanceof Element?node:null;
+    while(el&&el!==document.body&&el!==root){const oy=getComputedStyle(el).overflowY;
+      if(/(auto|scroll|overlay)/.test(oy)&&el.scrollHeight>el.clientHeight+1)return true;el=el.parentElement;}
+    return false;};
+  window.addEventListener('wheel',e=>{
+    if(e.defaultPrevented||reduced()||e.ctrlKey||e.metaKey)return;
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)/2)return;
+    let d=null;if(e.deltaMode===1)d=e.deltaY*40;else if(e.deltaMode===0&&Math.abs(e.deltaY)>=50&&Number.isInteger(e.deltaY))d=e.deltaY;
+    if(d===null||ownScroller(e.target))return;
+    const max=root.scrollHeight-window.innerHeight;if(max<=0)return;
+    const from=frame?target:window.scrollY,next=Math.min(Math.max(from+d,0),max);
+    if(next===from&&!frame)return;
+    e.preventDefault();target=next;
+    if(!frame){pos=window.scrollY;last=performance.now();frame=requestAnimationFrame(tick);}
+  },{passive:false});
+  ['keydown','pointerdown'].forEach(t=>window.addEventListener(t,stop,true));
+  window.addEventListener('touchstart',stop,{capture:true,passive:true});
+  window.addEventListener('rar:motion-change',()=>{if(reduced()){stop();revealAll();}});
+})();
 if(motionBtn){motionBtn.addEventListener('click',()=>{const next=document.documentElement.dataset.reducedMotion!=='true';document.documentElement.dataset.reducedMotion=String(next);motionBtn.setAttribute('aria-pressed',String(next));window.dispatchEvent(new Event('rar:motion-change'));});}
 """
 

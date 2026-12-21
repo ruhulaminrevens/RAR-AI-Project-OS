@@ -8,6 +8,8 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 - Security triage record (W1): committed `.rar-ai/security-triage.json` with a reviewed disposition per finding and an owner sign-off bound to the findings digest. `security` keeps the raw status and reports `triage.effective_status` separately; only a matching owner sign-off can change it. `security --triage-template` prints a preview skeleton. Guide: `docs/REVIEW_EVIDENCE.md`.
 - Security and owner review as roadmap gate evidence (W2): `progress`, `lifecycle` and the Command Center feed the scan's effective status into `security` gates and committed `.rar-ai/owner-review.json` decisions into `owner_review` gates. A review counts only for its reviewed commit or a descendant where only the review record changed. Neither satisfies `independent_review`.
 
+- Command Center motion polish (owner request 2026-12-21): sections fade and rise into view on scroll, one mouse-wheel notch glides with an eased curve, cards lift on hover, buttons respond to presses, tab panels, progress meters and the mobile menu animate in. Progressive enhancement only: without JavaScript, in print, with the OS reduced-motion setting or after **Reduce motion**, everything is shown at once and scrolling is native. Trackpads, touch, keyboard, zoom and inner scrollers keep native scrolling.
+
 ### Changed
 - The `security` exit code, Command Center header and release governance use the effective security status; the raw status stays visible.
 - Evidence bound to one roadmap node no longer satisfies another node's gate, and project gates read only project-wide evidence.
