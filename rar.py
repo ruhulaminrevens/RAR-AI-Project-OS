@@ -1386,8 +1386,9 @@ def build_parser():
     x.add_argument("--profile", choices=native_stage.PROFILES, required=True)
     x.add_argument("--run", action="store_true")
     x.add_argument("--digest")
-    x = sub.add_parser("build-artifact", help="Preview/build explicit committed static fixture ZIP")
-    x.add_argument("--file", action="append", required=True)
+    x = sub.add_parser("build-artifact", help="Preview/build a committed static fixture or reviewed Python/Node starter ZIP")
+    x.add_argument("--profile", choices=("static-web", "python", "node"), default="static-web")
+    x.add_argument("--file", action="append", default=[], help="Static files (required for static-web; starters use their fixed file set)")
     x.add_argument("--version-label", required=True)
     x.add_argument("--out", required=True)
     x.add_argument("--apply", action="store_true")
@@ -1395,7 +1396,7 @@ def build_parser():
     x = sub.add_parser("verify-artifact", help="Verify local archive digest and inventory")
     x.add_argument("--artifact", required=True)
     x.add_argument("--artifact-sha", required=True)
-    x = sub.add_parser("release-plan", help="Read-only local static promotion gate")
+    x = sub.add_parser("release-plan", help="Read-only local promotion gate (static or reviewed starter)")
     x.add_argument("--artifact", required=True)
     x.add_argument("--artifact-sha", required=True)
     for name in ("stage-init", "stage", "stage-rollback"):
@@ -1738,7 +1739,9 @@ def main(argv=None):
             print(json.dumps(staged, indent=2))
             return 0 if staged["status"] in {"PASS","PREVIEW"} else 1 if staged["status"]=="FAIL" else 2
         if a.cmd == "build-artifact":
-            result = artifacts.build(root, KIT, a.file, a.version_label, a.out, a.apply, a.digest, atomic)
+            if a.profile == "static-web" and not a.file:
+                raise Stop("Explicit static file list including index.html required")
+            result = artifacts.build(root, KIT, a.file, a.version_label, a.out, a.apply, a.digest, atomic, profile=a.profile)
             print(json.dumps(result, indent=2))
             return 0
         if a.cmd in ("verify-artifact", "release-plan"):
@@ -1747,7 +1750,7 @@ def main(argv=None):
                 meta, _ = artifacts.inspect(raw, a.artifact_sha)
                 result = {"status": "PASS", "manifest": meta, "artifact_sha256": a.artifact_sha}
             else:
-                result = promotion.plan(root, raw, a.artifact_sha)
+                result = promotion.plan(root, raw, a.artifact_sha, KIT)
             print(json.dumps(result, indent=2))
             return 2 if result["status"] == "BLOCKED" else 0
         if a.cmd == "stage-init":

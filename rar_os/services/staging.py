@@ -111,7 +111,7 @@ def slot(dest,sha):
             raise Stop("Unexpected stage slot inventory")
     if seen!=expected:
         raise Stop("Incomplete slot inventory")
-    if not artifacts.static_smoke(files):
+    if manifest["profile"]=="static-web" and not artifacts.static_smoke(files):
         raise Stop("Stage slot smoke failed")
     return manifest
 
@@ -173,16 +173,18 @@ def plan(root,kit,target,raw,sha,rollback=False):
         m=slot(dest,candidate)
         gate={"status":"READY_FOR_LOCAL_REVIEW","checks":{"previous_slot":"PASS"}}
     else:
-        gate=promotion.plan(root,raw,sha)
+        gate=promotion.plan(root,raw,sha,kit)
         if gate["status"]!="READY_FOR_LOCAL_REVIEW":
             raise Stop("Local promotion gates blocked")
         candidate=sha
         m,_=artifacts.inspect(raw,sha)
+        if current and current["profile"]!=m["profile"]:
+            raise Stop("A stage holds one profile; use a new stage for a different profile")
         if current and tuple(map(int,m["version"].split(".")))<=tuple(map(int,current["version"].split("."))):
             raise Stop("New promotion version must exceed active version; use rollback for prior artifact")
     body={"status":"PREVIEW","operation":"rollback" if rollback else "stage",
           "target":str(dest),"environment_id":marker["id"],"pointer_sha256":h,
-          "before":ptr,"artifact_sha256":candidate,"version":m["version"],
+          "before":ptr,"artifact_sha256":candidate,"version":m["version"],"profile":m["profile"],
           "source_head":m["head"],"reviewed_head":baseline["head"],"reviewed_branch":baseline["branch"],"gate":gate,"production":False}
     body["plan_digest"]=artifacts.fingerprint(body)
     return body,dest
@@ -242,8 +244,14 @@ def apply(root,kit,target,raw,sha,rollback,expected,writer,*,pending_recovery=No
         else:
             slot(dest,candidate)
         # No pointer change until candidate is fully verified.
-        if not http_smoke(dest,candidate):
-            raise Stop("Local HTTP smoke failed")
+        if p["profile"]=="static-web":
+            if not http_smoke(dest,candidate):
+                raise Stop("Local HTTP smoke failed")
+        else:
+            native=artifacts.native_smoke(safe_path(dest,"slots/"+candidate,directory=True),p["profile"])
+            if native["status"]!="PASS":
+                raise Stop("Native stage smoke "+native["status"]+"; pointer unchanged")
+        # Re-verify bytes and inventory: a smoke run must not leave or change files.
         slot(dest,candidate)
         recovery_guard(dest,pending_recovery)
         current_source=require_branch(root,clean=True)
@@ -253,5 +261,8 @@ def apply(root,kit,target,raw,sha,rollback,expected,writer,*,pending_recovery=No
         writer(safe_path(dest,POINTER),artifacts.encode({"active":candidate,"previous":before["active"]}),
                expected=p["pointer_sha256"])
         p["status"]="ROLLED_BACK" if rollback else "STAGED"
-        p["http_smoke"]="PASS"
+        if p["profile"]=="static-web":
+            p["http_smoke"]="PASS"
+        else:
+            p["native_smoke"]=native["checks"]
     return p

@@ -12,6 +12,10 @@
 | Find Skills | `find-skills --task [--gap]` local plan, controlled-vocabulary queries | `tests/test_skill_discovery.py` | External search and installation NOT_RUN |
 | Existing v3.0.0 features | Unchanged | Full suite in the same CI | As below |
 
+## Unreleased additions
+
+- Python and Node: reviewed-starter scratch-to-stage. `build-artifact --profile python|node`, `release-plan`, `stage` and `stage-rollback` work for the exact RAR starters, with native tests and entrypoint smoke inside the persistent stage slot before the pointer moves. Arbitrary application code, dependency installs and servers stay out of scope. This closes the reviewed-starter part of T360-P0-02.
+
 ## v3.0.0 baseline (historical development notes)
 
 Evidence baseline: merged Phase 5 a770044f509446caac4138ea7fa8321ae51c7b82; Phase 5 CI 47329248709 (12/12). Final candidate CI separately linked from PR. All automation assumes trusted single-writer local code and tools. Tier A below means tested action, not complete app/stack support.
