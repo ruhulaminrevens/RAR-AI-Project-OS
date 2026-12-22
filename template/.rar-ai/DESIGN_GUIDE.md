@@ -204,7 +204,7 @@ The positive/negative self-test uses upstream-inspired clean and border-stripe C
 
 ## 9. RAR Design Studio — selective workflow
 
-Use this RAR-native orchestration alongside sections 6–8. Existing design system, business rules, accessibility, security, licensing and release gates take priority. It is not an installed design generation engine. The 20 reference entries in SKILL_SOURCES.md are discoverable through the offline CLI. Choose the smallest relevant set; no automatic installs, runtime downloads, MCP connections, paid API calls, or extra subscriptions.
+Use this RAR-native orchestration alongside sections 6–8. Existing design system, business rules, accessibility, security, licensing and release gates take priority. It is not an installed design generation engine. The 24 reference entries in SKILL_SOURCES.md are discoverable through the offline CLI. Choose the smallest relevant set; no automatic installs, runtime downloads, MCP connections, paid API calls, or extra subscriptions.
 
 | Stage | Input and outcome | Reference candidates |
 |---|---|---|
@@ -235,6 +235,27 @@ Use this RAR-native orchestration alongside sections 6–8. Existing design syst
 5. **Playwright CLI:** choose either the approved interactive CLI or Agent Browser for supplemental inspection, not both by default; prefer the existing managed visual_qa.py and project-owned assertions for reproducible evidence. Use isolated trusted synthetic fixtures, fresh browser profile, approved navigation and read-only evidence. Restrict arbitrary eval, shell commands, downloads, uploads, real login, form submission and external network; browser tool claims are not enforcement, use actual isolation. Capture representative screenshots and DOM/state evidence, inspect actual pixels and retest observed defects. Close the session; redact local artifacts. Missing optional runtime is NOT_RUN.
 
 Use the five-tool sequence only when relevant to a web task. For finance dashboards preserve accounting integrity; for native projects use native evidence; for backend work mark visual checks NOT_APPLICABLE. The existing CRAFT gates, scope approvals, security and release gates remain unchanged.
+
+### Cross-platform UI design standard (Unslop, Hallmark, Astryx, Hairline, 21st.dev)
+
+Apply this RAR-native workflow to new UI and material UI improvements, using sections 6–8, the existing five-tool workflow and section 10 when applicable. For a localized repair, review only the affected flow and reuse its approved identity. Backend-only work: NOT_APPLICABLE. The five names are reference directions, not a requirement to run five external tools or make five network requests.
+
+| Step | Required design work when applicable | Reference |
+|---|---|---|
+| DS-01 Audit | Inspect representative current screens and real user journeys before editing. Log visual hierarchy, typography, alignment, spacing, color/contrast, excessive decoration, layout and interaction/state defects by screen/component with severity and proposed fix. Use existing craft and local QA evidence. For new UI document baseline requirements instead. | Unslop / CRAFT |
+| DS-02 Identity | Choose a coherent visual direction based on purpose, audience, approved brand and content. Compare a small number of suitable theme ideas only for substantial new design; document the selected palette, typography, density, imagery and rationale. Preserve approved DESIGN.md or existing theme; no automatic whole-app restyling. | Hallmark |
+| DS-03 System | Map semantic color, type, spacing, radius, elevation and motion tokens to existing theme and reusable components. Define default, hover/focus, pressed, disabled, loading, empty, error and permission states as applicable. Reuse native components rather than import incompatible frameworks. | Astryx |
+| DS-04 Illustration | Decide if a purpose-built line illustration clarifies onboarding, upload, empty state or product concept. If not, omit it. Use original, lightweight visuals and static/reduced-motion alternatives; touch/keyboard must have the same information and actions as pointer users. Never make a financial or document action depend on an illustration. | Hairline |
+| DS-05 Components | Identify existing components first; compare alternatives only for a gap, recording source, license, selected interaction, native implementation and dependency review. Build real, accessible controls, not inert mockups. Preserve functional contracts and avoid copying proprietary interfaces. | 21st.dev |
+| DS-06 Verify | Compare actual before/after renders or native screenshots where applicable, run critical workflows, responsive layout (phone/tablet/desktop or supported device classes), keyboard/focus, text scaling, contrast, loading/error and reduced motion checks, and measured performance/regression tests. | Existing CRAFT, MQ, visual QA and performance workflow |
+
+Stack adaptation:
+- Flutter (including document-management apps): reuse ThemeData, ColorScheme, TextTheme, ThemeExtension if already appropriate, responsive layout and native widgets; use Semantics, Focus and existing native test/animation APIs. For any line visual, use an original static image or native drawing with reduced-motion fallback. Test small/large screens, text scale, Android/iOS/desktop as supported, upload progress, failure/retry and document-access permissions. Never import React/StyleX/DOM libraries into Flutter or claim web capture proves native acceptance.
+- React/Next.js: reuse the approved system; evaluate Astryx or an individually reviewed 21st.dev component only for a real gap and compatible runtime version. No duplicate system or blanket component imports.
+- PHP/WordPress/PWA/static web: use current HTML/CSS/JS or theme/component primitives; no forced React, Tailwind or build-chain migration. Native desktop/mobile: use its own widget, theme and accessibility APIs. Preserve offline behavior where applicable.
+- Finance/admin: prioritize dense readable data, transaction safety, stable forms and permissions. eCommerce: preserve checkout and search; optional imagery cannot obscure actions. For all profiles use real task content without confidential data in external services.
+
+Evidence record in the current task/checkpoint (not a new mandatory release gate): for DS-01 through DS-06 record applicability, finding/decision, scoped change, evidence path or test command, and PASS / FAIL / NOT_RUN / NOT_APPLICABLE with reason. Record the exact reviewed reference or existing RAR-native method, and distinguish external execution (NOT_RUN unless actually authorized and run) from implemented project checks. Never substitute an aesthetic score or screenshot capture for accessibility, functional tests, performance or existing release gates. No forced installation, paid usage, external upload, unreviewed code/asset reuse or automatic publication. Use the safe adoption checklist if a real runtime dependency is proposed.
 
 ### Design Studio acceptance
 

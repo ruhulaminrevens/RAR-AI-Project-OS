@@ -177,7 +177,7 @@ Preserve established branding and functional user workflows unless changes are a
 
 Avoid unnecessary animations, decorative complexity and duplicated components.
 
-For UI changes, follow the existing DESIGN_GUIDE.md section 6 pipeline: baseline, design taste, page grammar, interaction rules, implementation, browser evidence, QA and release. Use project-appropriate profiles; maintain motion fallbacks and functional integrity. Browser capture is optional tooling, not automatic proof of quality. For relevant design work use DESIGN_GUIDE.md section 9 and the optional Design Studio reference registry in SKILL_SOURCES.md; select by task and stack, review cost and license, preserve sections 6–8 and actual QA evidence. Discovery does not authorize installation or service access.
+For UI changes, follow the existing DESIGN_GUIDE.md section 6 pipeline: baseline, design taste, page grammar, interaction rules, implementation, browser evidence, QA and release. Use project-appropriate profiles; maintain motion fallbacks and functional integrity. Browser capture is optional tooling, not automatic proof of quality. For relevant design work use DESIGN_GUIDE.md section 9 and the optional Design Studio reference registry in SKILL_SOURCES.md; select by task and stack, review cost and license, preserve sections 6–8 and actual QA evidence. Discovery does not authorize installation or service access. Apply section 9’s cross-platform UI design standard (DS-01–06) on new or materially changed interfaces, using the existing application stack, preserving approved identity and recording actual verification.
 
 ### 03. Software Architecture & Repository Organization
 

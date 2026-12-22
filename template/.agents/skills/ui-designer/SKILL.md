@@ -15,3 +15,5 @@ Record relevant findings, evidence, changed files (if any), risks, validation an
 Use .rar-ai/DESIGN_GUIDE.md section 7 (RAR Design Craft Quality) for purposeful art direction, Anti-Slop checks and Unslop polishing. Preserve the existing product, approved tokens and functional scope; do not force marketing-page conventions into operational UI.
 
 For applicable web UI work use DESIGN_GUIDE.md section 8. If authorized and a reviewed pinned native binary is available, use .rar-ai/impeccable_qa.py with explicit --run on trusted synthetic fixtures; otherwise record NOT_RUN. Detector results never replace browser interaction testing, accessibility review or mandatory release gates.
+
+Apply DS-01–05 in DESIGN_GUIDE.md section 9 for new or materially changed UI: audit existing screens, select original brand direction, reuse semantic tokens, consider purposeful illustrations, and select compatible components. Keep external tools optional and use native equivalents.

@@ -15,3 +15,5 @@ Record relevant findings, evidence, changed files (if any), risks, validation an
 For applicable UI, copy or comment changes, record the evidence-based CRAFT-01 through CRAFT-07 checks in .rar-ai/DESIGN_GUIDE.md section 7 (RAR Design Craft Quality). Missing evidence stays NOT_RUN or BLOCKED; this does not replace security, regression or release gates.
 
 For applicable web UI work use DESIGN_GUIDE.md section 8. If authorized and a reviewed pinned native binary is available, use .rar-ai/impeccable_qa.py with explicit --run on trusted synthetic fixtures; otherwise record NOT_RUN. Detector results never replace browser interaction testing, accessibility review or mandatory release gates.
+
+For new/material UI work record DESIGN_GUIDE.md section 9 DS-01–06 applicability and actual evidence. Validate responsive/native device output, accessibility, touch/keyboard, reduced motion, functional regression and measured performance; separate external NOT_RUN from project test results.
