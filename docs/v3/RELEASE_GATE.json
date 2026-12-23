@@ -1,94 +1,131 @@
 {
   "schema": 3,
-  "target": "3.2.0",
-  "title": "System Design Review",
+  "target": "3.3.0",
+  "title": "Review Evidence & Agent Setup",
   "status": "AUTHORIZED",
   "release_authorized": true,
   "authorization": {
     "by": "repository owner (ruhulaminrevens)",
-    "date": "2026-12-20",
-    "method": "Explicit owner request to merge PR #41, update README and publish the new version. Owner approved the v3.2.0-only waivers and requires all 13 final CI jobs to pass before publication.",
-    "binding": "Only the reviewed release preparation merge on main containing PR #41. Confirm the exact post-merge SHA, all required jobs and an unused tag before publication.",
-    "tag": "v3.2.0",
+    "date": "2026-12-23",
+    "method": "Owner asked to implement, merge and deploy the Claude Code work, then chose \"release v3.3.0\" on a decision card that stated the v3.3.0-only waivers and the 13/13 CI condition.",
+    "binding": "Only the merge of PR #47 on main. Confirm the exact post-merge SHA, all required jobs and an unused tag before publication.",
+    "tag": "v3.3.0",
     "required_successful_jobs": 13,
     "workflow": "validate.yml",
     "event": "push",
     "branch": "main"
   },
   "gates": {
-    "V320-01-scope": "PR #41 and stabilization since v3.1.0, plus version, documentation and authorization record. No downstream deployment.",
-    "V320-02-independent-human-review": "WAIVED_BY_OWNER for v3.2.0 only on 2026-12-20. No independent review claimed.",
-    "V320-03-manual-native-acceptance": "WAIVED_BY_OWNER for v3.2.0 only on 2026-12-20. Windows and macOS CI remain mandatory.",
-    "V320-04-ci": "REQUIRED before publication. All 13 jobs for the final main SHA including the full matrix, browser, PHP, SAST and source candidate must succeed.",
-    "V320-05-managed-upgrade": "PASS on a synthetic v3.1.0 project. Five managed files updated, rollback restored them and the application was unchanged.",
-    "V320-06-archive": "REQUIRED before publication. Compare the ZIP against committed blobs, run extracted smoke tests and verify the SHA-256 checksum."
+    "V330-01-scope": "PR #43 to #47: review evidence, starter staging, UI design standard, Command Center motion and Claude Code setup, plus version, documentation and this record. No downstream deployment.",
+    "V330-02-independent-human-review": "WAIVED_BY_OWNER for v3.3.0 only on 2026-12-23. No independent review claimed.",
+    "V330-03-manual-native-acceptance": "WAIVED_BY_OWNER for v3.3.0 only on 2026-12-23. Windows and macOS CI remain mandatory.",
+    "V330-04-ci": "REQUIRED before publication. All 13 jobs for the final main SHA including the full matrix, browser, PHP, SAST and source candidate must succeed.",
+    "V330-05-managed-upgrade": "PASS on a synthetic v3.2.0 project. 34 managed files updated and 2 created, rollback restored the v3.2.0 content and the application was unchanged.",
+    "V330-06-archive": "REQUIRED before publication. Compare the ZIP against committed blobs, run extracted smoke tests and verify the SHA-256 checksum."
   },
   "evidence": {
-    "feature_pr": 41,
-    "reviewed_head": "4e9c94a6d302e1efce120db20bdde31f3a163aa4",
-    "feature_ci": "13/13 passed in run 50529183837",
-    "feature_merge": "9145f352f04330ae8e1c16bf9cbb1bc3b7401039",
-    "publication": "Check the v3.2.0 GitHub Release for publication, final commit and assets. This record documents owner authorization only."
+    "feature_prs": [
+      43,
+      44,
+      45,
+      46,
+      47
+    ],
+    "publication": "Check the v3.3.0 GitHub Release for publication, final commit and assets. This record documents owner authorization only."
   },
   "automated_publication": "Held. The release workflow remains read-only. This authorization does not enable automated publication.",
   "previous_release": {
-    "schema": 2,
-    "target": "3.1.0",
+    "schema": 3,
+    "target": "3.2.0",
+    "title": "System Design Review",
     "status": "RELEASED",
     "release_authorized": true,
-    "title": "Intelligent Engineering Studio",
-    "preparation": {
-      "requested_by": "repository owner (ruhulaminrevens)",
-      "date": "2026-12-14",
-      "method": "owner request in the engineering session: freeze scope, review PR #38, add the Performance Audit & Readiness Engine, prepare v3.1.0; merge and publish only after required approval and acceptance"
-    },
-    "candidate": {
-      "cumulative_pr": 38,
-      "pr38_reviewed_head": "072d5576b6e5cfa9087dc6d55e2ba1b0ea7b3439",
-      "pr38_ci": "13/13 jobs passed on 072d557",
-      "feature_freeze": "2026-12-14: PR #38 scope plus the Performance Audit & Readiness Engine; no further features"
-    },
-    "gates": {
-      "V310-01-implementing-agent-review": "PASS: code, security, privacy, compatibility and regression review of PR #38 and the performance engine; no release-blocking issue found (docs/releases/v3.1.0.md)",
-      "V310-02-independent-human-review": "WAIVED_BY_OWNER (2026-12-14); implementing-agent review recorded, no independent review claimed",
-      "V310-03-cross-platform-ci-final-head": "PASS: 13/13 on 534b534 (run 49211216084); release head re-run recorded in docs/releases/v3.1.0.md",
-      "V310-04-existing-project-sync-and-rollback": "PASS: synthetic project adopted with v3.0.0, synced to the candidate (7 managed updates, 0 conflicts) and back to v3.0.0",
-      "V310-05-optional-external-runtimes": "NOT_RUN: Design Studio, application, AI Intelligence and Find Skills references are CATALOG_ONLY; no upstream runtime installed or executed",
-      "V310-06-runtime-sast-triage": "PASS: Bandit 1.9.4 0 MEDIUM/HIGH; one new LOW false positive (ai_intelligence.py B105) triaged in T360_SAST_TRIAGE.md",
-      "V310-07-final-release-authorization": "GRANTED_BY_OWNER (2026-12-14)"
-    },
-    "previous_release": {
-      "schema": 2,
-      "target": "3.0.0",
-      "status": "RELEASED",
-      "release_authorized": true,
-      "authorization": {
-        "by": "repository owner (ruhulaminrevens)",
-        "date": "2026-12-09",
-        "method": "explicit owner decision in the engineering session",
-        "binding": "git tag v3.0.0 and the CI run recorded in docs/releases/v3.0.0.md"
-      },
-      "evidence": {
-        "ci": "13/13 jobs passed: test matrix windows/macos/ubuntu x Python 3.11/3.12/3.13, browser-smoke, php-smoke, sast-smoke, candidate-smoke"
-      },
-      "gates": {
-        "T360-P0-01-independent-review": "WAIVED_BY_OWNER",
-        "T360-P0-02-python-node-scratch-to-stage": "DESCOPED_FROM_3.0",
-        "T360-P0-03-manual-visual-review": "WAIVED_BY_OWNER",
-        "T360-P0-04-final-release-authorization": "GRANTED_BY_OWNER",
-        "T360-P0-05-runtime-scan-triage": "WAIVED_BY_OWNER (implementing-agent triage of 30 LOW findings — 27 runtime + 3 template — recorded)"
-      },
-      "automated_publication": "held: release.yml has no write token; future releases also need an explicit owner action"
-    },
-    "automated_publication": "held: release.yml has no write token; every release needs an explicit owner action",
     "authorization": {
       "by": "repository owner (ruhulaminrevens)",
-      "date": "2026-12-14",
-      "method": "explicit owner decision in the engineering session (decision card: waive independent review and authorize merge, tag and GitHub release)",
-      "binding": "git tag v3.1.0 on the post-merge main commit and the CI runs recorded in docs/releases/v3.1.0.md"
+      "date": "2026-12-20",
+      "method": "Explicit owner request to merge PR #41, update README and publish the new version. Owner approved the v3.2.0-only waivers and requires all 13 final CI jobs to pass before publication.",
+      "binding": "Only the reviewed release preparation merge on main containing PR #41. Confirm the exact post-merge SHA, all required jobs and an unused tag before publication.",
+      "tag": "v3.2.0",
+      "required_successful_jobs": 13,
+      "workflow": "validate.yml",
+      "event": "push",
+      "branch": "main"
+    },
+    "gates": {
+      "V320-01-scope": "PR #41 and stabilization since v3.1.0, plus version, documentation and authorization record. No downstream deployment.",
+      "V320-02-independent-human-review": "WAIVED_BY_OWNER for v3.2.0 only on 2026-12-20. No independent review claimed.",
+      "V320-03-manual-native-acceptance": "WAIVED_BY_OWNER for v3.2.0 only on 2026-12-20. Windows and macOS CI remain mandatory.",
+      "V320-04-ci": "REQUIRED before publication. All 13 jobs for the final main SHA including the full matrix, browser, PHP, SAST and source candidate must succeed.",
+      "V320-05-managed-upgrade": "PASS on a synthetic v3.1.0 project. Five managed files updated, rollback restored them and the application was unchanged.",
+      "V320-06-archive": "REQUIRED before publication. Compare the ZIP against committed blobs, run extracted smoke tests and verify the SHA-256 checksum."
     },
     "evidence": {
-      "ci": "13/13 jobs passed on candidate 534b534 (run 49211216084): test matrix windows/macos/ubuntu x Python 3.11/3.12/3.13, browser-smoke, php-smoke, sast-smoke, candidate-smoke"
+      "feature_pr": 41,
+      "reviewed_head": "4e9c94a6d302e1efce120db20bdde31f3a163aa4",
+      "feature_ci": "13/13 passed in run 50529183837",
+      "feature_merge": "9145f352f04330ae8e1c16bf9cbb1bc3b7401039",
+      "publication": "Check the v3.2.0 GitHub Release for publication, final commit and assets. This record documents owner authorization only."
+    },
+    "automated_publication": "Held. The release workflow remains read-only. This authorization does not enable automated publication.",
+    "previous_release": {
+      "schema": 2,
+      "target": "3.1.0",
+      "status": "RELEASED",
+      "release_authorized": true,
+      "title": "Intelligent Engineering Studio",
+      "preparation": {
+        "requested_by": "repository owner (ruhulaminrevens)",
+        "date": "2026-12-14",
+        "method": "owner request in the engineering session: freeze scope, review PR #38, add the Performance Audit & Readiness Engine, prepare v3.1.0; merge and publish only after required approval and acceptance"
+      },
+      "candidate": {
+        "cumulative_pr": 38,
+        "pr38_reviewed_head": "072d5576b6e5cfa9087dc6d55e2ba1b0ea7b3439",
+        "pr38_ci": "13/13 jobs passed on 072d557",
+        "feature_freeze": "2026-12-14: PR #38 scope plus the Performance Audit & Readiness Engine; no further features"
+      },
+      "gates": {
+        "V310-01-implementing-agent-review": "PASS: code, security, privacy, compatibility and regression review of PR #38 and the performance engine; no release-blocking issue found (docs/releases/v3.1.0.md)",
+        "V310-02-independent-human-review": "WAIVED_BY_OWNER (2026-12-14); implementing-agent review recorded, no independent review claimed",
+        "V310-03-cross-platform-ci-final-head": "PASS: 13/13 on 534b534 (run 49211216084); release head re-run recorded in docs/releases/v3.1.0.md",
+        "V310-04-existing-project-sync-and-rollback": "PASS: synthetic project adopted with v3.0.0, synced to the candidate (7 managed updates, 0 conflicts) and back to v3.0.0",
+        "V310-05-optional-external-runtimes": "NOT_RUN: Design Studio, application, AI Intelligence and Find Skills references are CATALOG_ONLY; no upstream runtime installed or executed",
+        "V310-06-runtime-sast-triage": "PASS: Bandit 1.9.4 0 MEDIUM/HIGH; one new LOW false positive (ai_intelligence.py B105) triaged in T360_SAST_TRIAGE.md",
+        "V310-07-final-release-authorization": "GRANTED_BY_OWNER (2026-12-14)"
+      },
+      "previous_release": {
+        "schema": 2,
+        "target": "3.0.0",
+        "status": "RELEASED",
+        "release_authorized": true,
+        "authorization": {
+          "by": "repository owner (ruhulaminrevens)",
+          "date": "2026-12-09",
+          "method": "explicit owner decision in the engineering session",
+          "binding": "git tag v3.0.0 and the CI run recorded in docs/releases/v3.0.0.md"
+        },
+        "evidence": {
+          "ci": "13/13 jobs passed: test matrix windows/macos/ubuntu x Python 3.11/3.12/3.13, browser-smoke, php-smoke, sast-smoke, candidate-smoke"
+        },
+        "gates": {
+          "T360-P0-01-independent-review": "WAIVED_BY_OWNER",
+          "T360-P0-02-python-node-scratch-to-stage": "DESCOPED_FROM_3.0",
+          "T360-P0-03-manual-visual-review": "WAIVED_BY_OWNER",
+          "T360-P0-04-final-release-authorization": "GRANTED_BY_OWNER",
+          "T360-P0-05-runtime-scan-triage": "WAIVED_BY_OWNER (implementing-agent triage of 30 LOW findings — 27 runtime + 3 template — recorded)"
+        },
+        "automated_publication": "held: release.yml has no write token; future releases also need an explicit owner action"
+      },
+      "automated_publication": "held: release.yml has no write token; every release needs an explicit owner action",
+      "authorization": {
+        "by": "repository owner (ruhulaminrevens)",
+        "date": "2026-12-14",
+        "method": "explicit owner decision in the engineering session (decision card: waive independent review and authorize merge, tag and GitHub release)",
+        "binding": "git tag v3.1.0 on the post-merge main commit and the CI runs recorded in docs/releases/v3.1.0.md"
+      },
+      "evidence": {
+        "ci": "13/13 jobs passed on candidate 534b534 (run 49211216084): test matrix windows/macos/ubuntu x Python 3.11/3.12/3.13, browser-smoke, php-smoke, sast-smoke, candidate-smoke"
+      }
     }
   }
 }
