@@ -33,8 +33,9 @@ class FinalGates(unittest.TestCase):
                 self.assertEqual(auth["required_successful_jobs"], 13)
                 self.assertEqual((auth["workflow"], auth["event"], auth["branch"]),
                                  ("validate.yml", "push", "main"))
-                self.assertIn("REQUIRED", hold["gates"]["V320-04-ci"])
-                self.assertIn("REQUIRED", hold["gates"]["V320-06-archive"])
+                prefix = "V" + hold["target"].replace(".", "")
+                self.assertIn("REQUIRED", hold["gates"][prefix + "-04-ci"])
+                self.assertIn("REQUIRED", hold["gates"][prefix + "-06-archive"])
             else:
                 self.assertEqual(hold["status"],"RELEASED")
             self.assertTrue(hold["authorization"]["by"])

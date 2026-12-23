@@ -4,6 +4,10 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 
 ## [Unreleased]
 
+## [3.3.0] — 2026-12-23 · Review Evidence & Agent Setup
+
+[Release notes](docs/releases/v3.3.0.md) · [Owner authorization and conditions](docs/v3/RELEASE_GATE.json). Covers #43 to #47.
+
 ### Added
 - Python/Node scratch-to-stage for the reviewed RAR starters (T360-P0-02): `build-artifact --profile python|node` packages the exact starter files, `release-plan` checks them against the trusted fixture, and `stage`/`stage-rollback` keep persistent slots whose native tests and entrypoint smoke must pass before the pointer moves. One stage holds one profile. No general application staging.
 - Security triage record (W1): committed `.rar-ai/security-triage.json` with a reviewed disposition per finding and an owner sign-off bound to the findings digest. `security` keeps the raw status and reports `triage.effective_status` separately; only a matching owner sign-off can change it. `security --triage-template` prints a preview skeleton. Guide: `docs/REVIEW_EVIDENCE.md`.
@@ -12,10 +16,17 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 
 - Command Center motion polish (owner request 2026-12-21): sections fade and rise into view on scroll, one mouse-wheel notch glides with an eased curve, cards lift on hover, buttons respond to presses, tab panels, progress meters and the mobile menu animate in. Progressive enhancement only: without JavaScript, in print, with the OS reduced-motion setting or after **Reduce motion**, everything is shown at once and scrolling is native. Trackpads, touch, keyboard, zoom and inner scrollers keep native scrolling.
 
+- Claude Code setup review: read-only `claude-code` command and domain 12 checks CC-01 to CC-11 for instruction loading, imports, skills, agents, permissions, hooks and MCP servers. Guide and reference analysis: `docs/CLAUDE_CODE.md`.
+- `rar-reviewer`, a read-only Claude Code subagent for a fresh-context review, and `.rar-ai/claude-settings.example.json`, an inactive permission reference. Both are managed files. No hook, MCP server or active permission is installed.
+
 ### Changed
+- The 13 role skills now say when to use them, not only what they do.
 - The `security` exit code, Command Center header and release governance use the effective security status; the raw status stays visible.
 - Evidence bound to one roadmap node no longer satisfies another node's gate, and project gates read only project-wide evidence.
 - Documented the Command Center output path and `--github-allow-repo` requirement (C2).
+
+### Fixed
+- The template `CLAUDE.md` asked Claude in words to read `AGENTS.md`, which kept Claude Code from loading the shared rules on its own. It now imports the file. Adopted projects get this through `sync`.
 
 ## [3.2.0] — 2026-12-20 · System Design Review
 

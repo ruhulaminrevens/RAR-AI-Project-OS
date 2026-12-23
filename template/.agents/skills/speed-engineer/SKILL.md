@@ -1,6 +1,6 @@
 ---
 name: speed-engineer
-description: Measure and improve application performance.
+description: Measure and improve application performance. Use when something is slow, heavy or expected to serve more load, or when a change may affect speed.
 ---
 # Speed Engineer
 

@@ -1,6 +1,6 @@
 ---
 name: tech-lead
-description: Implement, debug and review code in the existing repository.
+description: Implement, debug and review code in the existing repository. Use when writing a feature, fixing a bug, refactoring or reviewing a diff.
 ---
 # Tech Lead
 

@@ -1,6 +1,6 @@
 ---
 name: ux-designer
-description: Improve user flows, accessibility, forms and interaction states.
+description: Improve user flows, accessibility, forms and interaction states. Use when a flow, form, navigation, error, empty or loading state is added or confuses users.
 ---
 # Ux Designer
 

@@ -3,17 +3,18 @@
   <h1>RAR AI Project OS</h1>
   <p><strong>একই Project · যেকোনো AI · যেকোনো Device</strong></p>
   <p>
-    <img alt="Version 3.2.0" src="https://img.shields.io/badge/version-3.2.0-5eead4?style=flat-square">
+    <img alt="Version 3.3.0" src="https://img.shields.io/badge/version-3.3.0-5eead4?style=flat-square">
     <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-818cf8?style=flat-square">
     <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-34d399?style=flat-square">
     <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square">
     <img alt="Validation workflow" src="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/actions/workflows/validate.yml/badge.svg">
   </p>
-  <p><strong>v3.2.0 — System Design Review</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><strong>v3.3.0 — Review Evidence &amp; Agent Setup</strong> · <a href="https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/latest">Latest release</a> · <a href="CHANGELOG.md">Changelog</a></p>
   <p>আপনার software project ChatGPT, Claude, Gemini, DeepSeek, Codex বা অন্য AI দিয়ে — Office PC, Home PC, Laptop ও Phone থেকে — নিরাপদে শুরু, continue এবং handover করার সহজ system। সাথে আছে একটি dependency-free CLI, যা project-এর health দেখায়, secret খোঁজে, task-এর history রাখে এবং যেকোনো AI-এর জন্য ready prompt বানায়।</p>
   <p>
     <a href="#agent-workflow">🤖 Agent Workflow & Prompts</a> ·
     <a href="#system-design">System Design · 25 concepts</a> ·
+    <a href="#claude-code-setup">Claude Code setup</a> ·
     <a href="#quick-start">⚡ Quick Start</a> ·
     <a href="#সহজ-ব্যবহার-নির্দেশিকা">🚀 বাংলা Start Guide</a> ·
     <a href="#cli">🖥️ CLI Commands</a> ·
@@ -68,11 +69,16 @@
 > [!IMPORTANT]
 > **সবচেয়ে জরুরি নিয়ম:** Chat history নয় — প্রতিটি application-এর নিজের GitHub repository-তে থাকা সর্বশেষ verified branch, commit, task record ও checkpoint হলো আসল project record। কাজ অন্য device বা AI-তে নেওয়ার আগে Commit + Push + Remote Verify করতে হবে।
 
-**v3.2.0-এ নতুন কী**
+**v3.3.0-এ নতুন কী**
 
-কোনও feature তৈরির আগে [System Design review](#system-design) চালালে project-এর সঙ্গে প্রাসঙ্গিক বিষয়গুলো আগে দেখাবে। ২৫টি concept-এর প্রতিটিতে কখন ব্যবহার করবেন, কী trade-off আছে আর কীভাবে যাচাই করবেন তা পাবেন। এই সংস্করণে roadmap, performance benchmark, security findings ও validation report-এর ত্রুটিও ঠিক করা হয়েছে।
+- **Claude Code-এ shared rules এখন সব সময় load হয়।** আগের template-এ `CLAUDE.md` শুধু `AGENTS.md` পড়তে বলত, তাই file-টা নিজে থেকে load হতো না। এখন সরাসরি import করে। বিদ্যমান project-এ `sync` চালালে এই fix পাবেন।
+- **[Claude Code setup review](#claude-code-setup):** `claude-code` command project-এর instructions, skills, agents, permissions, hooks ও MCP setup-এর ১১টি বিষয় দেখে। কিছু বদলায় না।
+- **১৩টি role skill** এখন বলে দেয় কোন কাজে কোনটা ব্যবহার করতে হবে।
+- **Security triage ও owner review** এখন repository-তে committed record হিসেবে থাকে, আর roadmap gate-এ প্রমাণ হিসেবে ধরা হয়। [Guide](docs/REVIEW_EVIDENCE.md)
+- **Python ও Node starter** artifact বানিয়ে local stage-এ তোলা এবং rollback করা যায়।
+- **UI design standard (DS-01–06)** ও Command Center-এর smooth motion যোগ হয়েছে। Reduced motion setting মানা হয়।
 
-[Release notes](docs/releases/v3.2.0.md) · [Published releases](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases) · [Upgrade guide](docs/v3/MIGRATION_GUIDE.md) · [Release conditions](docs/v3/RELEASE_GATE.json)
+[Release notes](docs/releases/v3.3.0.md) · [Published releases](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases) · [Upgrade guide](docs/v3/MIGRATION_GUIDE.md) · [Release conditions](docs/v3/RELEASE_GATE.json)
 
 ### Engineering workflow
 
@@ -88,6 +94,7 @@
 | Recovery and health | `observe`, `recover`, `command-center` (`--include-portfolio`, `--github-repo`) |
 | Opt-in roadmap & lifecycle | `roadmap init/validate/show/views`, `progress`, `github-evidence`, `lifecycle` |
 | [System Design review](#system-design) (v3.2) | `framework --domain 3`, `system-design --markdown`, `system-design --focus transactions` |
+| [Claude Code setup review](#claude-code-setup) (v3.3) | `claude-code --markdown`, `framework --domain 12` |
 | Performance audit & readiness (v3.1) | `performance audit`, `performance status`, `performance benchmark --id ID`, `performance compare --id ID`, `performance report` |
 | Design, AI intelligence & skill discovery (v3.1) | `skills --design-tools`, `ai-intelligence status`, `find-skills --task "..."` |
 | Windows offline acceptance | `scripts\run_windows_acceptance.cmd` (`scripts/windows_acceptance.ps1`) |
@@ -124,8 +131,9 @@ For stable installations, check [Latest release](https://github.com/ruhulaminrev
 
 | Baseline | Status | Usage |
 |---|---|---|
-| [v3.2.0](docs/releases/v3.2.0.md) | System Design Review | Use after the tag appears in Releases. Includes the pilot fixes. |
-| [v3.1.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.1.0) | Intelligent Engineering Studio | Rollback target for v3.2.0 |
+| [v3.3.0](docs/releases/v3.3.0.md) | Review Evidence & Agent Setup | Use after the tag appears in Releases. |
+| [v3.2.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.2.0) | System Design Review | Rollback target for v3.3.0 |
+| [v3.1.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.1.0) | Intelligent Engineering Studio | Older stable |
 | [v3.0.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.0.0) | Previous stable | Rollback target; see [migration guide](docs/v3/MIGRATION_GUIDE.md) |
 | [v2.4.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v2.4.0) | Older stable | Rollback target for v2 manifests |
 
@@ -188,12 +196,12 @@ Start by verifying the current baseline and existing RAR OS adoption. Carry out 
 
 ### 4. Safe adopt / sync — agent execution reference
 
-Central kit ও working project আলাদা folder-এ রাখুন। GitHub Releases-এ v3.2.0 প্রকাশিত হলে নিচের উদাহরণ ব্যবহার করুন। তার আগে সর্বশেষ প্রকাশিত tag বেছে নিন। Working repo-তে সঠিক task branch ও অনুমোদিত scope যাচাই করুন। Uncommitted কাজ থাকলে থামুন।
+Central kit ও working project আলাদা folder-এ রাখুন। GitHub Releases-এ v3.3.0 প্রকাশিত হলে নিচের উদাহরণ ব্যবহার করুন। তার আগে সর্বশেষ প্রকাশিত tag বেছে নিন। Working repo-তে সঠিক task branch ও অনুমোদিত scope যাচাই করুন। Uncommitted কাজ থাকলে থামুন।
 
 ~~~~powershell
 # From a clean central kit checkout, select the approved revision.
 git fetch origin --tags
-git switch --detach v3.2.0
+git switch --detach v3.3.0
 git rev-parse HEAD
 python rar.py --version
 
@@ -343,6 +351,24 @@ See `python rar.py system-design --help` for all focus areas.
 
 The offline Command Center shows both groups using detected traits only. CLI focus flags are temporary. Markdown includes a decision log for recording evidence, alternatives and rollback. No checks run automatically, no infrastructure is installed and release gates stay unchanged. Existing adopters can preview the managed guide and Architect updates with `python rar.py --root <project> sync` before approved apply.
 
+<a id="claude-code-setup"></a>
+### Claude Code setup review (v3.3.0)
+
+Project-এ Claude Code ব্যবহার করলে setup ঠিক আছে কিনা দেখুন। এই command শুধু tracked file পড়ে। Claude Code, hook বা MCP server চালায় না, আর credential-এর মান দেখায় না।
+
+```powershell
+python rar.py --root "C:/Projects/PROJECT" claude-code --markdown
+python rar.py framework --domain 12
+```
+
+| ফলাফল | কী করবেন |
+|---|---|
+| **FAIL** | Setup ভাঙা বা ঝুঁকিপূর্ণ। ঠিক করুন। |
+| **REVIEW** | নিজে দেখে সিদ্ধান্ত নিন। বর্তমান setup ঠিকও হতে পারে। |
+| **PASS** | File ঠিক আছে। Claude নিয়ম মানছে কিনা, এটা তার প্রমাণ নয়। |
+
+`.rar-ai/claude-settings.example.json` শুধু নমুনা। Owner approve করে `.claude/settings.json`-এ copy না করলে কোনো permission বদলায় না। বিস্তারিত ও reference analysis [এই guide-এ](docs/CLAUDE_CODE.md)।
+
 ### Performance Audit & Readiness Engine (v3.1.0)
 
 [RAR Performance Intelligence](docs/PERFORMANCE_ENGINE.md) turns Engineering Framework domain 16 into an evidence-bound assessment: stack detection, applicability of all 31 techniques, static opportunities (paths and line numbers only), an impact/effort/risk roadmap, budgets, before/after regression checks, a Command Center section and release-readiness input.
@@ -368,8 +394,8 @@ Static detection is a hint, never proof: a technique is VERIFIED only with curre
 git clone https://github.com/ruhulaminrevens/RAR-AI-Project-OS.git C:/AI/RAR-AI-Project-OS
 cd C:/AI/RAR-AI-Project-OS
 git fetch origin --tags
-git switch --detach v3.2.0     # after publication, on a clean checkout
-python rar.py --version        # RAR AI Project OS 3.2.0
+git switch --detach v3.3.0     # after publication, on a clean checkout
+python rar.py --version        # RAR AI Project OS 3.3.0
 ```
 
 **UI Engineering (v2.4.0):** Design taste, interaction/page grammar and optional Playwright local visual evidence are integrated into the existing 13 roles and 20 domains. See [Design Guide §6](template/.rar-ai/DESIGN_GUIDE.md#6-ui-engineering-pipeline--design-taste-interaction-and-visual-evidence) and [release notes](docs/releases/v2.4.0.md). Core Python CLI remains dependency-free; browser tooling is explicitly opt-in. For existing projects, preview managed sync on a clean task branch before applying.
@@ -1147,7 +1173,7 @@ Central repository-তে reusable template, skills ও reference থাকে�
 | `publish.py` | **শুধু নতুন, এখনো তৈরি হয়নি এমন central repo** publish করার helper; এই existing repo-তে পুনরায় চালাবেন না |
 | `VERSION` · `CHANGELOG.md` · `docs/releases/` | Version, change history ও প্রতিটি release-এর notes |
 | `docs/HYBRID_PLATFORM.md` | পূর্ণ CLI operating guide |
-| `tests/` | 43 offline tests: installer, hybrid CLI, v2 features, Engineering Framework, skill sources |
+| `tests/` | Offline test suite; browser, PHP and Bandit lanes run in CI |
 | `.github/workflows/validate.yml` | CI: Windows · macOS · Ubuntu × Python 3.11–3.13, CLI smoke test |
 | `.github/workflows/release.yml` | Manual validation only. Publication stays disabled in this workflow. Verify the owner-approved version, final CI, ZIP and checksum before a separate release. |
 | `template/AGENTS.md` | Universal AI entry point |
@@ -1164,6 +1190,8 @@ Central repository-তে reusable template, skills ও reference থাকে�
 | `template/.rar-ai/ROLE_PLAYBOOK.md` | Portable original skill instructions |
 | `template/.rar-ai/DESIGN_GUIDE.md` | UI/UX resource selection, palettes, validation |
 | `template/.agents/skills/` · `template/.claude/skills/` | 13 Codex-format + 13 mirrored Claude Code skill files |
+| `template/.claude/agents/rar-reviewer.md` | Optional read-only Claude Code review subagent |
+| `template/.rar-ai/claude-settings.example.json` | Inactive permission reference for `.claude/settings.json`; needs owner review |
 
 `adopt --apply`-এর পর application repo-তে CLI নিজে তৈরি করে: `.rar-ai/project.json` (manifest), `.rar-ai/template-lock.json` (sync hash), `.rar-ai/task-state/*.json` ও `.rar-ai/active-task.json` (task record)। Local validation evidence থাকে `.git/rar-validation.json`-এ — এটি commit হয় না।
 
@@ -1245,7 +1273,7 @@ Review changes, run appropriate checks, stage only reviewed files, commit on the
 |---|---|---|
 | ChatGPT Projects | Project instructions from PROMPTS.md; authorized GitHub access or current files | Same project chat, verify live branch/checkpoint |
 | Codex | AGENTS.md, .agents/skills/ | Open correct checkout/branch; verify native discovery |
-| Claude Code | CLAUDE.md, .claude/skills/ | Open correct repo and task branch |
+| Claude Code | CLAUDE.md (imports AGENTS.md), .claude/skills/, .claude/agents/ | Open correct repo and task branch |
 | Gemini CLI | GEMINI.md; shared role playbook | Read entry point and live state; verify client-specific skill support |
 | Gemini / Claude / DeepSeek web or app | Explicit repository context or sanitized snapshot | Paste Resume prompt; no access means no claimed read/write |
 | Cursor / other agents | Read AGENTS.md and project rules explicitly | Native integrations vary; do not assume automatic loading |
@@ -1520,6 +1548,7 @@ Provider execution is never automatic; recommendations are advisory.
 
 | Version | Date | Highlights |
 |---|---|---|
+| [v3.3.0 — Review Evidence & Agent Setup](docs/releases/v3.3.0.md) | 2026-12-23 | Claude Code setup review and rule-loading fix, security triage and owner review evidence, Python/Node starter staging, UI design standard, Command Center motion |
 | [v3.2.0 — System Design Review](docs/releases/v3.2.0.md) | 2026-12-20 | 25 architecture concepts, CLI, decision log, Command Center, Architect routing and pilot fixes |
 | [v3.1.0 — Intelligent Engineering Studio](docs/releases/v3.1.0.md) | 2026-12-14 | Performance Audit & Readiness Engine, RAR Design Studio registry, AI Intelligence review, 12 motion patterns, task-aware Find Skills, documentation coverage map |
 | [v3.0.0](docs/releases/v3.0.0.md) | 2026-12-09 | Engineering Command Center, roadmap DAG, Multi-AI resources, Design Craft, MIT license |
@@ -1537,6 +1566,6 @@ The release workflow stays held; changing `VERSION` on `main` does not publish a
 
 <div align="center">
 
-Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Licensed under [MIT](LICENSE) · RAR AI Project OS v3.2.0
+Maintainer: [ruhulaminrevens](https://github.com/ruhulaminrevens) · Licensed under [MIT](LICENSE) · RAR AI Project OS v3.3.0
 
 </div>

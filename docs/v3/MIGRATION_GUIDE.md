@@ -1,5 +1,16 @@
 # Upgrade and rollback guide
 
+## v3.2.0 to v3.3.0
+
+Existing manifests, task records and roadmap files keep working. No data migration.
+
+1. Central kit: `git fetch origin --tags && git switch --detach v3.3.0`, then `python rar.py --version` (3.3.0).
+2. Each adopted project, on a clean named `ai/` task branch: `python rar.py --root PROJECT sync` (preview). An unmodified v3.2.0 project shows 34 UPDATE and 2 CREATE (`.claude/agents/rar-reviewer.md`, `.rar-ai/claude-settings.example.json`). Review, `sync --apply`, review the diff, commit.
+3. If `CLAUDE.md` was edited locally it is kept or reported as a conflict. Replace the sentence that asks Claude to read `AGENTS.md` with a line containing only `@AGENTS.md`.
+4. Optional: `python rar.py --root PROJECT claude-code --markdown` (read-only). The permission example stays inactive until the owner copies rules to `.claude/settings.json`.
+5. `security` now uses the effective status when a committed, owner-signed triage record matches; see `docs/REVIEW_EVIDENCE.md`. Without a record it behaves as before. Evidence recorded for one roadmap node no longer satisfies another node's gate, so review `progress` output after the upgrade.
+6. Rollback: `git switch --detach v3.2.0` in the central kit, then `sync` preview/apply on a task branch restores the v3.2.0 content. Sync does not delete files, so remove the two created files in a reviewed commit.
+
 ## v3.0.0 to v3.1.0
 
 v3.1.0 is backward compatible with v3.0.0 and v2.4.0 manifests, task records, roadmap files and Command Center options. It adds commands and managed guidance only; no data migration.

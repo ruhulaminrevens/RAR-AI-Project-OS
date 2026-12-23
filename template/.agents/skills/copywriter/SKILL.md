@@ -1,6 +1,6 @@
 ---
 name: copywriter
-description: Draft accurate interface copy, product descriptions and marketing messages.
+description: Draft accurate interface copy, product descriptions and marketing messages. Use when writing or editing text that users or customers will read.
 ---
 # Copywriter
 

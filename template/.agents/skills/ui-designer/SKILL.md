@@ -1,6 +1,6 @@
 ---
 name: ui-designer
-description: Design or improve responsive visual interfaces and components.
+description: Design or improve responsive visual interfaces and components. Use when a screen, component, theme or layout is created or changes appearance.
 ---
 # Ui Designer
 
