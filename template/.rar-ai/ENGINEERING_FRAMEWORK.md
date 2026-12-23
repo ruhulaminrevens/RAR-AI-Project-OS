@@ -534,6 +534,26 @@ Never assume a tool is installed, connected or authorized without verification.
 
 Avoid redundant plugins, MCP servers and tools that consume context without measurable value.
 
+#### Claude Code setup review
+
+For projects that use Claude Code, review the tracked setup when it changes and before handover. The central kit's read-only `claude-code` command checks these items; it never starts Claude Code, a hook or a server. A PASS covers the files only, not whether instructions are followed.
+
+| ID | Check | What good looks like |
+|---|---|---|
+| CC-01 | Entry point loads | `CLAUDE.md` imports `AGENTS.md` with `@AGENTS.md`. A `CLAUDE.md` that only mentions it hides it from Claude Code. |
+| CC-02 | Instruction size | Each file loaded at session start stays under 200 lines. Imports count; they do not save context. |
+| CC-03 | Imports resolve | Every `@path` is tracked, inside the project, written with forward slashes and at most four hops deep. |
+| CC-04 | Rules are path-scoped | `.claude/rules/*.md` has a `paths` field unless the rule applies everywhere. |
+| CC-05 | Skill triggers | The description says when to use the skill. The body stays under 500 lines, with reference material in separate files. |
+| CC-06 | Least-privilege skills and agents | Agents list the tools they need. No skill pre-approves the whole shell; no agent bypasses permissions. |
+| CC-07 | Permission settings | Shared settings deny secret files, ask before push, merge and release, and never default to bypass mode. |
+| CC-08 | Hooks reviewed | A person has read every hook command. Hooks run without asking. |
+| CC-09 | MCP servers | Only servers in use, versions pinned, credentials from environment variables. |
+| CC-10 | Personal files stay local | `CLAUDE.local.md` and `.claude/settings.local.json` are not committed. |
+| CC-11 | Verification command | Loaded instructions name the exact test command. |
+
+Put rules that must always hold in settings, CI or branch protection; written instructions can be missed. Permission rules match command text and are not a sandbox: a script can still read a denied file or push. Start from `.rar-ai/claude-settings.example.json`, which has no effect until the owner reviews it and copies the wanted rules to `.claude/settings.json`.
+
 ### 13. Third-party Integrations & Business Automation
 
 Suggested file: `docs/INTEGRATIONS.md`

@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Design or review architecture, data models, integrations and migration plans.
+description: Design or review architecture, data models, integrations and migration plans. Use when a task adds or changes a schema, API, service boundary, integration or migration, or asks for a system design review.
 ---
 # Architect
 

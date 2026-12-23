@@ -88,6 +88,7 @@
 | Recovery and health | `observe`, `recover`, `command-center` (`--include-portfolio`, `--github-repo`) |
 | Opt-in roadmap & lifecycle | `roadmap init/validate/show/views`, `progress`, `github-evidence`, `lifecycle` |
 | [System Design review](#system-design) (v3.2) | `framework --domain 3`, `system-design --markdown`, `system-design --focus transactions` |
+| [Claude Code setup review](docs/CLAUDE_CODE.md) (Unreleased) | `claude-code --markdown`, `framework --domain 12` |
 | Performance audit & readiness (v3.1) | `performance audit`, `performance status`, `performance benchmark --id ID`, `performance compare --id ID`, `performance report` |
 | Design, AI intelligence & skill discovery (v3.1) | `skills --design-tools`, `ai-intelligence status`, `find-skills --task "..."` |
 | Windows offline acceptance | `scripts\run_windows_acceptance.cmd` (`scripts/windows_acceptance.ps1`) |
@@ -1164,6 +1165,8 @@ Central repository-তে reusable template, skills ও reference থাকে�
 | `template/.rar-ai/ROLE_PLAYBOOK.md` | Portable original skill instructions |
 | `template/.rar-ai/DESIGN_GUIDE.md` | UI/UX resource selection, palettes, validation |
 | `template/.agents/skills/` · `template/.claude/skills/` | 13 Codex-format + 13 mirrored Claude Code skill files |
+| `template/.claude/agents/rar-reviewer.md` | Optional read-only Claude Code review subagent |
+| `template/.rar-ai/claude-settings.example.json` | Inactive permission reference for `.claude/settings.json`; needs owner review |
 
 `adopt --apply`-এর পর application repo-তে CLI নিজে তৈরি করে: `.rar-ai/project.json` (manifest), `.rar-ai/template-lock.json` (sync hash), `.rar-ai/task-state/*.json` ও `.rar-ai/active-task.json` (task record)। Local validation evidence থাকে `.git/rar-validation.json`-এ — এটি commit হয় না।
 
@@ -1245,7 +1248,7 @@ Review changes, run appropriate checks, stage only reviewed files, commit on the
 |---|---|---|
 | ChatGPT Projects | Project instructions from PROMPTS.md; authorized GitHub access or current files | Same project chat, verify live branch/checkpoint |
 | Codex | AGENTS.md, .agents/skills/ | Open correct checkout/branch; verify native discovery |
-| Claude Code | CLAUDE.md, .claude/skills/ | Open correct repo and task branch |
+| Claude Code | CLAUDE.md (imports AGENTS.md), .claude/skills/, .claude/agents/ | Open correct repo and task branch |
 | Gemini CLI | GEMINI.md; shared role playbook | Read entry point and live state; verify client-specific skill support |
 | Gemini / Claude / DeepSeek web or app | Explicit repository context or sanitized snapshot | Paste Resume prompt; no access means no claimed read/write |
 | Cursor / other agents | Read AGENTS.md and project rules explicitly | Native integrations vary; do not assume automatic loading |

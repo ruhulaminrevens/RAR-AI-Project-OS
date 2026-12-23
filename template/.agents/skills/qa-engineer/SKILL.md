@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-description: Validate changes, regression risks, release readiness and test evidence.
+description: Validate changes, regression risks, release readiness and test evidence. Use when code or UI has changed, before calling work done, and before a merge or release.
 ---
 # Qa Engineer
 

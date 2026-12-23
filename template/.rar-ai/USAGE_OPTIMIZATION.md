@@ -33,7 +33,7 @@ If both short-window and weekly meters exist, use the more constrained one. If n
 
 ## 4. Provider-specific practices
 - ChatGPT/Codex/Work: use relevant project instructions and compact context, appropriate reasoning effort, and provider usage/analytics when available. Shared allowances may apply; do not assume Chat and agentic usage are identical.
-- Claude/Claude Code: keep stable project context, reference exact paths/functions, use built-in context compaction and usage reporting where available. Avoid reattaching unchanged documents.
+- Claude/Claude Code: keep stable project context, reference exact paths/functions, use built-in context compaction and usage reporting where available. Avoid reattaching unchanged documents. Start a new session for an unrelated task and resume from the checkpoint. Compact at a finished step, before context pressure forces it, and name what to keep (for example `/compact keep the failing test and changed paths`). After a failed attempt, rewind to before it and restate what was learned instead of stacking corrections. Use a subagent when only the conclusion of a long search or log is needed.
 - Gemini/Gemini CLI: use relevant files, supported model routing, and context compression when available. Keep GEMINI.md short.
 - DeepSeek/API: distinguish ordinary and reasoning models where offered; monitor returned usage and cache statistics if available, keep stable context prefixes where supported, bound retries and respect rate limits.
 - Copilot/Cursor/Grok/other AI: follow supported repo instructions, model selection, selective context and compact handover; do not assume all platforms implement the same features.

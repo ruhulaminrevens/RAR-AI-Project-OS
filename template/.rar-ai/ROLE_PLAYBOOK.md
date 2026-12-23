@@ -79,6 +79,10 @@ Validate changes, regression risks, release readiness and test evidence.
 
 Map acceptance criteria to tests; run available lint, unit, integration and smoke checks; check permissions, mobile and critical workflows when relevant; distinguish pass, fail and not run; block release claims without evidence.
 
+## Claude Code setup routing
+
+When `CLAUDE.md`, `.claude/` or `.mcp.json` changes, Tech Lead applies ENGINEERING_FRAMEWORK.md domain 12 checks CC-01 to CC-11 and Security Engineer reviews permissions, hooks and MCP servers. `.claude/agents/rar-reviewer.md` is an optional read-only Claude Code subagent for a fresh-context second look. It is not a 14th role and not an independent review.
+
 ## Design craft routing (selective, not a new role)
 
 For relevant UI, copy, or code-comment tasks, apply DESIGN_GUIDE.md section 7 (RAR Design Craft Quality). UI Designer and UX Designer own direction and scoped polish; Copywriter owns factual, product-specific text; Tech Lead owns comment-only scope preservation; QA Engineer verifies applicable CRAFT-01 through CRAFT-07 evidence. Use Speed Engineer when motion or rendering cost changes. Existing project rules and acceptance gates take precedence. No third-party scripts or automatic approvals.

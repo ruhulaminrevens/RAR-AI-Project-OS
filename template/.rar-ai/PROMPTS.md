@@ -225,3 +225,14 @@ boundaries, data consistency rules, failure paths, recovery and operational cost
 Record decisions, owners, rollback, revisit triggers and actual test evidence.
 Mark missing evidence NOT_RUN. Stay within the approved task and project rules.
 ```
+
+## ১৫. Claude Code Setup Review
+
+```text
+Review this project's Claude Code setup using Engineering Framework domain 12, CC-01 to CC-11.
+Run the central kit's read-only claude-code command if available. Open each file it flags
+and separate real problems from acceptable choices. Fix broken imports, missing test commands
+and unclear skill descriptions within this task. For permission rules, hooks and MCP servers,
+propose the exact change and wait for owner approval. Do not print credential values.
+Report what changed, what needs a decision, and what was NOT_RUN.
+```
