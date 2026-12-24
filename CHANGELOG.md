@@ -4,6 +4,9 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 
 ## [Unreleased]
 
+### Fixed
+- A managed file linked to a document that exists only in this repository, which broke link checks in adopted projects. A test now checks relative links in all managed Markdown files.
+
 ## [3.3.0] — 2026-12-23 · Review Evidence & Agent Setup
 
 [Release notes](docs/releases/v3.3.0.md) · [Owner authorization and conditions](docs/v3/RELEASE_GATE.json). Covers #43 to #47.

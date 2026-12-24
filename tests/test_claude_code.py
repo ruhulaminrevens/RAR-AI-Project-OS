@@ -1,5 +1,6 @@
 """Claude Code setup review uses synthetic local Git projects only."""
 import json
+import posixpath
 import re
 import unittest
 
@@ -116,6 +117,18 @@ class ClaudeCodeTests(unittest.TestCase):
         self.assertNotIn("allow", json.loads(example)["permissions"])
         reviewer, _ = claude_code.frontmatter(files[".claude/agents/rar-reviewer.md"])
         self.assertEqual(reviewer["tools"], "Read, Grep, Glob")
+
+    def test_managed_relative_links_resolve_after_adoption(self):
+        shipped = {p.relative_to(TEMPLATE).as_posix() for p in TEMPLATE.rglob("*") if p.is_file()}
+        for name, data in rar.managed_files():
+            if not name.endswith(".md"):
+                continue
+            for link in re.findall(r"\]\(([^)\s]+)\)", data.decode("utf-8")):
+                target = link.split("#", 1)[0]
+                if target and "://" not in target and not target.startswith("mailto:"):
+                    with self.subTest(file=name, link=link):
+                        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(name), target))
+                        self.assertIn(resolved, shipped)
 
     def test_framework_table_matches_checks(self):
         domain = rar.framework_index()[1][11]["body"]
