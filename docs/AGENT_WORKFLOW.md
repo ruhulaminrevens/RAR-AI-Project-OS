@@ -33,7 +33,7 @@ For stable installations, check [Latest release](https://github.com/ruhulaminrev
 
 | Baseline | Status | Usage |
 |---|---|---|
-| [v3.3.0](releases/v3.3.0.md) | Review Evidence & Agent Setup | Use after the tag appears in Releases. |
+| [v3.3.0](releases/v3.3.0.md) | Review Evidence & Agent Setup | Latest published stable release. |
 | [v3.2.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.2.0) | System Design Review | Rollback target for v3.3.0 |
 | [v3.1.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.1.0) | Intelligent Engineering Studio | Older stable |
 | [v3.0.0](https://github.com/ruhulaminrevens/RAR-AI-Project-OS/releases/tag/v3.0.0) | Previous stable | Rollback target; see [migration guide](v3/MIGRATION_GUIDE.md) |
@@ -98,7 +98,7 @@ Start by verifying the current baseline and existing RAR OS adoption. Carry out 
 
 ### 4. Safe adopt / sync — agent execution reference
 
-Central kit ও working project আলাদা folder-এ রাখুন। GitHub Releases-এ v3.3.0 প্রকাশিত হলে নিচের উদাহরণ ব্যবহার করুন। তার আগে সর্বশেষ প্রকাশিত tag বেছে নিন। Working repo-তে সঠিক task branch ও অনুমোদিত scope যাচাই করুন। Uncommitted কাজ থাকলে থামুন।
+Central kit ও working project আলাদা folder-এ রাখুন। নিচের উদাহরণে প্রকাশিত v3.3.0 ব্যবহার করা হয়েছে; নতুন release থাকলে সেই tag নিন। Working repo-তে সঠিক task branch ও অনুমোদিত scope যাচাই করুন। Uncommitted কাজ থাকলে থামুন।
 
 ~~~~powershell
 # From a clean central kit checkout, select the approved revision.
@@ -149,7 +149,7 @@ Zero additional cost. No unauthorized deployment or release.
 |---|---|
 | System Design review ও scaling plan | Architect, domain 03, [২৫টি concept ও CLI](REFERENCE.md#system-design) |
 | UI professional ও modern করুন | UI/UX Designer; approved design references; CRAFT and Impeccable guidance when available |
-| Animated icons ও smooth transitions | Project-specific motion; candidate PulsoIcon; reduced motion and interaction tests |
+| Animated icons ও smooth transitions | Project-specific motion; PulsoIcon; reduced motion and interaction tests |
 | App slow / 50–60 concurrent users | Speed Engineer, measured baseline, isolated load testing; no unsupported capacity claim |
 | Bug fix বা feature implementation | Tech Lead, Architect as needed, QA Engineer, targeted regression |
 | Security / finance / database | Security Engineer, scoped permissions, reconciliation, backups, reviewed migration/rollback |
@@ -158,7 +158,7 @@ Zero additional cost. No unauthorized deployment or release.
 | AI quota / context optimization | Usage protocol; candidate manual resource recommendations, not provider telemetry |
 | New chat / new AI | Checkpoint, context packet and handover on the approved revision |
 
-For Impeccable (draft PR #30), use [Design Guide section 8](../template/.rar-ai/DESIGN_GUIDE.md) and the optional managed [detector adapter](../template/.rar-ai/impeccable_qa.py) only after pin, executable review and authorization. No native engine or automatic hook is bundled. Missing binary or unexecuted test is not PASS. Use Playwright separately for actual rendering and behavior.
+For Impeccable, use [Design Guide section 8](../template/.rar-ai/DESIGN_GUIDE.md) and the optional managed [detector adapter](../template/.rar-ai/impeccable_qa.py) only after pin, executable review and authorization. No native engine or automatic hook is bundled. Missing binary or unexecuted test is not PASS. Use Playwright separately for actual rendering and behavior.
 
 ### 7. Recommended agent workspace organization
 

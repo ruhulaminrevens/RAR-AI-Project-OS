@@ -3,7 +3,7 @@
 Instructions for any AI coding agent (Claude, Gemini/Antigravity, GPT/Codex, DeepSeek, others) working **on this repository**. To adopt the framework **in another project**, use the Agent Workflow section of `README.md` instead.
 
 ## Read first
-1. `README.md` — overview, "Agent Workflow — Existing & Future Projects", release channels.
+1. `README.md` — overview, "Agent Workflow — Existing & Future Projects"; release channels are in `docs/AGENT_WORKFLOW.md`.
 2. `docs/v3/RELEASE_GATE.json` and `CHANGELOG.md` — current authorization, required checks and any version-specific waivers. Confirm publication separately on GitHub Releases. Never publish, tag, bump `VERSION` or edit the release gate without an explicit owner authorization recorded there.
 3. `template/.rar-ai/PROTOCOL.md` and `ENGINEERING_FRAMEWORK.md` — engineering rules.
 
