@@ -4,6 +4,11 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 
 ## [Unreleased]
 
+### Added
+- `exposure --dir <build-folder>`: read-only scan of built front-end files for source maps, secrets, secret or database files, debug statements, API documents and admin or unreleased file names. Server-side protections are reported as not checked.
+- Anti-clone and client exposure review (AC-01 to AC-16) in Engineering Framework domain 11, linked from the `security-engineer` skill.
+- Plain-writing checks in the Design Guide, adapted from No AI Slop (pinned in `SKILL_SOURCES.md`).
+
 ### Fixed
 - A managed file linked to a document that exists only in this repository, which broke link checks in adopted projects. A test now checks relative links in all managed Markdown files.
 

@@ -55,7 +55,7 @@ from rar_os.services import discovery, scaffold, onboarding, routing, coordinati
 from rar_os.services import context as secure_context
 from rar_os.services import quality, security, benchmark, pilots, visual, audit, review_records
 from rar_os.services import artifacts, promotion, staging, migration
-from rar_os.services import observability, recovery, command_center, native_stage, system_design, claude_code
+from rar_os.services import observability, recovery, command_center, native_stage, system_design, claude_code, exposure
 from rar_os.services import roadmap as roadmap_svc, progress as progress_svc, github_sync, lifecycle
 
 
@@ -1456,6 +1456,9 @@ def build_parser():
     x.add_argument("--markdown", action="store_true", help="Print a Markdown review and decision log")
     x = sub.add_parser("claude-code", help="Read-only review of the tracked Claude Code setup (CLAUDE.md, skills, agents, settings, hooks, MCP)")
     x.add_argument("--markdown", action="store_true", help="Print a Markdown table")
+    x = sub.add_parser("exposure", help="Read-only scan of a built front-end folder for source maps, secrets and debug code")
+    x.add_argument("--dir", required=True, help="Project-relative build output folder, for example dist")
+    x.add_argument("--markdown", action="store_true", help="Print a Markdown table")
     x = sub.add_parser("performance", help="Evidence-bound performance audit, readiness, benchmarks and regression checks")
     x.add_argument("action", choices=("audit", "status", "benchmark", "compare", "report"))
     x.add_argument("--id", help="Benchmark id from .rar-ai/performance.json (benchmark, compare)")
@@ -1598,6 +1601,13 @@ def main(argv=None):
             else:
                 emit(setup, lambda result: print(claude_code.markdown(result)))
             return 1 if setup["status"] == "FAIL" else 0
+        if a.cmd == "exposure":
+            found = exposure.scan(root, a.dir)
+            if a.markdown:
+                print(exposure.markdown(found))
+            else:
+                emit(found, lambda result: print(exposure.markdown(result)))
+            return 1 if found["status"] == "FAIL" else 0
         if a.cmd == "performance":
             return performance_command(root, a)
         if a.cmd == "find-skills":
