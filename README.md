@@ -1065,6 +1065,7 @@ Command নিজে অনুমান করে পরিবর্তন ক�
 | `doctor` | ১৫টি check, score, grade ও next actions। কোনো check FAIL হলে exit code 1 |
 | `health --min-score 80` | একই report; score 80-এর কম হলে exit 1 — CI gate হিসেবে ব্যবহার করুন |
 | `scan` | Tracked file-এ secret খোঁজে; high finding থাকলে exit 1। Value কখনো print হয় না |
+| `exposure --dir dist` | Build করা front-end folder-এ source map, secret, debug code ও admin file খোঁজে; high finding থাকলে exit 1। Server-side সুরক্ষা check করে না |
 | `validate` / `validate --run` | Built-in test-এর preview ও run (Python unittest, Flutter)। Custom check: `validate --custom --run` |
 | `release` | Release-readiness preview — কখনো deploy করে না |
 

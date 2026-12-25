@@ -152,6 +152,18 @@ This is RAR-native, selective guidance adapted from the pinned public references
 - **Audit:** for review-only requests, record concrete defects with locations and evidence; do not edit. For authorized polishing, fix only the evidenced issues in scope. Preserve brand, content, order and functionality unless a change was requested.
 - **Copy / comments:** use the relevant checks for user-facing text or ordinary code comments. Do not impose website design rules on backend, infrastructure, data or test-only tasks. Comment-only work must preserve executable behavior, directives, license notices, public contracts and security explanations.
 
+### Plain-writing checks
+
+For text people will read (product copy, captions, posts, email), edit as little as possible and keep the writer's own voice, facts and language. Then check:
+
+1. The point comes first, without a warm-up sentence.
+2. Claims are concrete and sourced or verified; no vague "experts say".
+3. No staged contrasts, dramatic fragments, or closing lines that only sound deep.
+4. The same thing keeps the same name instead of rotating synonyms.
+5. Headings, bold and lists appear only where they help the reader find something.
+
+These are review prompts, not a test of who or what wrote the text. The source rules were written for English; apply them to Bangla with judgement.
+
 ### Design direction and conflict resolution
 
 Before redesigning, write a compact direction: audience and primary task, product character, hierarchy and density, token/brand choices, and one meaningful signature detail. For a small fix, reuse the existing direction. For marketing websites, Taste Skill informs composition, credible visual material and coherent art direction. For business applications, Unslop informs restrained chrome, aligned controls and data-focused hierarchy. Anti-Slop is the cross-cutting purpose and completeness check, not a universal ban list.

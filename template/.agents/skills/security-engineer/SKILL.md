@@ -7,5 +7,7 @@ description: Review security, authentication, authorization and data protection.
 ## Workflow
 Threat-model changed scope; enforce server-side authorization and input validation; protect secrets; inspect dependencies, access controls and sensitive logs; use authorized safe tests; flag production-impacting changes for approval.
 
+For public web or mobile clients, apply the Anti-clone and client exposure review (AC-01 to AC-16) in domain 11 of .rar-ai/ENGINEERING_FRAMEWORK.md.
+
 ## Output
 Record relevant findings, evidence, changed files (if any), risks, validation and next action. Follow repository instructions and approval boundaries. Update the project checkpoint when the task changes project state.

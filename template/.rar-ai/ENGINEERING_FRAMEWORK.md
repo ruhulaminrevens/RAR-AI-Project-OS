@@ -500,6 +500,31 @@ Use secure defaults.
 
 Never weaken security controls merely to make a failing feature or test work.
 
+#### Anti-clone and client exposure review
+
+Use this when a product with a web or mobile client is about to be published or has materially changed. Assume anything sent to the client can be read and rebuilt. These steps raise the cost of copying and protect data; none makes copying impossible.
+
+| ID | Check |
+|---|---|
+| AC-01 | Valuable business logic runs on the server |
+| AC-02 | Paid features and permissions are checked on the server |
+| AC-03 | AI prompts stay on the server |
+| AC-04 | No private API key or secret is in the client |
+| AC-05 | Public source maps are off |
+| AC-06 | The production build drops debug logs and internal comments, keeping required license notices |
+| AC-07 | Admin and unreleased features are not shipped to public users |
+| AC-08 | Every private API route requires authentication |
+| AC-09 | APIs have rate limits |
+| AC-10 | Each response has a data size limit |
+| AC-11 | Internal API documentation is not public |
+| AC-12 | Terms of use state what copying and scraping are not allowed (owner and legal review) |
+| AC-13 | Copyright notice is present where the owner wants it |
+| AC-14 | Dated commit history is kept |
+| AC-15 | The owner has decided whether to search and register the product name as a trademark |
+| AC-16 | With owner approval, an AI agent given only the public site tries to rebuild it; record what it could copy |
+
+Do not rely on decoys as a protection. `python rar.py --root <project> exposure --dir <build-folder>` checks built files for part of AC-04 to AC-07 and AC-11. Verify the other items separately and record each as PASS, FAIL, NOT_RUN or NOT_APPLICABLE.
+
 ### 12. MCP, AI Tools & Agent Connectivity
 
 Suggested file: `docs/MCP.md`
