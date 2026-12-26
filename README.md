@@ -112,6 +112,7 @@ Task: [আপনার কাজ]
 | `validate` → `validate --run` | Test preview ও run |
 | `task-start` · `checkpoint` · `tasks` | কাজের record |
 | `prompt --ai claude --lang bn` | নতুন chat বা AI-এর জন্য handover prompt |
+| `decision --input decision.json` | [Decision Intelligence](docs/DECISION_INTELLIGENCE.md): option selection and improvement review |
 | `report --html report.html` | HTML health report |
 | `system-design` · `claude-code` · `performance audit` | Architecture, Claude Code setup ও performance review |
 
