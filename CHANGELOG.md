@@ -5,6 +5,7 @@ All notable changes to RAR AI Project OS. Versions follow [Semantic Versioning](
 ## [Unreleased]
 
 ### Added
+- Central Decision Intelligence: read-only `decision --input` for bounded option ranking and controlled improvement evidence comparison, mirrored in RAR-AI. No action authority or automatic policy changes.
 - `exposure --dir <build-folder>`: read-only scan of built front-end files for source maps, secrets, secret or database files, debug statements, API documents and admin or unreleased file names. Server-side protections are reported as not checked.
 - Anti-clone and client exposure review (AC-01 to AC-16) in Engineering Framework domain 11, linked from the `security-engineer` skill.
 - Plain-writing checks in the Design Guide, adapted from No AI Slop (pinned in `SKILL_SOURCES.md`).

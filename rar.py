@@ -1492,6 +1492,8 @@ def build_parser():
     x = sub.add_parser("ai-intelligence", help="Offline optional AI tool status, synthetic benchmark and metadata preflight")
     x.add_argument("action", choices=("status", "benchmark", "preflight"))
     x.add_argument("--input", help="Project-relative metadata JSON for preflight only")
+    x = sub.add_parser("decision", help="Read-only decision ranking or improvement evidence review")
+    x.add_argument("--input", required=True, help="Project-relative metadata JSON")
     x = sub.add_parser("context", help="Bounded, secret-filtered context bundle for any AI")
     x.add_argument("--file", action="append", default=[])
     x.add_argument("--limit", type=int, metavar="1000..64000", default=24000)
@@ -1891,6 +1893,15 @@ def main(argv=None):
                 raise Stop("Git state changed during intelligence preflight")
             emit(result)
             return 2 if result["status"] == "HOLD" else 0
+        if a.cmd == "decision":
+            from rar_os.services import decision_intelligence
+            path = safe_path(root, a.input)
+            if not path.is_file():
+                raise Stop("Decision metadata missing")
+            with path.open("rb") as stream:
+                result = decision_intelligence.evaluate_bytes(stream.read(decision_intelligence.MAX_INPUT + 1))
+            emit(result)
+            return 0 if result["status"] == "SELECTED_ADVISORY" else 2
         if a.cmd == "ai-usage":
             return ai_usage_command(root, a)
         if a.cmd == "context":

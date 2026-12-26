@@ -34,6 +34,7 @@
 |---|---|
 | `task-start --id T101 --goal ... --acceptance ... --scope ... --owner ...` | Task contract তৈরি |
 | `checkpoint --summary ... --next ... --state REVIEW` | Task-এর অবস্থা save ও timeline-এ entry। `DONE`-এর জন্য বর্তমান clean commit-এ passing validation লাগে |
+| `decision --input decision.json` | Structured low-risk advisory selection and improvement review; no authorization. [Contract](DECISION_INTELLIGENCE.md) |
 | `tasks` / `tasks --id T101` | সব task ও state count; একটি task-এর timeline |
 | `resume` / `handover` | Active task ও local Git অবস্থা |
 | `context --file src/app.py` | Secret-filtered, size-bounded context bundle |
